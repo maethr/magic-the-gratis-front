@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { Observable, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, of, throwError } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { CopiasService } from 'src/app/core/services/data/copias.service';
 import { ArchidektService, imagenScryfall } from 'src/app/core/services/data/archidekt.service';
@@ -72,7 +72,10 @@ export class CompararComponent implements OnInit {
   }
 
   private cargar(origen: string): Observable<Lado> {
-    const [tipo, id] = origen.split(':');
+    const [tipo, id = ''] = origen.split(':');
+    // Solo ids con la forma esperada: nada de rutas raras dentro de la dirección
+    const valido = tipo === 'coleccion' || (tipo === 'p' ? /^[A-Za-z0-9]{8,40}$/ : /^\d{1,9}$/).test(id);
+    if (!valido) { return throwError(() => new Error('origen')); }
     const clave = (c: { oracleId?: string | null; nombre?: string | null; scryfallId: string }) => c.oracleId || (c.nombre ?? '').toLowerCase() || c.scryfallId;
     if (tipo === 'coleccion') {
       return forkJoin([this.copias.todas(), this.copias.albumes()]).pipe(map(([todas, as]) => {
