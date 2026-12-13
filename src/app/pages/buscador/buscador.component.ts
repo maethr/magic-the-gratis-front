@@ -293,6 +293,7 @@ export class BuscadorComponent implements OnInit {
     this.textoBuscado = partirConsulta(q).nombre;
     this.piezas = this.explicar(q).filter(p => !(p.que === 'Nombre' && !p.trozo));
     this.traducciones = [];
+    this.exactaEs = null;
     this.prepararCarpeta(q);
     const nombreSuelto = partirConsulta(q).nombre;
     if (this.pagina === 1 && nombreSuelto && nombreSuelto.length >= 3 && this.prefs.valor.espanol && !/lang:/i.test(q)) {
@@ -305,9 +306,13 @@ export class BuscadorComponent implements OnInit {
           const buscado = llano(nombreSuelto);
           // Primero la que se llama exactamente así, luego las que empiezan así, luego el resto
           const peso = (c: any) => llano(c.printed_name ?? '') === buscado ? 0 : llano(c.printed_name ?? '').startsWith(buscado) ? 1 : 2;
+          // Si una se llama exactamente así en español, encabeza los resultados («rayo» → Rayo)
+          const exacta = (r.data as any[]).find(c => peso(c) === 0);
+          this.exactaEs = exacta ?? null;
           this.traducciones = (r.data as any[]).sort((a, b2) => peso(a) - peso(b2)).filter(c => c.printed_name && c.printed_name.toLowerCase() !== c.name.toLowerCase()
-            && !vistos.has(c.oracle_id) && vistos.add(c.oracle_id)).slice(0, 6)
+            && !vistos.has(c.oracle_id) && vistos.add(c.oracle_id)).slice(0, 4)
             .map(c => ({ es: c.printed_name, en: c.name, id: c.id }));
+          this.encabezar();
         },
         error: () => {}
       });
@@ -330,11 +335,26 @@ export class BuscadorComponent implements OnInit {
     });
   }
 
+  /** Carta que se llama en español exactamente como lo buscado. */
+  private exactaEs: any = null;
+
+  /** Pone delante la carta cuyo nombre en español es justo lo buscado. */
+  private encabezar(): void {
+    const e = this.exactaEs;
+    if (!e || this.cargando || this.enEspanol || this.pagina !== 1) { return; }
+    const resto = this.cartas.filter((c: any) => c.oracle_id !== e.oracle_id);
+    if (resto.length === this.cartas.length) { this.total++; }
+    this.cartas = [e as Carta, ...resto];
+    this.exactaEs = null;
+    this.traducciones = this.traducciones.filter(t => t.id !== e.id);
+  }
+
   private mostrar(r: any): void {
     this.cartas = r.data as Carta[];
     this.total = r.total_cards ?? this.cartas.length;
     this.hayMas = !!r.has_more;
     this.cargando = false;
+    this.encabezar();
   }
 
   private vacio(status: number): void {
