@@ -228,3 +228,29 @@
 @media (max-width: 560px) { .riel--mazos { grid-auto-columns: 12rem; } }
 
 .segmentos--franja { margin: 0 0 1.25rem; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+
+/* Carta del día: por qué mirarla y cartas parecidas */
+.cartela__porque { list-style: none; margin: .55rem 0 .15rem; padding: 0; display: grid; gap: .35rem; max-width: 30ch; line-height: 1.45; color: color-mix(in oklab, var(--pergamino) 86%, var(--ceniza)); }
+.cartela__porque li { padding-left: .9rem; position: relative; }
+.cartela__porque li::before { content: ''; position: absolute; left: 0; top: .6em; width: .35rem; height: .35rem; border-radius: 50%; background: var(--tinte); }
+.cartela__parecidas { font-size: var(--s-1); color: var(--pergamino); text-underline-offset: .2em; }
+
+/* Mazos populares: cuánto tienes ya */
+.mazo-riel__img { position: relative; display: block; }
+.mazo-riel__tengo {
+  position: absolute; left: .6rem; bottom: .6rem; display: inline-flex; align-items: center; gap: .4rem;
+  padding: .3rem .7rem .3rem .35rem; border-radius: 999px; font-size: .8rem; font-variant-numeric: tabular-nums;
+  background: rgb(16 13 32 / .82); backdrop-filter: blur(6px); color: var(--pergamino);
+}
+.mazo-riel__tengo svg { width: 1.3rem; height: 1.3rem; transform: rotate(-90deg); }
+.mazo-riel__tengo circle { fill: none; stroke-width: 5; }
+.mazo-riel__tengo .f { stroke: rgb(238 231 215 / .18); }
+.mazo-riel__tengo .v { stroke: var(--mana-g); stroke-linecap: round; stroke-dasharray: 119.4; }
+.segmentos .ci { display: inline-flex; gap: 1px; vertical-align: -2px; margin-left: .2rem; }
+
+/* Tipos con su ilustración */
+.tipos button { position: relative; isolation: isolate; overflow: hidden; min-height: 6.5rem; align-content: end; }
+.tipos__arte { position: absolute; inset: 0; z-index: -1; background-size: cover; background-position: center 30%; opacity: .34; transition: opacity .5s, transform 1s var(--curva); }
+.tipos__arte::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 10%, rgb(16 13 32 / .9) 85%); }
+.tipos button:hover .tipos__arte, .tipos button:focus-visible .tipos__arte { opacity: .6; transform: scale(1.05); }
+.tipos .con-arte span { color: color-mix(in oklab, var(--pergamino) 78%, var(--ceniza)); }

@@ -42,6 +42,7 @@ import { EdicionesComponent } from './pages/ediciones/ediciones.component';
 import { PosterComponent } from './pages/poster/poster.component';
 import { ImprimirComponent } from './pages/imprimir/imprimir.component';
 import { CartaMiniComponent } from './layout/components/carta-mini/carta-mini.component';
+import { TuMesaComponent } from './layout/components/tu-mesa/tu-mesa.component';
 import { BuscadorAvanzadoComponent } from './layout/components/buscador-avanzado/buscador-avanzado.component';
 import { LaminaDirective } from './core/directives/lamina.directive';
 import { AutofocoDirective } from './core/directives/autofoco.directive';
@@ -130,6 +131,7 @@ export function initializeApp(simbolosService: SimbolosService, usuarios: Usuari
     EdicionPipe,
     SimbolosPipe,
     CartaMiniComponent,
+    TuMesaComponent,
     ImprimirComponent,
     PosterComponent,
     EdicionesComponent,

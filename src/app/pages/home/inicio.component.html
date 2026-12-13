@@ -34,9 +34,13 @@
 
       <figcaption class="cartela" *ngIf="delDia" aria-live="polite">
         <span class="cartela__cuando">{{ actual === 0 ? 'Carta del día, ' + (hoy | date:"d 'de' MMMM":'':'es') : 'También hoy en el atril' }}</span>
-        <strong class="cartela__nombre">{{ delDia.printed_name || delDia.name }}</strong>
-        <span class="cartela__edicion">{{ delDia.set_name }}</span>
-        <blockquote class="cartela__ambiente" *ngIf="ambientacion(delDia) as f">{{ f }}</blockquote>
+        <strong class="cartela__nombre" [attr.lang]="espanolDe.get(delDia.oracle_id) ? 'es' : 'en'">{{ espanolDe.get(delDia.oracle_id)?.printed_name || delDia.printed_name || delDia.name }}</strong>
+        <span class="cartela__edicion"><span *ngIf="espanolDe.get(delDia.oracle_id)" lang="en">{{ delDia.name }} · </span>{{ delDia.set_name }}</span>
+        <ul class="cartela__porque" *ngIf="porque(delDia) as razones">
+          <li *ngFor="let r of razones">{{ r }}</li>
+        </ul>
+        <blockquote class="cartela__ambiente" *ngIf="!porque(delDia).length && ambientacion(espanolDe.get(delDia.oracle_id) || delDia) as f">{{ f }}</blockquote>
+        <a class="cartela__parecidas" [routerLink]="['/buscar', 'cards', parecidas(delDia)]">Ver cartas parecidas</a>
         <span class="cartela__artista" *ngIf="delDia.artist">Ilustración de {{ delDia.artist }}</span>
         <div class="atril__mandos" *ngIf="destacadas.length > 1">
           <button type="button" class="flecha" (click)="ir(actual - 1)" aria-label="Carta anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
@@ -51,6 +55,8 @@
       </figcaption>
     </figure>
   </section>
+
+  <app-tu-mesa *ngIf="usuarios.logueado"></app-tu-mesa>
 
   <section class="franja" aria-labelledby="t-colores">
     <header class="franja__cabeza">
@@ -71,8 +77,8 @@
   <section class="franja" aria-labelledby="t-populares" *ngIf="populares.length">
     <header class="franja__cabeza">
       <div>
-        <h2 id="t-populares">Mazos populares de Commander</h2>
-        <p>Los más vistos en Archidekt. Cópialos a tu colección y móntalos en proxies.</p>
+        <h2 id="t-populares">{{ casiTienes ? 'Los mazos populares que ya casi tienes' : 'Mazos populares de Commander' }}</h2>
+        <p>{{ tengoDe.size ? 'Ordenados por cuántas de sus cartas tienes ya en tus álbumes.' : 'Los más vistos en Archidekt. Cópialos a tu colección y móntalos en proxies.' }}</p>
       </div>
       <div class="franja__nav">
         <button type="button" class="flecha" (click)="desplazar(rielP, -1)" aria-label="Anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
@@ -82,7 +88,13 @@
     </header>
     <div class="riel riel--mazos" #rielP>
       <a *ngFor="let m of populares" class="mazo-riel" [routerLink]="['/mazos-populares', m.id]">
-        <img [src]="m.imagen" alt="" loading="lazy" width="320" height="234">
+        <span class="mazo-riel__img">
+          <img [src]="m.imagen" alt="" loading="lazy" width="320" height="234">
+          <span class="mazo-riel__tengo" *ngIf="tengoDe.get(m.id) as t">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" class="f"/><circle cx="22" cy="22" r="19" class="v" [style.stroke-dashoffset]="119.4 * (1 - t)"/></svg>
+            Tienes el {{ t * 100 | number:'1.0-0' }} %
+          </span>
+        </span>
         <strong>{{ m.nombre }}</strong>
         <span>{{ m.autor }}</span>
       </a>
@@ -94,7 +106,7 @@
       <img class="franja__icono simbolo-edicion" [src]="edicion.icon_svg_uri" alt="" width="40" height="40">
       <div>
         <h2 id="t-novedades">Recién llegadas: {{ edicion.name }}</h2>
-        <p>A la venta desde el {{ edicion.released_at | date:"d 'de' MMMM 'de' y":'':'es' }}. Sus raras y míticas.</p>
+        <p>A la venta desde el {{ edicion.released_at | date:"d 'de' MMMM 'de' y":'':'es' }}. {{ paraMazo ? 'Las que encajan en los colores de «' + paraMazo.album.nombre + '», de más a menos jugadas.' : 'Sus raras y míticas.' }}</p>
       </div>
       <div class="franja__nav">
         <button type="button" class="flecha" (click)="desplazar(rielN, -1)" aria-label="Anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
@@ -102,6 +114,14 @@
         <a class="boton boton--fantasma" [routerLink]="['/buscar', 'cards', 'e:' + edicion.code]">Ver la edición</a>
       </div>
     </header>
+    <div class="segmentos segmentos--franja" role="radiogroup" aria-label="Qué cartas de la edición ver" *ngIf="misMazos.length">
+      <input type="radio" id="nv-todas" name="novedadesPara" [checked]="!paraMazo" (change)="verNovedadesPara(null, rielN)">
+      <label for="nv-todas">Raras y míticas</label>
+      <ng-container *ngFor="let m of misMazos">
+        <input type="radio" [id]="'nv-' + m.album.id" name="novedadesPara" [checked]="paraMazo === m" (change)="verNovedadesPara(m, rielN)">
+        <label [for]="'nv-' + m.album.id">Para {{ m.album.nombre }} <span class="ci" [innerHTML]="simbolosCi(m.ci) | simbolos:'14px'"></span></label>
+      </ng-container>
+    </div>
     <div class="riel" #rielN>
       <ng-container *ngIf="novedades.length; else cargando">
         <app-carta-mini *ngFor="let c of novedades" [carta]="c" class="riel__carta"></app-carta-mini>
@@ -144,7 +164,8 @@
     </header>
     <ul class="tipos">
       <li *ngFor="let t of tipos">
-        <button type="button" (click)="buscar(t.q)">
+        <button type="button" (click)="buscar(t.q)" [class.con-arte]="artesTipo.get(t.nombre)">
+          <span class="tipos__arte" aria-hidden="true" *ngIf="artesTipo.get(t.nombre) as a" [style.background-image]="'url(' + a + ')'"></span>
           <strong>{{ t.nombre }}</strong>
           <span>{{ t.pie }}</span>
         </button>

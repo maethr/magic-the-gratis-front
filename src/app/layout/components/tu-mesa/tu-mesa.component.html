@@ -1,0 +1,65 @@
+<section class="mesa" aria-labelledby="t-mesa" *ngIf="listo && (numCartas || mazo)">
+  <h2 id="t-mesa" class="solo-lector">Lo tuyo</h2>
+
+  <article class="pieza pieza--valor">
+    <h3>Lo que vale tu colección</h3>
+    <p class="cifra">{{ valor | number:'1.0-0':'es' }} €</p>
+    <p class="pie">{{ numCartas | number:'1.0-0':'es' }} cartas en tus álbumes<ng-container *ngIf="variacion !== null">,
+      <span [class.sube]="variacion > 0" [class.baja]="variacion < 0">{{ variacion > 0 ? '+' : '' }}{{ variacion * 100 | number:'1.0-1':'es' }} %</span>
+      desde el {{ desdeVariacion | date:"d 'de' MMMM":'':'es' }}</ng-container>.</p>
+    <svg *ngIf="puntos; else sinHistoria" class="traza" viewBox="0 0 240 56" preserveAspectRatio="none" role="img"
+         [attr.aria-label]="'Valor día a día desde el ' + (primerDia | date:'d MMMM':'':'es')">
+      <polyline [attr.points]="puntos"/>
+    </svg>
+    <ng-template #sinHistoria>
+      <p class="nota">Guardamos el precio de tus cartas cada mañana<ng-container *ngIf="primerDia"> desde el {{ primerDia | date:"d 'de' MMMM":'':'es' }}</ng-container>. Mañana verás aquí cómo cambia.</p>
+    </ng-template>
+  </article>
+
+  <article class="pieza pieza--radar">
+    <h3>Lo que se mueve esta semana</h3>
+    <ol class="radar" *ngIf="movidas.length; else radarVacio">
+      <li *ngFor="let m of movidas">
+        <a [routerLink]="['/carta', m.carta.id]" [state]="{ carta: m.carta }">
+          <img [src]="arte(m.carta.id)" alt="" width="64" height="47" loading="lazy">
+          <span class="radar__nombre">{{ m.carta.printed_name || m.carta.name }}<small *ngIf="m.cambio.acabado !== 'normal'"> foil</small></span>
+          <span class="radar__pct" [class.sube]="m.pct > 0" [class.baja]="m.pct < 0">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path [attr.d]="m.pct > 0 ? 'M6 2 11 9H1z' : 'M6 10 1 3h10z'"/></svg>
+            {{ m.pct > 0 ? '+' : '' }}{{ m.pct * 100 | number:'1.0-0':'es' }} %
+          </span>
+          <span class="radar__precio">{{ m.cambio.antes | number:'1.2-2':'es' }} → {{ m.cambio.ahora | number:'1.2-2':'es' }} €</span>
+        </a>
+      </li>
+    </ol>
+    <ng-template #radarVacio>
+      <p class="nota">Cuando alguna de tus cartas suba o baje más de un 5 % en una semana, aparecerá aquí, para que sepas si es momento de venderla o de comprar otra.</p>
+    </ng-template>
+  </article>
+
+  <article class="pieza pieza--mazo" *ngIf="mazo; else sinMazo">
+    <a class="mazo" [routerLink]="['/mazo', mazo.album.id]">
+      <span class="mazo__arte" aria-hidden="true" *ngIf="arte(mazo.portada) as a" [style.background-image]="'url(' + a + ')'"></span>
+      <span class="mazo__texto">
+        <h3>Tu mazo más cerca de estar completo</h3>
+        <strong>{{ mazo.album.nombre }}</strong>
+        <span>Te {{ mazo.faltan === 1 ? 'falta 1 carta' : 'faltan ' + mazo.faltan + ' cartas' }} de {{ mazo.total }}<ng-container *ngIf="mazosCompletos">. Ya tienes {{ mazosCompletos === 1 ? 'otro mazo completo' : mazosCompletos + ' mazos completos' }}</ng-container>.</span>
+      </span>
+      <svg class="anillo" viewBox="0 0 44 44" role="img" [attr.aria-label]="(progresoMazo * 100 | number:'1.0-0') + ' % reunido'">
+        <circle cx="22" cy="22" r="19" class="anillo__fondo"/>
+        <circle cx="22" cy="22" r="19" class="anillo__valor" [style.stroke-dashoffset]="119.4 * (1 - progresoMazo)"/>
+        <text x="22" y="22" transform="rotate(90 22 22)">{{ progresoMazo * 100 | number:'1.0-0' }}%</text>
+      </svg>
+    </a>
+  </article>
+  <ng-template #sinMazo>
+    <article class="pieza pieza--mazo">
+      <div class="mazo mazo--vacio">
+        <span class="mazo__texto">
+          <h3>Tu primer mazo</h3>
+          <span>{{ mazosCompletos ? 'Todos tus mazos están completos con lo que tienes.' : 'Copia uno de los populares y te diremos cuántas cartas ya tienes.' }}</span>
+        </span>
+        <a class="boton boton--fantasma" routerLink="/mazos-populares">Ver mazos populares</a>
+      </div>
+    </article>
+  </ng-template>
+</section>

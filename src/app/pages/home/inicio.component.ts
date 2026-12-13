@@ -2,8 +2,11 @@ import { ArchidektService, MazoPopular } from 'src/app/core/services/data/archid
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { forkJoin, of } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { forkJoin, from, of } from 'rxjs';
+import { catchError, map, mergeMap, switchMap, toArray } from 'rxjs/operators';
+import { CopiasService } from 'src/app/core/services/data/copias.service';
+import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
+import { AlbumInfo } from 'src/app/core/models/copia';
 import { UsuarioService } from '../../core/services/data/usuario.service';
 import { TinteService } from 'src/app/core/services/local/tinte.service';
 
@@ -78,22 +81,26 @@ export class InicioComponent implements OnInit, OnDestroy {
   ];
 
   readonly tipos = [
-    { nombre: 'Criaturas legendarias', q: 't:legendary t:creature', pie: 'Comandantes en potencia' },
-    { nombre: 'Planeswalkers', q: 't:planeswalker', pie: 'Los aliados más poderosos' },
-    { nombre: 'Instantáneos', q: 't:instant', pie: 'Respuestas en el turno rival' },
-    { nombre: 'Conjuros', q: 't:sorcery', pie: 'Magia en tu turno' },
-    { nombre: 'Artefactos', q: 't:artifact -t:creature', pie: 'Máquinas y reliquias' },
-    { nombre: 'Encantamientos', q: 't:enchantment -t:creature', pie: 'Efectos que se quedan' },
-    { nombre: 'Tierras especiales', q: 't:land -t:basic', pie: 'Más allá de las básicas' },
-    { nombre: 'Arte sin marco', q: 'is:borderless r>=rare', pie: 'Ilustraciones a sangre' },
+    { nombre: 'Criaturas legendarias', q: 't:legendary t:creature', pie: 'Comandantes en potencia', carta: "Atraxa, Praetors' Voice" },
+    { nombre: 'Planeswalkers', q: 't:planeswalker', pie: 'Los aliados más poderosos', carta: 'Jace, the Mind Sculptor' },
+    { nombre: 'Instantáneos', q: 't:instant', pie: 'Respuestas en el turno rival', carta: 'Counterspell' },
+    { nombre: 'Conjuros', q: 't:sorcery', pie: 'Magia en tu turno', carta: 'Wrath of God' },
+    { nombre: 'Artefactos', q: 't:artifact -t:creature', pie: 'Máquinas y reliquias', carta: 'Sol Ring' },
+    { nombre: 'Encantamientos', q: 't:enchantment -t:creature', pie: 'Efectos que se quedan', carta: 'Rhystic Study' },
+    { nombre: 'Tierras especiales', q: 't:land -t:basic', pie: 'Más allá de las básicas', carta: "Gaea's Cradle" },
+    { nombre: 'Arte sin marco', q: 'is:borderless r>=rare', pie: 'Ilustraciones a sangre', carta: 'Sheoldred, the Apocalypse' },
   ];
+  /** Ilustración de cada tipo (una carta conocida), pedida de una vez. */
+  artesTipo = new Map<string, string>();
 
   constructor(
     private router: Router,
     private http: HttpClient,
     public usuarios: UsuarioService,
     public tinte: TinteService,
-    private archidekt: ArchidektService
+    private archidekt: ArchidektService,
+    private copias: CopiasService,
+    private scryfall: ScryfallService
   ) { }
 
   get nombre(): string {
@@ -103,11 +110,116 @@ export class InicioComponent implements OnInit, OnDestroy {
 
   populares: MazoPopular[] = [];
 
+  /** Con sesión: qué parte de cada mazo popular tienes ya (id del mazo → 0..1). */
+  tengoDe = new Map<number, number>();
+  /** Mazos con comandante del usuario, para ver las novedades que les encajan. */
+  misMazos: { album: AlbumInfo; ci: string }[] = [];
+  paraMazo: { album: AlbumInfo; ci: string } | null = null;
+  private novedadesTodas: any[] = [];
+  private novedadesPorMazo = new Map<number, any[]>();
+  /** Carta del día: su versión en español y por qué merece la pena mirarla. */
+  espanolDe = new Map<string, any>();
+
   ngOnInit(): void {
-    this.archidekt.mazos(3).subscribe({ next: r => this.populares = r.mazos.filter(m => m.imagen).slice(0, 12), error: () => { /* sin franja */ } });
+    this.archidekt.mazos(3).subscribe({
+      next: r => { this.populares = r.mazos.filter(m => m.imagen).slice(0, 12); this.cuantoTengo(); },
+      error: () => { /* sin franja */ }
+    });
     this.cargarDelDia();
     this.cargarNovedades();
     this.elegirCaras(this.formatoCaras);
+    this.scryfall.porNombres(this.tipos.map(t => ({ name: t.carta }))).pipe(catchError(() => of({ data: [] as any[], not_found: [] }))).subscribe(r => {
+      for (const t of this.tipos) {
+        const c = r.data.find(d => d.name === t.carta);
+        const a = this.arte(c);
+        if (a) { this.artesTipo.set(t.nombre, a); }
+      }
+    });
+    this.cargarMisMazos();
+  }
+
+  /** Abre el detalle de los mazos populares (el back los guarda un día) y mira cuántas de sus cartas tienes. */
+  private cuantoTengo(): void {
+    if (!this.usuarios.logueado || !this.populares.length) { return; }
+    forkJoin([this.copias.todas(), this.copias.albumes()]).pipe(
+      switchMap(([todas, albumes]) => !todas.length ? of([]) : from(this.populares).pipe(
+        mergeMap(m => this.archidekt.mazo(m.id).pipe(catchError(() => of(null))), 3),
+        toArray(),
+        map(detalles => ({ detalles, albumes }))
+      ))
+    ).subscribe((r: any) => {
+      if (!r?.detalles) { return; }
+      for (const d of r.detalles) {
+        if (!d) { continue; }
+        const cuentan = d.cartas.filter((c: any) => c.zona !== 'banquillo');
+        const total = cuentan.reduce((n: number, c: any) => n + c.cantidad, 0);
+        const tengo = cuentan.reduce((n: number, c: any) => n + Math.min(c.cantidad, this.copias.cuantasDeOracle(c.oracleId, r.albumes)), 0);
+        if (total) { this.tengoDe.set(d.id, tengo / total); }
+      }
+      // Los que más tienes, primero
+      this.populares = [...this.populares].sort((a, b) => (this.tengoDe.get(b.id) ?? 0) - (this.tengoDe.get(a.id) ?? 0));
+    });
+  }
+
+  /** Identidad de color de cada mazo con comandante, a partir de la carta del comandante. */
+  private cargarMisMazos(): void {
+    if (!this.usuarios.logueado) { return; }
+    forkJoin([this.copias.todas(), this.copias.albumes()]).pipe(
+      switchMap(([todas, albumes]) => {
+        const mazos = albumes.filter(a => a.tipo === 'mazo');
+        const comandantes = mazos.map(a => ({ album: a, ids: todas.filter(c => c.albumId === a.id && c.zona === 'comandante').map(c => c.scryfallId) }))
+          .filter(m => m.ids.length).slice(0, 3);
+        if (!comandantes.length) { return of([]); }
+        return this.scryfall.coleccion(comandantes.flatMap(m => m.ids)).pipe(map(cartas => comandantes.map(m => ({
+          album: m.album,
+          ci: [...new Set(m.ids.flatMap(id => cartas.get(id)?.color_identity ?? []))].join('').toLowerCase() || 'c'
+        }))));
+      }),
+      catchError(() => of([]))
+    ).subscribe(m => this.misMazos = m);
+  }
+
+  /** Recién llegadas: todas las raras y míticas, o solo las que encajan en uno de tus mazos. */
+  verNovedadesPara(m: { album: AlbumInfo; ci: string } | null, riel?: HTMLElement): void {
+    this.paraMazo = m;
+    riel?.scrollTo({ left: 0 });
+    if (!m || !this.edicion) { this.novedades = this.novedadesTodas; return; }
+    const guardadas = this.novedadesPorMazo.get(m.album.id);
+    if (guardadas) { this.novedades = guardadas; return; }
+    this.novedades = [];
+    this.http.get<any>(`${API}/cards/search`, { params: { q: `e:${this.edicion.code} id<=${m.ci} -t:basic ${SIN_RAREZAS}`, order: 'edhrec', dir: 'asc', unique: 'cards' } }).pipe(
+      map(r => (r.data as any[]).slice(0, 14)), catchError(() => of([] as any[]))
+    ).subscribe(c => { this.novedadesPorMazo.set(m.album.id, c); if (this.paraMazo === m) { this.novedades = c; } });
+  }
+
+  /** Solo se dice «casi» si el primero supera el 60 %. */
+  get casiTienes(): boolean { return [...this.tengoDe.values()].some(t => t >= 0.6); }
+
+  simbolosCi(ci: string): string { return ci.toUpperCase().split('').map(l => `{${l}}`).join(''); }
+
+  /** Por qué mirar la carta del día: lo que tiene de especial, en una o dos frases. */
+  porque(c: any): string[] {
+    if (!c) { return []; }
+    const r: string[] = [];
+    if (c.edhrec_rank && c.edhrec_rank <= 1500) { r.push(`Una de las más jugadas en Commander: puesto ${c.edhrec_rank.toLocaleString('es')} en EDHREC.`); }
+    const eur = +(c.prices?.eur ?? c.prices?.eur_foil ?? 0);
+    if (eur >= 5) { r.push(`Esta versión ronda los ${eur.toLocaleString('es', { maximumFractionDigits: eur >= 100 ? 0 : 2 })} € en Cardmarket.`); }
+    const efectos: string[] = c.frame_effects ?? [];
+    if (c.border_color === 'borderless') { r.push('Arte sin marco: la ilustración ocupa toda la carta.'); }
+    else if (efectos.includes('showcase')) { r.push('Versión de vitrina, con un marco especial de su edición.'); }
+    else if (efectos.includes('extendedart')) { r.push('Arte extendido hasta los bordes.'); }
+    if (!c.reprint && r.length < 3) { r.push('Es su primera impresión: no la vas a encontrar antes.'); }
+    return r.slice(0, 2);
+  }
+
+  /** Búsqueda de cartas parecidas: mismo subtipo (o tipo) y mismos colores. */
+  parecidas(c: any): string {
+    const linea: string = c?.type_line ?? c?.card_faces?.[0]?.type_line ?? '';
+    const [tipos, subtipos] = linea.split(' // ')[0].split(' — ');
+    const sub = subtipos?.trim().split(' ')[0];
+    const tipo = tipos?.trim().split(' ').pop()?.toLowerCase();
+    const colores = (c?.colors ?? c?.card_faces?.[0]?.colors ?? []).join('').toLowerCase() || 'c';
+    return `${sub ? 't:' + sub.toLowerCase() : 't:' + tipo} c=${colores} -!"${(c?.name ?? '').replace(/"/g, '')}"`;
   }
 
   buscar(q = this.busquedaCartas.trim()): void {
@@ -134,6 +246,7 @@ export class InicioComponent implements OnInit, OnDestroy {
       catchError(() => of([] as any[]))
     ).subscribe(cs => {
       this.destacadas = cs;
+      this.scryfall.enEspanol(cs.map(c => c.oracle_id).filter(Boolean)).subscribe(m => this.espanolDe = m);
       this.mostrar(0);
       this.arrancar();
     });
@@ -174,7 +287,7 @@ export class InicioComponent implements OnInit, OnDestroy {
         return e ? this.buscarCartas(`e:${e.code} r>=rare ${SIN_RAREZAS}`, 'rarity') : of([]);
       }),
       catchError(() => of([]))
-    ).subscribe(c => this.novedades = c.slice(0, 14));
+    ).subscribe(c => { this.novedadesTodas = c.slice(0, 14); if (!this.paraMazo) { this.novedades = this.novedadesTodas; } });
   }
 
   private buscarCartas(q: string, order: string) {
