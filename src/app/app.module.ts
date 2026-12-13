@@ -42,6 +42,7 @@ import { EdicionPipe } from './core/pipes/edicion.pipe';
 import { SimbolosPipe } from './core/pipes/simbolos.pipe';
 import { SimbolosService } from './core/services/scryfall/simbolos.service';
 import { CartaMiniComponent } from './layout/components/carta-mini/carta-mini.component';
+import { BuscadorAvanzadoComponent } from './layout/components/buscador-avanzado/buscador-avanzado.component';
 import { LaminaDirective } from './core/directives/lamina.directive';
 import { EmblemaComponent } from './layout/components/emblema/emblema.component';
 import { ImportarComponent } from './pages/importar/importar.component';
@@ -121,6 +122,7 @@ export function initializeApp(simbolosService: SimbolosService, usuarios: Usuari
     EdicionPipe,
     SimbolosPipe,
     CartaMiniComponent,
+    BuscadorAvanzadoComponent,
     LaminaDirective,
     EmblemaComponent,
     AbanicoComponent,

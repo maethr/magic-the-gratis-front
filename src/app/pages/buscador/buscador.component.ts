@@ -1,4 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild } from '@angular/core';
+import { combineLatest } from 'rxjs';
+import { BuscadorAvanzadoComponent } from 'src/app/layout/components/buscador-avanzado/buscador-avanzado.component';
+import { Pieza, explicar, quitar, cuantosFiltros, partirConsulta } from 'src/app/core/models/consulta';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
 import { Carta } from 'src/app/core/models/carta';
@@ -17,6 +20,13 @@ import { AlbumInfo } from 'src/app/core/models/copia';
 })
 export class BuscadorComponent implements OnInit {
 
+  @ViewChild(BuscadorAvanzadoComponent) avanzado!: BuscadorAvanzadoComponent;
+
+  /** Scryfall sirve 175 cartas por página. */
+  readonly porPagina = 175;
+  piezas: Pieza[] = [];
+  private nombresEdicion = new Map<string, string>();
+
   cartas: Carta[] = [];
   textoBuscado = '';
   consulta = '';
@@ -26,10 +36,8 @@ export class BuscadorComponent implements OnInit {
   total = 0;
   pagina = 1;
   hayMas = false;
-  desde = 0;
 
   cargando = false;
-  cargandoMas = false;
   sinResultados = false;
   fallo = false;
 
@@ -37,9 +45,11 @@ export class BuscadorComponent implements OnInit {
 
   ejemplos = [
     { q: 'Lightning Bolt', texto: 'Una carta por su nombre' },
-    { q: 't:dragon r:mythic', texto: 'Dragones míticos' },
-    { q: 'c:u o:"draw a card" cmc<=2', texto: 'Robo azul barato' },
+    { q: 't:legendary t:dragon', texto: 'Dragones legendarios' },
+    { q: 'c>=g mv=3 kw:trample', texto: 'Verdes de coste 3 que arrollan' },
+    { q: 'c>=u o:"draw a card" mv<=2', texto: 'Robo azul barato' },
     { q: 't:land is:fullart', texto: 'Tierras de arte completo' },
+    { q: 'is:commander id<=br order:edhrec', texto: 'Comandantes negro-rojos más jugados' },
   ];
 
   constructor(
@@ -133,44 +143,95 @@ export class BuscadorComponent implements OnInit {
     const guardada = localStorage.getItem('densidad');
     if (guardada === 'compacta' || guardada === 'comoda') { this.densidad = guardada; }
 
-    this.activatedRoute.paramMap.subscribe(params => {
+    this.scryfallService.ediciones().subscribe(m => { m.forEach((e, c) => this.nombresEdicion.set(c, e.name)); this.piezas = this.explicar(this.consulta).filter(p => !(p.que === 'Nombre' && !p.trozo)); });
+    combineLatest([this.activatedRoute.paramMap, this.activatedRoute.queryParamMap]).subscribe(([params, qp]) => {
+      this.pagina = Math.max(1, +(qp.get('p') ?? 1) || 1);
       const tipo = params.get('tipo');
       this.tipoBusqueda = ['cards', 'art', 'prints'].includes(tipo) ? tipo : 'cards';
-      this.textoBuscado = params.get('txt') ?? '';
-      if (this.textoBuscado) {
-        this.consultar();
+      const txt = params.get('txt') ?? '';
+      if (txt) {
+        this.consultar(txt);
       } else {
         this.cartas = [];
         this.consulta = '';
+        this.textoBuscado = '';
+        this.piezas = [];
         this.sinResultados = false;
       }
     });
   }
 
+  /** El campo grande lleva el nombre; los filtros activos se conservan al buscar de nuevo. */
   buscar(): void {
-    const texto = this.textoBuscado?.trim();
+    const texto = [this.textoBuscado?.trim(), partirConsulta(this.consulta).filtros].filter(Boolean).join(' ');
     if (texto) {
       this.router.navigate(['buscar', this.tipoBusqueda, texto]);
     }
   }
 
+  quitarFiltros(): void {
+    const n = this.textoBuscado.trim();
+    this.consulta = '';
+    this.router.navigate(n ? ['buscar', this.tipoBusqueda, n] : ['buscar']);
+  }
+
   probar(q: string): void {
-    this.textoBuscado = q;
-    this.buscar();
+    this.router.navigate(['buscar', this.tipoBusqueda, q]);
   }
 
   cambiarDensidad(): void {
     localStorage.setItem('densidad', this.densidad);
   }
 
-  private consultar(): void {
+  private explicar(q: string): Pieza[] {
+    return q ? explicar(q, c => this.nombresEdicion.get(c) ?? c.toUpperCase()) : [];
+  }
+
+  /** Filtros más allá del nombre: con alguno, se muestra la leyenda. */
+  get conFiltros(): boolean { return cuantosFiltros(this.consulta) > 0 || /order:/i.test(this.consulta); }
+
+  abrirAvanzado(): void {
+    this.avanzado.abrir([this.textoBuscado.trim(), partirConsulta(this.consulta).filtros].filter(Boolean).join(' '));
+  }
+
+  aplicarAvanzado(q: string): void { this.router.navigate(['buscar', this.tipoBusqueda, q]); }
+
+  quitarPieza(p: Pieza): void {
+    const resto = quitar(this.consulta, p).trim();
+    if (resto) { this.aplicarAvanzado(resto); } else { this.router.navigate(['buscar']); }
+  }
+
+  // ---------- Paginación ----------
+
+  get totalPaginas(): number { return Math.max(1, Math.ceil(this.total / this.porPagina)); }
+
+  /** 1 … 4 5 [6] 7 8 … 20 */
+  get paginas(): (number | null)[] {
+    const n = this.totalPaginas, a = this.pagina, out: (number | null)[] = [];
+    for (let i = 1; i <= n; i++) {
+      if (i === 1 || i === n || Math.abs(i - a) <= 2) { out.push(i); }
+      else if (out[out.length - 1] !== null) { out.push(null); }
+    }
+    return out;
+  }
+
+  get primera(): number { return (this.pagina - 1) * this.porPagina + 1; }
+  get ultima(): number { return Math.min(this.total, this.pagina * this.porPagina); }
+
+  irA(n: number | null): void {
+    if (!n || n === this.pagina || n < 1 || n > this.totalPaginas) { return; }
+    this.router.navigate([], { relativeTo: this.activatedRoute, queryParams: { p: n === 1 ? null : n }, queryParamsHandling: 'merge' });
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  private consultar(q: string): void {
     this.cargando = true;
     this.sinResultados = false;
     this.fallo = false;
-    this.pagina = 1;
-    this.desde = 0;
-    this.consulta = this.textoBuscado;
-    this.scryfallService.search(this.textoBuscado, { unique: this.tipoBusqueda, page: 1 }).subscribe({
+    this.consulta = q;
+    this.textoBuscado = partirConsulta(q).nombre;
+    this.piezas = this.explicar(q).filter(p => !(p.que === 'Nombre' && !p.trozo));
+    this.scryfallService.search(q, { unique: this.tipoBusqueda, page: this.pagina }).subscribe({
       next: r => {
         this.cartas = r.data as Carta[];
         this.total = r.total_cards ?? this.cartas.length;
@@ -184,20 +245,6 @@ export class BuscadorComponent implements OnInit {
         this.cargando = false;
         if (err.status === 404) { this.sinResultados = true; } else { this.fallo = true; }
       }
-    });
-  }
-
-  cargarMas(): void {
-    this.cargandoMas = true;
-    this.scryfallService.search(this.consulta, { unique: this.tipoBusqueda, page: this.pagina + 1 }).subscribe({
-      next: r => {
-        this.pagina++;
-        this.desde = this.cartas.length;
-        this.cartas = this.cartas.concat(r.data as Carta[]);
-        this.hayMas = !!r.has_more;
-        this.cargandoMas = false;
-      },
-      error: () => { this.cargandoMas = false; this.hayMas = false; }
     });
   }
 }

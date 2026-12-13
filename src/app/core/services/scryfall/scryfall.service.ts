@@ -108,6 +108,21 @@ export class ScryfallService {
     return this.sets$;
   }
 
+  private catalogos = new Map<string, Observable<string[]>>();
+
+  /** Catálogos de Scryfall (tipos de criatura, habilidades, artistas…), pedidos una vez. */
+  public catalogo(nombre: string): Observable<string[]> {
+    if (!this.catalogos.has(nombre)) {
+      this.catalogos.set(nombre, this.http.get<any>(this.url + 'catalog/' + nombre).pipe(map(r => r.data as string[]), shareReplay(1)));
+    }
+    return this.catalogos.get(nombre)!;
+  }
+
+  /** Solo el total de una búsqueda, para el contador en vivo; 0 si no hay resultados. */
+  public contar(q: string): Observable<number> {
+    return this.http.get<any>(this.url + 'cards/search?q=' + encodeURIComponent(q)).pipe(map(r => r.total_cards ?? 0));
+  }
+
   public getSymbols(): Observable<any> {
     let url = this.url + "symbology";
     return this.http.get(url);

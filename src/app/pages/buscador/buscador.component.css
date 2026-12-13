@@ -30,7 +30,55 @@
 
 .resultado { color: var(--ceniza); margin-bottom: 1.5rem; font-variant-numeric: lining-nums; }
 
-.mas { display: flex; justify-content: center; margin-top: 3rem; }
+.busqueda { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.busqueda__form { grid-column: 1; }
+.busqueda__opciones { grid-column: 1 / -1; }
+
+/* Botón del buscador avanzado */
+.afinar {
+  grid-column: 2; grid-row: 1; align-self: center;
+  display: inline-flex; align-items: center; gap: .55rem; font: inherit; font-size: var(--s-1); color: var(--pergamino);
+  padding: .75rem 1.15rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--linea); background: rgb(238 231 215 / .04);
+  transition: background .25s, border-color .25s, box-shadow .3s;
+}
+.afinar:hover { background: rgb(238 231 215 / .08); border-color: rgb(238 231 215 / .3); }
+.afinar:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
+.afinar svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.afinar--activo { border-color: color-mix(in oklab, var(--tinte) 70%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--tinte) 12%, transparent); }
+
+/* Leyenda: la consulta traducida a piezas que se pueden quitar */
+.leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; margin: -1rem 0 1.6rem; }
+.leyenda__titulo { color: var(--ceniza); font-size: var(--s-1); }
+.leyenda ul { display: contents; list-style: none; }
+.pieza {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .35rem .3rem .85rem; border-radius: 999px;
+  background: rgb(238 231 215 / .06); box-shadow: inset 0 0 0 1px var(--linea); font-size: var(--s-1);
+  animation: pieza .35s var(--curva) both;
+}
+@keyframes pieza { from { opacity: 0; transform: translateY(4px) scale(.96); } }
+.pieza__que { color: var(--ceniza); }
+.pieza__valor { color: var(--pergamino); font-weight: 600; }
+.pieza--no { background: rgb(200 70 70 / .1); box-shadow: inset 0 0 0 1px rgb(220 100 100 / .35); }
+.pieza--no .pieza__valor { text-decoration: line-through; text-decoration-color: rgb(240 180 176 / .6); }
+.pieza button {
+  width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 0; background: none; color: var(--ceniza);
+  display: grid; place-items: center; cursor: pointer; transition: background .2s, color .2s;
+}
+.pieza button:hover { background: rgb(238 231 215 / .12); color: var(--pergamino); }
+.pieza button:focus-visible { outline: 2px solid var(--tinte); }
+.pieza svg { width: .85rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.leyenda__editar { font: inherit; font-size: var(--s-1); background: none; border: 0; color: var(--tinte); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+
+.paginas--busqueda { justify-content: center; margin-top: clamp(2.5rem, 5vw, 4rem); }
+.paginas--busqueda button { font-family: var(--f-titulo); font-size: 1.05rem; }
+.paginas--busqueda [aria-current] { color: var(--eter-hondo); }
+
+@media (max-width: 640px) {
+  .busqueda { grid-template-columns: minmax(0, 1fr); }
+  .afinar { grid-column: 1; grid-row: auto; justify-self: start; }
+  .leyenda { margin-top: 0; }
+}
 
 .ejemplos {
   list-style: none;
@@ -58,7 +106,8 @@
   transition: background .25s, box-shadow .25s, color .25s;
 }
 .ejemplos button:hover { background: rgb(238 231 215 / .07); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tinte) 60%, transparent); color: var(--pergamino); }
-.ejemplos code { font-family: var(--f-texto); font-size: var(--s0); font-weight: 600; color: var(--pergamino); }
+.ejemplo__titulo { font-size: var(--s0); color: var(--pergamino); font-weight: 600; }
+.ejemplos code { font-family: var(--f-texto); font-size: .8rem; color: var(--ceniza); opacity: .8; }
 
 .busqueda__opciones .segmentos { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 
@@ -103,3 +152,5 @@
   @keyframes destino-sube { from { transform: translate(-50%, 200%); } }
   .destino label span { display: none; }
 }
+
+.leyenda__editar--suave { color: var(--ceniza); }

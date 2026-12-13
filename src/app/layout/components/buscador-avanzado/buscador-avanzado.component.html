@@ -1,0 +1,195 @@
+<dialog #panel class="avanzado" aria-labelledby="t-avanzado" (click)="$event.target === panel ? cerrar() : null" (keydown.escape)="cerrar()">
+  <form class="avanzado__caja" (ngSubmit)="enviar()" autocomplete="off">
+    <header class="avanzado__cabecera">
+      <h2 id="t-avanzado">Búsqueda avanzada</h2>
+      <p>Elige lo que recuerdes de la carta. No hace falta saber nada más.</p>
+      <button type="button" class="avanzado__cerrar" (click)="cerrar()" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="avanzado__cuerpo">
+      <!-- Nombre y texto -->
+      <section class="bloque">
+        <label class="campo">
+          <span class="campo__etiqueta">Nombre</span>
+          <input class="entrada" name="nombre" [(ngModel)]="f.nombre" (ngModelChange)="actualizar()" placeholder="Una parte basta, por ejemplo «bolt»">
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Lo que hace la carta</span>
+          <input class="entrada" name="texto" [(ngModel)]="f.texto" (ngModelChange)="actualizar()" placeholder="En inglés: draw a card, destroy target creature">
+          <span class="campo__ayuda">Separa con comas para pedir varias cosas a la vez.</span>
+        </label>
+      </section>
+
+      <!-- Tipos -->
+      <section class="bloque">
+        <h3>Tipo <span>Un toque la incluye; dos, la excluye.</span></h3>
+        <div class="fichas">
+          <button *ngFor="let t of principales" type="button" class="ficha" [attr.data-e]="estadoTipo(t.en)" (click)="rotarTipo(t.en)"
+                  [attr.aria-pressed]="estadoTipo(t.en) === 'si'">{{ estadoTipo(t.en) === 'no' ? 'Sin ' : '' }}{{ t.es }}</button>
+        </div>
+        <div class="fichas fichas--suaves">
+          <button *ngFor="let t of supertipos" type="button" class="ficha" [attr.data-e]="estadoTipo(t.en)" (click)="rotarTipo(t.en)"
+                  [attr.aria-pressed]="estadoTipo(t.en) === 'si'">{{ estadoTipo(t.en) === 'no' ? 'No ' : '' }}{{ t.es }}</button>
+          <button *ngFor="let s of subtiposElegidos" type="button" class="ficha" [attr.data-e]="estadoTipo(s)" (click)="rotarTipo(s)">
+            {{ estadoTipo(s) === 'no' ? 'Sin ' : '' }}{{ tipoEs(s) }}
+          </button>
+        </div>
+        <div class="desplegable">
+          <input class="entrada" name="subtipo" [(ngModel)]="buscaSubtipo" placeholder="Raza o subtipo: dragón, elfo, equipo, aura…" aria-label="Buscar subtipo"
+                 (keydown.enter)="$event.preventDefault(); sugerenciasSubtipo[0] && anadirSubtipo(sugerenciasSubtipo[0])">
+          <ul class="desplegable__lista" *ngIf="sugerenciasSubtipo.length">
+            <li *ngFor="let s of sugerenciasSubtipo"><button type="button" (click)="anadirSubtipo(s)">{{ tipoEs(s) }}<small *ngIf="tipoEs(s) !== s">{{ s }}</small></button></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Color -->
+      <section class="bloque">
+        <h3>Color</h3>
+        <div class="mana">
+          <button *ngFor="let c of colores" type="button" class="mana__boton" [class.mana__boton--activo]="tieneColor(c.c)" (click)="alternarColor(c.c)"
+                  [attr.aria-pressed]="tieneColor(c.c)" [attr.aria-label]="c.es" [attr.title]="c.es"
+                  [innerHTML]="'{' + c.c + '}' | simbolos:'30px'"></button>
+          <button type="button" class="ficha ficha--multi" [attr.data-e]="f.multicolor ? 'si' : ''" (click)="f.multicolor = !f.multicolor; actualizar()">Multicolor</button>
+        </div>
+        <div class="segmentos segmentos--ancho" *ngIf="f.colores.length && !tieneColor('C')" role="radiogroup" aria-label="Cómo cuentan los colores">
+          <ng-container *ngFor="let m of modos">
+            <input type="radio" [id]="'m-' + m.v" name="modo" [value]="m.v" [(ngModel)]="f.modoColor" (ngModelChange)="actualizar()">
+            <label [for]="'m-' + m.v" [title]="m.ayuda">{{ m.es }}</label>
+          </ng-container>
+        </div>
+        <p class="campo__ayuda" *ngIf="f.colores.length && !tieneColor('C')">{{ ayudaModo }}</p>
+      </section>
+
+      <!-- Coste y cuerpo -->
+      <section class="bloque">
+        <h3>Coste de maná</h3>
+        <div class="fila-op">
+          <div class="segmentos" role="radiogroup" aria-label="Comparación del coste">
+            <ng-container *ngFor="let o of ops">
+              <input type="radio" [id]="'co-' + o.v" name="costeOp" [value]="o.v" [(ngModel)]="f.costeOp" (ngModelChange)="actualizar()">
+              <label [for]="'co-' + o.v">{{ o.es }}</label>
+            </ng-container>
+          </div>
+          <div class="numeros">
+            <button *ngFor="let n of costes" type="button" class="numero" [class.numero--activo]="f.coste === n" (click)="elegirCoste(n)">{{ n === 7 ? '7+' : n }}</button>
+          </div>
+        </div>
+        <div class="dos">
+          <label class="campo">
+            <span class="campo__etiqueta">Fuerza</span>
+            <span class="op-num">
+              <select class="selector" name="fuerzaOp" [(ngModel)]="f.fuerzaOp" (ngModelChange)="actualizar()" aria-label="Comparación de la fuerza">
+                <option *ngFor="let o of ops" [value]="o.v">{{ o.es }}</option>
+              </select>
+              <input class="entrada" type="number" min="0" max="99" name="fuerza" [ngModel]="f.fuerza" (ngModelChange)="f.fuerza = numero($event); actualizar()" placeholder="—">
+            </span>
+          </label>
+          <label class="campo">
+            <span class="campo__etiqueta">Resistencia</span>
+            <span class="op-num">
+              <select class="selector" name="resistenciaOp" [(ngModel)]="f.resistenciaOp" (ngModelChange)="actualizar()" aria-label="Comparación de la resistencia">
+                <option *ngFor="let o of ops" [value]="o.v">{{ o.es }}</option>
+              </select>
+              <input class="entrada" type="number" min="0" max="99" name="resistencia" [ngModel]="f.resistencia" (ngModelChange)="f.resistencia = numero($event); actualizar()" placeholder="—">
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Habilidades -->
+      <section class="bloque">
+        <h3>Habilidades</h3>
+        <div class="fichas fichas--suaves">
+          <button *ngFor="let h of habilidadesVisibles" type="button" class="ficha" [attr.data-e]="tiene(f.habilidades, h.en) ? 'si' : ''"
+                  (click)="alternar(f.habilidades, h.en)" [attr.aria-pressed]="tiene(f.habilidades, h.en)" [title]="h.en">{{ h.es }}</button>
+          <button type="button" class="ficha ficha--mas" (click)="verTodasHabilidades = !verTodasHabilidades">{{ verTodasHabilidades ? 'Menos' : 'Más habilidades' }}</button>
+        </div>
+      </section>
+
+      <!-- Rareza, edición, formato -->
+      <section class="bloque">
+        <h3>Rareza</h3>
+        <div class="fichas">
+          <button *ngFor="let r of rarezas" type="button" class="ficha ficha--rareza" [attr.data-r]="r.r" [attr.data-e]="tiene(f.rarezas, r.r) ? 'si' : ''"
+                  (click)="alternar(f.rarezas, r.r)" [attr.aria-pressed]="tiene(f.rarezas, r.r)"><i aria-hidden="true"></i>{{ r.es }}</button>
+        </div>
+        <div class="dos">
+          <div class="campo">
+            <span class="campo__etiqueta">Edición</span>
+            <div class="elegida" *ngIf="f.edicion">
+              <img *ngIf="edicionElegida?.icono" [src]="edicionElegida?.icono" alt="" width="20" height="20">
+              <span>{{ edicionElegida?.name || f.edicion.toUpperCase() }}</span>
+              <button type="button" (click)="f.edicion = ''; actualizar()" aria-label="Quitar edición">×</button>
+            </div>
+            <div class="desplegable" *ngIf="!f.edicion">
+              <input class="entrada" name="edicion" [(ngModel)]="buscaEdicion" placeholder="Nombre de la edición" aria-label="Buscar edición">
+              <ul class="desplegable__lista" *ngIf="sugerenciasEdicion.length">
+                <li *ngFor="let e of sugerenciasEdicion"><button type="button" (click)="elegirEdicion(e.code)">
+                  <img [src]="e.icono" alt="" width="18" height="18">{{ e.name }}<small>{{ e.year }}</small></button></li>
+              </ul>
+            </div>
+          </div>
+          <label class="campo">
+            <span class="campo__etiqueta">Legal en</span>
+            <select class="selector" name="formato" [(ngModel)]="f.formato" (ngModelChange)="actualizar()">
+              <option value="">Cualquier formato</option>
+              <option *ngFor="let x of formatos" [value]="x.f">{{ x.es }}</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Precio y artista -->
+      <section class="bloque">
+        <div class="dos">
+          <div class="campo">
+            <span class="campo__etiqueta">Precio en Cardmarket</span>
+            <span class="rango">
+              <input class="entrada" type="number" min="0" step="0.5" name="pmin" [ngModel]="f.precioMin" (ngModelChange)="f.precioMin = numero($event); actualizar()" placeholder="Desde" aria-label="Precio mínimo">
+              <span>a</span>
+              <input class="entrada" type="number" min="0" step="0.5" name="pmax" [ngModel]="f.precioMax" (ngModelChange)="f.precioMax = numero($event); actualizar()" placeholder="Hasta" aria-label="Precio máximo">
+              <span>€</span>
+            </span>
+          </div>
+          <label class="campo">
+            <span class="campo__etiqueta">Ilustrador</span>
+            <input class="entrada" name="artista" [(ngModel)]="f.artista" (ngModelChange)="actualizar()" placeholder="Por ejemplo, Rebecca Guay">
+          </label>
+        </div>
+      </section>
+
+      <!-- Detalles y orden -->
+      <section class="bloque">
+        <h3>Detalles</h3>
+        <div class="fichas fichas--suaves">
+          <button *ngFor="let d of detalles" type="button" class="ficha" [attr.data-e]="tiene(f.detalles, d.q) ? 'si' : ''"
+                  (click)="alternar(f.detalles, d.q)" [attr.aria-pressed]="tiene(f.detalles, d.q)">{{ d.es }}</button>
+        </div>
+        <label class="campo campo--linea">
+          <span class="campo__etiqueta">Ordenar por</span>
+          <select class="selector" name="orden" [(ngModel)]="f.orden" (ngModelChange)="actualizar()">
+            <option *ngFor="let o of ordenes" [value]="o.q">{{ o.es }}</option>
+          </select>
+        </label>
+      </section>
+    </div>
+
+    <footer class="avanzado__pie">
+      <p class="avanzado__consulta" *ngIf="consulta" title="Así lo escribirías en Scryfall">
+        <span>Consulta</span><code>{{ consulta }}</code>
+      </p>
+      <div class="avanzado__acciones">
+        <button type="button" class="boton boton--fantasma" (click)="limpiar()" [disabled]="!consulta">Limpiar</button>
+        <button type="submit" class="boton avanzado__ver" [disabled]="!consulta || total === 0">
+          <ng-container *ngIf="!consulta">Elige algo para buscar</ng-container>
+          <ng-container *ngIf="consulta && (contando || total === null)">Contando…</ng-container>
+          <ng-container *ngIf="consulta && !contando && total === 0">Ninguna carta</ng-container>
+          <ng-container *ngIf="consulta && !contando && total">Ver {{ total | number:'1.0-0':'es' }} {{ total === 1 ? 'carta' : 'cartas' }}</ng-container>
+        </button>
+      </div>
+    </footer>
+  </form>
+</dialog>
