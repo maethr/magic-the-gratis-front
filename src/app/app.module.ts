@@ -45,6 +45,7 @@ import { BotonGoogleComponent } from './layout/components/boton-google/boton-goo
 import { PopularesComponent } from './pages/populares/populares.component';
 import { MazoPopularComponent } from './pages/populares/mazo-popular.component';
 import { EdicionesComponent } from './pages/ediciones/ediciones.component';
+import { PosterComponent } from './pages/poster/poster.component';
 import { ImprimirComponent } from './pages/imprimir/imprimir.component';
 import { CartaMiniComponent } from './layout/components/carta-mini/carta-mini.component';
 import { BuscadorAvanzadoComponent } from './layout/components/buscador-avanzado/buscador-avanzado.component';
@@ -85,6 +86,7 @@ const routes: Routes = [
   { path: 'importar', component: ImportarComponent, canActivate: [sesionGuard] },
   { path: 'progreso', component: ProgresoComponent, canActivate: [sesionGuard] },
   { path: 'p/:enlace', component: PublicoComponent },
+  { path: 'poster/:sid', component: PosterComponent, title: 'Póster · Magic the Gratis' },
   { path: 'imprimir/carta/:sid', component: ImprimirComponent, title: 'Imprimir · Magic the Gratis' },
   { path: 'imprimir/popular/:aid', component: ImprimirComponent, title: 'Imprimir · Magic the Gratis' },
   { path: 'imprimir/:id', component: ImprimirComponent, canActivate: [sesionGuard], title: 'Imprimir · Magic the Gratis' },
@@ -135,6 +137,7 @@ export function initializeApp(simbolosService: SimbolosService, usuarios: Usuari
     SimbolosPipe,
     CartaMiniComponent,
     ImprimirComponent,
+    PosterComponent,
     EdicionesComponent,
     PopularesComponent,
     MazoPopularComponent,

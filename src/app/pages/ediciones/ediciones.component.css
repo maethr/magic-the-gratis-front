@@ -1,5 +1,4 @@
 .ediciones__mandos { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; justify-content: space-between; margin-bottom: 2.5rem; }
-.ediciones__mandos .segmentos { flex-wrap: wrap; }
 .ediciones__buscar { flex: 0 1 22rem; }
 .ediciones__buscar .entrada { width: 100%; }
 .ediciones__estado { color: var(--ceniza); }

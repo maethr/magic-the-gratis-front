@@ -192,7 +192,10 @@ p { margin: 0; text-wrap: pretty; }
   padding: .6rem 1.35rem;
   border: 0;
   border-radius: 999px;
-  background: var(--fondo);
+  /* El tinte de la carta, aclarado con el dorado de los marcos: mezclas de varios colores
+     (blanco, azul y negro) daban un lila apagado que parecía un botón desactivado */
+  background-color: color-mix(in oklch, var(--fondo) 56%, #eddcb0);
+  background-image: linear-gradient(180deg, color-mix(in oklch, var(--fondo) 50%, #f7e9c4), color-mix(in oklch, var(--fondo) 62%, #e3cf9e));
   color: var(--eter-hondo);
   font: 600 var(--s0)/1 var(--f-texto);
   text-decoration: none;
@@ -265,7 +268,13 @@ p { margin: 0; text-wrap: pretty; }
   border-radius: 999px;
   background: rgb(238 231 215 / .05);
   box-shadow: inset 0 0 0 1px var(--linea);
+  /* Nunca en dos líneas: si no cabe, se desliza de lado */
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.segmentos::-webkit-scrollbar { display: none; }
 .segmentos input { position: absolute; opacity: 0; pointer-events: none; }
 .segmentos label {
   padding: .45rem 1rem;
@@ -623,3 +632,7 @@ div:where(.swal2-icon) { transform: scale(.8); }
 dialog { max-width: calc(100vw - 1.5rem); box-sizing: border-box; }
 dialog .selector, dialog .entrada, dialog select, dialog input { max-width: 100%; min-width: 0; box-sizing: border-box; }
 .campo__ayuda { display: block; margin-top: .35rem; color: var(--ceniza); font-size: var(--s-1); line-height: 1.45; }
+/* En el móvil, las tiras de filtros largas se desvanecen a la derecha: se ve que hay más al deslizar */
+@media (max-width: 600px) {
+  .ediciones__mandos .segmentos, .populares__mandos .segmentos { mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); padding-right: 2rem; }
+}

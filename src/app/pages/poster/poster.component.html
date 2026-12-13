@@ -1,0 +1,85 @@
+<section class="pagina poster" *ngIf="carta; else espera">
+  <header class="poster__cabeza">
+    <a class="miga" [routerLink]="['/carta', carta.id]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      Volver a la carta
+    </a>
+    <h1 class="marca poster__titulo">Póster<span>{{ nombre }}</span></h1>
+    <p class="poster__sub">La imagen a la mayor resolución que da Scryfall ({{ resolucion || '…' }}), lista para imprimir en grande.</p>
+  </header>
+
+  <div class="poster__cuerpo">
+    <aside class="ajustes" aria-label="Ajustes del póster">
+      <div class="ajuste">
+        <span>Qué imprimir</span>
+        <div class="segmentos" role="radiogroup" aria-label="Qué imprimir">
+          <input type="radio" id="c-arte" name="contenido" value="arte" [(ngModel)]="contenido" (ngModelChange)="cambiarContenido()"><label for="c-arte">Ilustración</label>
+          <input type="radio" id="c-carta" name="contenido" value="carta" [(ngModel)]="contenido" (ngModelChange)="cambiarContenido()"><label for="c-carta">Carta entera</label>
+        </div>
+      </div>
+      <button *ngIf="dobleCara" type="button" class="boton boton--fantasma" (click)="girarCara()">Ver la otra cara</button>
+
+      <div class="ajuste">
+        <span>Papel</span>
+        <div class="segmentos" role="radiogroup" aria-label="Papel">
+          <ng-container *ngFor="let p of papeles">
+            <input type="radio" [id]="'pp-' + p.clave" name="papel" [value]="p.clave" [(ngModel)]="papel" (ngModelChange)="cambiar()"><label [for]="'pp-' + p.clave">{{ p.nombre }}</label>
+          </ng-container>
+        </div>
+      </div>
+
+      <div class="ajuste">
+        <span>Orientación</span>
+        <div class="segmentos" role="radiogroup" aria-label="Orientación">
+          <input type="radio" id="o-auto" name="orientacion" value="auto" [(ngModel)]="orientacion" (ngModelChange)="cambiar()"><label for="o-auto">Auto</label>
+          <input type="radio" id="o-v" name="orientacion" value="vertical" [(ngModel)]="orientacion" (ngModelChange)="cambiar()"><label for="o-v">Vertical</label>
+          <input type="radio" id="o-h" name="orientacion" value="horizontal" [(ngModel)]="orientacion" (ngModelChange)="cambiar()"><label for="o-h">Apaisado</label>
+        </div>
+      </div>
+
+      <div class="ajuste">
+        <span>Encaje</span>
+        <div class="segmentos" role="radiogroup" aria-label="Encaje">
+          <input type="radio" id="e-l" name="encaje" value="llenar" [(ngModel)]="encaje" (ngModelChange)="cambiar()"><label for="e-l">Llenar</label>
+          <input type="radio" id="e-m" name="encaje" value="margen" [(ngModel)]="encaje" (ngModelChange)="cambiar()"><label for="e-m">Con marco</label>
+        </div>
+      </div>
+
+      <label class="ajuste">
+        <span>Nombre</span>
+        <select class="selector" name="posNombre" [(ngModel)]="posNombre" (ngModelChange)="cambiar()">
+          <option *ngFor="let e of esquinas" [value]="e.clave">{{ e.nombre }}</option>
+        </select>
+      </label>
+      <label class="ajuste">
+        <span>Edición y año</span>
+        <select class="selector" name="posEdicion" [(ngModel)]="posEdicion" (ngModelChange)="cambiar()">
+          <option *ngFor="let e of esquinas" [value]="e.clave">{{ e.nombre }}</option>
+        </select>
+      </label>
+      <label class="ajuste">
+        <span>Coste de maná</span>
+        <select class="selector" name="posColores" [(ngModel)]="posColores" (ngModelChange)="cambiar()">
+          <option *ngFor="let e of esquinas" [value]="e.clave">{{ e.nombre }}</option>
+        </select>
+      </label>
+      <label class="casilla"><input type="checkbox" name="claro" [(ngModel)]="textoClaro" (ngModelChange)="cambiar()"> Letras claras (para ilustraciones oscuras)</label>
+
+      <button type="button" class="boton" (click)="descargarPdf()" [disabled]="generando">{{ generando ? 'Preparando el PDF…' : 'Descargar el póster en PDF' }}</button>
+      <button type="button" class="boton boton--fantasma" (click)="descargarImagen()">Descargar solo la imagen</button>
+      <p class="ajustes__nota">Imprime al 100 %, sin ajustar a la página. Scryfall no tiene imágenes más grandes: en A3 se nota algo de suavizado de cerca, pero a un metro se ve bien.</p>
+    </aside>
+
+    <figure class="poster__vista">
+      <canvas #lienzo class="poster__lienzo" role="img" [attr.aria-label]="'Vista previa del póster de ' + nombre"></canvas>
+      <figcaption>{{ hoja.w | number:'1.0-0':'es' }} × {{ hoja.h | number:'1.0-0':'es' }} mm</figcaption>
+    </figure>
+  </div>
+</section>
+
+<ng-template #espera>
+  <div class="vacio" *ngIf="fallo">
+    <h2>No encontramos esta carta</h2>
+    <a class="boton" routerLink="/buscar">Ir al buscador</a>
+  </div>
+</ng-template>

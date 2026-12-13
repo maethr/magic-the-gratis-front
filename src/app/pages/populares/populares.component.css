@@ -1,5 +1,4 @@
 .populares__mandos { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
-.populares__mandos .segmentos { flex-wrap: wrap; }
 .populares__buscar { display: flex; gap: .5rem; flex: 1 1 22rem; max-width: 34rem; }
 .populares__buscar .entrada { flex: 1; min-width: 0; }
 .populares__estado, .populares__fuente { color: var(--ceniza); }

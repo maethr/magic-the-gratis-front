@@ -1,6 +1,11 @@
 <section class="pagina detalle-pop" *ngIf="mazo; else cargandoTpl">
   <header class="detalle-pop__cabeza">
-    <img *ngIf="mazo.imagen" class="detalle-pop__fondo" [src]="mazo.imagen" alt="" aria-hidden="true">
+    <ng-container *ngIf="mazo.imagen">
+      <!-- La ilustración solo existe a ~626 px: estirada se ve borrosa. Detrás va desenfocada a propósito (ambiente)
+           y delante, nítida y a su tamaño real -->
+      <img class="detalle-pop__fondo" [src]="mazo.imagen" alt="" aria-hidden="true">
+      <img class="detalle-pop__arte" [src]="mazo.imagen" alt="" aria-hidden="true" width="626" height="457">
+    </ng-container>
     <div class="detalle-pop__texto">
       <a class="detalle-pop__volver" routerLink="/mazos-populares">Mazos populares</a>
       <h1 class="cabecera__titulo">{{ mazo.nombre }}</h1>

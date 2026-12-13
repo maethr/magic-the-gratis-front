@@ -9,7 +9,6 @@
 .ajustes__cifra span { font-family: var(--f-texto); font-size: var(--s-1); color: var(--ceniza); }
 .ajuste { display: grid; gap: .45rem; }
 .ajuste > span { color: var(--ceniza); font-size: var(--s-1); }
-.ajuste .segmentos { flex-wrap: wrap; }
 .ajuste .entrada { width: 7rem; }
 .casilla { display: flex; align-items: center; gap: .6rem; cursor: pointer; font-size: var(--s-1); }
 .casilla input { accent-color: var(--pergamino); width: 1.05rem; height: 1.05rem; }

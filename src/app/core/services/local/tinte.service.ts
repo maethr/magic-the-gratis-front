@@ -3,7 +3,8 @@ import { Injectable } from '@angular/core';
 const MANA: Record<string, string> = {
   W: 'var(--mana-w)', U: 'var(--mana-u)', B: 'var(--mana-b)', R: 'var(--mana-r)', G: 'var(--mana-g)',
 };
-const NEUTRO = ['var(--plata)', '#8a7fb0', 'var(--mana-u)'];
+// Sin carta delante: el dorado pálido de los marcos de las cartas antiguas (la plata parecía un botón desactivado)
+const NEUTRO = ['#e3cf9e', '#8a7fb0', 'var(--mana-u)'];
 
 /**
  * Tiñe la interfaz con los colores de maná del contexto (--t1, --t2, --t3).
