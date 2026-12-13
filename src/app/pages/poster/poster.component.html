@@ -5,7 +5,7 @@
       Volver a la carta
     </a>
     <h1 class="marca poster__titulo">Póster<span>{{ nombre }}</span></h1>
-    <p class="poster__sub">La imagen a la mayor resolución que da Scryfall ({{ resolucion || '…' }}), lista para imprimir en grande.</p>
+    <p class="poster__sub">La imagen más grande que da Scryfall ({{ resolucion || '…' }}).<ng-container *ngIf="ppp"> En este papel sale a unos {{ ppp }} puntos por pulgada<ng-container *ngIf="ppp < 100">: se verá algo blanda de cerca; en A4 o con «Carta entera» queda más nítida</ng-container><ng-container *ngIf="ppp >= 100">: nítida a la distancia de una pared</ng-container>.</ng-container></p>
   </header>
 
   <div class="poster__cuerpo">

@@ -132,7 +132,7 @@ export class BuscadorComponent implements OnInit {
         const coleccion = new Set(as.filter(a => a.tipo === 'album').map(a => a.id));
         this.copias.todas().subscribe(cs => this.copias.conCartas(cs.filter(c => coleccion.has(c.albumId))).subscribe(ls => {
           const nums = new Set(ls.filter(l => l.carta?.set === code && !/[★†]|^\D/.test(l.carta.collector_number)).map(l => l.carta.collector_number));
-          if (this.carpeta?.code === code) { this.carpeta.tengo = Math.min(nums.size, this.carpeta.total || nums.size); }
+          if (this.carpeta?.code === code) { this.carpeta.tengo = Math.min(nums.size, this.carpeta.total || nums.size); this.marcarHuecos = nums.size > 0; }
         }));
       });
     });

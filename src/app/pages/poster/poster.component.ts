@@ -51,6 +51,8 @@ export class PosterComponent implements OnInit, OnDestroy {
 
   generando = false;
   resolucion = '';
+  /** Puntos por pulgada que dará la imagen en el papel elegido: por debajo de ~100 se verá blanda. */
+  ppp = 0;
   private imagenes = new Map<string, Promise<HTMLImageElement>>();
   private edicion: { nombre: string; icono: string } | null = null;
   private pintando = 0;
@@ -140,6 +142,7 @@ export class PosterComponent implements OnInit, OnDestroy {
     let img: HTMLImageElement;
     try { img = await this.cargar(this.fuente); } catch { this.aviso.mostrar('No se ha podido cargar la imagen de Scryfall.'); return null; }
     this.resolucion = `${img.naturalWidth} × ${img.naturalHeight} px`;
+    this.ppp = Math.round(Math.max(img.naturalWidth, img.naturalHeight) / (Math.max(this.hoja.w, this.hoja.h) / 25.4));
 
     // Encaje: llenar recorta los bordes; con margen se ve entera sobre un paspartú oscuro
     const margen = this.encaje === 'margen' ? Math.min(W, H) * 0.07 : 0;

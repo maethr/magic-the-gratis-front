@@ -1,7 +1,7 @@
 .imprimir__sub { color: var(--ceniza); max-width: 44rem; margin: .8rem 0 0; }
 .imprimir__sub strong { color: var(--pergamino); font-weight: 600; }
 
-.imprimir__cuerpo { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: start; margin-top: 2rem; }
+.imprimir__cuerpo { display: grid; grid-template-columns: 22rem minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: start; margin-top: 2rem; }
 
 .ajustes { position: sticky; top: 1.5rem; max-height: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; display: grid; gap: 1.2rem; padding: 1.4rem; border-radius: 1.2rem; background: rgb(238 231 215 / .04); box-shadow: inset 0 0 0 1px var(--linea); }
 .ajustes__cifra { font-family: var(--f-titulo); font-size: 1.15rem; display: grid; }

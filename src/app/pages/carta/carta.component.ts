@@ -163,6 +163,12 @@ export class CartaComponent implements OnInit, OnDestroy {
       .join('');
   }
 
+  /** Nombre impreso en español; en las partidas y de dos caras está en cada cara. */
+  get nombreEspanola(): string {
+    const e = this.espanola; if (!e) { return ''; }
+    return e.printed_name || (e.card_faces ?? []).map((f: any) => f.printed_name).filter(Boolean).join(' // ') || e.name;
+  }
+
   /** Cartas que se leen giradas: partidas y batallas (90°), las «flip» de Kamigawa (180°). */
   giro = 0;
   get giroPosible(): 0 | 90 | 180 {

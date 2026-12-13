@@ -126,7 +126,7 @@
 
     <p class="idioma" *ngIf="espanola">
       <span>Esta carta se imprimió en español:</span>
-      <a [routerLink]="['/carta', espanola.id]"><i>{{ espanola.printed_name }}</i>, de {{ espanola.set_name }}</a>
+      <a [routerLink]="['/carta', espanola.id]"><i>{{ nombreEspanola }}</i>, de {{ espanola.set_name }}</a>
     </p>
     <p class="idioma" *ngIf="carta.lang === 'es' && carta.printed_name">
       <span>En inglés se llama <i>{{ carta.name }}</i>.</span>
