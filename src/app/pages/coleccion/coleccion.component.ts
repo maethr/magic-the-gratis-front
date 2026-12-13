@@ -114,6 +114,7 @@ export class ColeccionComponent implements OnInit {
 
   enlace(a: AlbumInfo): any[] { return a.tipo === 'mazo' ? ['/mazo', a.id] : ['/album', a.id]; }
 
+  resumenFormato(clave?: string): string { return this.formatos.find(f => f.clave === clave)?.resumen ?? ''; }
   nombreFormato(clave?: string): string { return this.formatos.find(f => f.clave === clave)?.nombre ?? 'Libre'; }
 
   abrirNuevo(tipo: TipoAlbum = 'album'): void {

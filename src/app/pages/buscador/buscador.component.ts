@@ -46,6 +46,8 @@ export class BuscadorComponent implements OnInit {
   saturado = false;
   /** La búsqueda se repitió con nombres en español. */
   enEspanol = false;
+  /** Cartas cuyo nombre impreso en español coincide con lo buscado (p. ej. «Rayo» → Lightning Bolt). */
+  traducciones: { es: string; en: string; id: string }[] = [];
 
   esqueletos = Array.from({ length: 12 });
 
@@ -260,12 +262,32 @@ export class BuscadorComponent implements OnInit {
     this.saturado = false;
     this.textoBuscado = partirConsulta(q).nombre;
     this.piezas = this.explicar(q).filter(p => !(p.que === 'Nombre' && !p.trozo));
+    this.traducciones = [];
+    const nombreSuelto = partirConsulta(q).nombre;
+    if (this.pagina === 1 && nombreSuelto && nombreSuelto.length >= 3 && this.prefs.valor.espanol && !/lang:/i.test(q)) {
+      // A la vez, en español: si un nombre impreso en español coincide, se ofrece el original sin tapar los resultados
+      this.scryfallService.search(q + ' lang:es', { unique: 'cards', page: 1 }).subscribe({
+        next: r => {
+          if (this.consulta !== q) { return; }
+          const vistos = new Set<string>();
+          const llano = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+          const buscado = llano(nombreSuelto);
+          // Primero la que se llama exactamente así, luego las que empiezan así, luego el resto
+          const peso = (c: any) => llano(c.printed_name ?? '') === buscado ? 0 : llano(c.printed_name ?? '').startsWith(buscado) ? 1 : 2;
+          this.traducciones = (r.data as any[]).sort((a, b2) => peso(a) - peso(b2)).filter(c => c.printed_name && c.printed_name.toLowerCase() !== c.name.toLowerCase()
+            && !vistos.has(c.oracle_id) && vistos.add(c.oracle_id)).slice(0, 6)
+            .map(c => ({ es: c.printed_name, en: c.name, id: c.id }));
+        },
+        error: () => {}
+      });
+    }
     this.scryfallService.search(q, { unique: this.tipoBusqueda, page: this.pagina }).subscribe({
       next: r => this.mostrar(r),
       error: err => {
         // Sin resultados con un nombre suelto: quizá está en español
         const nombre = partirConsulta(q).nombre;
         if (err.status === 404 && nombre && this.prefs.valor.espanol && !/lang:/i.test(q)) {
+          this.traducciones = [];
           this.scryfallService.search(q + ' lang:es', { unique: 'cards', page: this.pagina }).subscribe({
             next: r => { this.enEspanol = true; this.mostrar(r); },
             error: () => this.vacio(404)

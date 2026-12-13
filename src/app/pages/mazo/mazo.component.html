@@ -51,13 +51,17 @@
           <span *ngSwitchCase="'vacio'">Añade la primera carta para empezar.</span>
           <span *ngSwitchCase="'legal'">Listo para jugar en {{ f.nombre }}.</span>
           <span *ngSwitchCase="'incompleto'">{{ avisos[0].texto }}</span>
-          <span *ngSwitchCase="'ilegal'">{{ errores }} {{ errores === 1 ? 'problema' : 'problemas' }} para {{ f.nombre }}. Puedes seguir añadiendo.</span>
+          <span *ngSwitchCase="'ilegal'">{{ errores === 1 ? primerError : errores + ' problemas para ' + f.nombre + '. El primero: ' + primerError }}</span>
         </ng-container>
       </p>
-      <button *ngIf="avisos.length > (estado === 'incompleto' ? 1 : 0)" type="button" class="contador__ver" (click)="verAvisos = !verAvisos" [attr.aria-expanded]="verAvisos">
+      <button *ngIf="avisos.length > 1" type="button" class="contador__ver" (click)="verAvisos = !verAvisos" [attr.aria-expanded]="verAvisos">
         {{ verAvisos ? 'Ocultar' : 'Ver qué falla' }}
       </button>
     </div>
+    <p class="contador__sugerencia" *ngIf="candidatoComandante as c">
+      ¿{{ c.nombre }} de comandante?
+      <button type="button" class="contador__ver" (click)="mover(c, 'comandante')">Sí, ponlo</button>
+    </p>
     <ul class="contador__avisos" *ngIf="verAvisos">
       <li *ngFor="let a of avisos" [attr.data-g]="a.gravedad">{{ a.texto }}</li>
     </ul>
@@ -160,7 +164,8 @@
                   <form *ngIf="notaEditando === fila" class="fila__nota-form" (ngSubmit)="guardarNota(fila, notaTexto)">
                     <label class="solo-lector" [for]="'nota-' + fila.lineas[0].copia.id">Nota sobre {{ fila.nombre }}</label>
                     <input class="fila__nota-entrada" [id]="'nota-' + fila.lineas[0].copia.id" name="nota" [(ngModel)]="notaTexto" maxlength="140" autocomplete="off"
-                           placeholder="Por qué está, qué cambiar…" (keydown.escape)="notaEditando = null" (blur)="guardarNota(fila, notaTexto)" appAutofoco>
+                           placeholder="Por qué está, qué cambiar…" enterkeyhint="done" (keydown.escape)="notaEditando = null" (blur)="guardarNota(fila, notaTexto)" appAutofoco>
+                    <button type="submit" class="fila__nota-guardar">Guardar</button>
                   </form>
                   <p class="fila__nota" *ngIf="notaDe(fila) && notaEditando !== fila">{{ notaDe(fila) }}</p>
                 </li>

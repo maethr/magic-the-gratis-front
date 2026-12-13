@@ -231,12 +231,15 @@
 @keyframes robar { from { transform: translateY(1.5rem) rotate(-3deg); opacity: 0; } }
 
 /* Notas por carta */
-.fila__nota-boton { all: unset; cursor: pointer; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: .4rem; color: var(--ceniza); opacity: 0; transition: opacity .2s; }
+.fila__nota-boton { all: unset; cursor: pointer; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .4rem; color: var(--ceniza); opacity: 0; transition: opacity .2s; }
 .fila:hover .fila__nota-boton, .fila:focus-within .fila__nota-boton, .fila__nota-boton--con { opacity: 1; }
 .fila__nota-boton--con { color: var(--tinte); }
 .fila__nota-boton:focus-visible { outline: 2px solid var(--tinte); }
 .fila__nota-boton svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .fila__nota, .fila__nota-form { flex-basis: 100%; margin: -.15rem 0 .15rem 2rem; }
+.fila__nota-form { display: flex; gap: .5rem; align-items: center; }
+.fila__nota-guardar { all: unset; cursor: pointer; padding: .3rem .7rem; border-radius: .4rem; color: var(--pergamino); background: rgb(238 231 215 / .1); font-size: var(--s-1); }
+.fila__nota-guardar:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
 .fila__nota { font-style: italic; color: var(--ceniza); font-size: var(--s-1); line-height: 1.4; }
 .fila__nota-entrada { width: 100%; box-sizing: border-box; background: rgb(238 231 215 / .06); border: 0; border-bottom: 1px solid var(--tinte); color: var(--pergamino);
   font: italic var(--s-1) var(--f-texto); padding: .35rem .5rem; border-radius: .3rem .3rem 0 0; outline: none; }
@@ -254,3 +257,5 @@
   .fila__mandos button { width: 2.4rem; height: 2.4rem; background: rgb(238 231 215 / .06); }
   .fila__coste, .fila:hover .fila__coste { display: inline-flex; }
 }
+
+.contador__sugerencia { flex-basis: 100%; margin: .25rem 0 0; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; color: var(--pergamino); font-size: var(--s-1); }

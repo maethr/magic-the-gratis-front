@@ -4,7 +4,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
       Ya tengo cuenta
     </a>
-    <h1 class="marca">Abre tu<br>colección</h1>
+    <h1 class="marca">Crea tu<br>cuenta</h1>
     <p class="umbral__lema">Con una cuenta puedes crear álbumes y guardar en ellos cualquier carta.</p>
 
     <form class="formulario umbral__form" #formularioPerfil="ngForm" (ngSubmit)="create()" novalidate>
@@ -14,12 +14,12 @@
         <span class="campo__error" *ngIf="username.invalid && username.touched">Usa al menos tres caracteres.</span>
       </div>
       <div class="campo">
-        <label for="nombre">Nombre</label>
+        <label for="nombre">Nombre <span class="campo__opcional">(opcional)</span></label>
         <input id="nombre" type="text" name="nombre" autocomplete="name" [(ngModel)]="usuario.nombre">
       </div>
       <div class="campo">
         <label for="email">Correo electrónico</label>
-        <input id="email" type="email" name="email" autocomplete="email" [(ngModel)]="usuario.email" #correo="ngModel" email>
+        <input id="email" type="email" name="email" autocomplete="email" [(ngModel)]="usuario.email" #correo="ngModel" required email>
         <span class="campo__error" *ngIf="correo.invalid && correo.touched">Escribe un correo con el formato nombre&#64;dominio.com.</span>
       </div>
       <div class="campo">

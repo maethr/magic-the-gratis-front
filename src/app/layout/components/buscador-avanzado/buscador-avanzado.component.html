@@ -84,7 +84,7 @@
               <select class="selector" name="fuerzaOp" [(ngModel)]="f.fuerzaOp" (ngModelChange)="actualizar()" aria-label="Comparación de la fuerza">
                 <option *ngFor="let o of ops" [value]="o.v">{{ o.es }}</option>
               </select>
-              <input class="entrada" type="number" min="0" max="99" name="fuerza" [ngModel]="f.fuerza" (ngModelChange)="f.fuerza = numero($event); actualizar()" placeholder="—">
+              <input class="entrada" type="number" min="0" max="99" name="fuerza" aria-label="Fuerza" [ngModel]="f.fuerza" (ngModelChange)="f.fuerza = numero($event); actualizar()" placeholder="—">
             </span>
           </label>
           <label class="campo">
@@ -93,7 +93,7 @@
               <select class="selector" name="resistenciaOp" [(ngModel)]="f.resistenciaOp" (ngModelChange)="actualizar()" aria-label="Comparación de la resistencia">
                 <option *ngFor="let o of ops" [value]="o.v">{{ o.es }}</option>
               </select>
-              <input class="entrada" type="number" min="0" max="99" name="resistencia" [ngModel]="f.resistencia" (ngModelChange)="f.resistencia = numero($event); actualizar()" placeholder="—">
+              <input class="entrada" type="number" min="0" max="99" name="resistencia" aria-label="Resistencia" [ngModel]="f.resistencia" (ngModelChange)="f.resistencia = numero($event); actualizar()" placeholder="—">
             </span>
           </label>
         </div>

@@ -151,6 +151,18 @@ export class MazoComponent implements OnInit {
   suma(ls: LineaMazo[]): number { return ls.reduce((n, l) => n + l.copia.cantidad, 0); }
 
   get objetivo(): number { return this.f.maximo ?? this.f.minimo; }
+  /** Sin comandante en un formato que lo pide: la primera carta del mazo que podría serlo, para proponerla. */
+  get candidatoComandante(): Fila | null {
+    if (!this.f?.comandante || this.vista.some(z => z.zona.valor === 'comandante' && z.n > 0)) { return null; }
+    const brawl = /brawl/.test(this.f.clave);
+    for (const z of this.vista) {
+      if (z.zona.valor !== 'principal') { continue; }
+      for (const g of z.grupos) { const c = g.filas.find(fl => puedeSerComandante(fl.carta, brawl)); if (c) { return c; } }
+    }
+    return null;
+  }
+
+  get primerError(): string { return this.avisos.find(a => a.gravedad === 'error')?.texto ?? ''; }
   get errores(): number { return this.avisos.filter(a => a.gravedad === 'error').length; }
   get estado(): 'vacio' | 'incompleto' | 'legal' | 'ilegal' {
     if (!this.lineas.length) { return 'vacio'; }

@@ -124,7 +124,7 @@
       <div class="guardar" #guardar>
         <button type="button" class="boton" (click)="abrirGuardar()" [attr.aria-expanded]="menuAbierto" aria-haspopup="menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          Guardar en un álbum
+          {{ presencia.length ? 'Guardar otra copia' : 'Guardar en un álbum' }}
         </button>
         <div class="guardar__menu" *ngIf="menuAbierto" role="menu">
           <label class="guardar__foil" *ngIf="tieneFoil && !soloFoil">

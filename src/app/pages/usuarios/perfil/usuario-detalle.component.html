@@ -15,7 +15,7 @@
   </header>
 
   <dl class="perfil__datos" [class.perfil__datos--cargando]="!cargadas">
-    <div><dt>Cartas guardadas</dt><dd class="perfil__cifra">{{ cifras.cartas | number:'1.0-0':'es' }}</dd></div>
+    <div><dt>Cartas en tus álbumes</dt><dd class="perfil__cifra">{{ cifras.cartas | number:'1.0-0':'es' }}</dd></div>
     <div><dt>Álbumes</dt><dd class="perfil__cifra"><a routerLink="/coleccion">{{ cifras.albumes }}</a></dd></div>
     <div><dt>Mazos</dt><dd class="perfil__cifra"><a routerLink="/coleccion">{{ cifras.mazos }}</a></dd></div>
     <div><dt>Listas de deseos</dt><dd class="perfil__cifra">{{ cifras.deseos }}</dd></div>

@@ -101,8 +101,9 @@
     <div class="campo" *ngIf="tipoNuevo === 'mazo'">
       <label for="formato-nuevo">Formato</label>
       <select id="formato-nuevo" class="selector" name="formato" [(ngModel)]="formatoNuevo">
-        <option *ngFor="let f of formatos" [value]="f.clave">{{ f.nombre }}: {{ f.resumen }}</option>
+        <option *ngFor="let f of formatos" [value]="f.clave">{{ f.nombre }}</option>
       </select>
+      <small class="campo__ayuda">{{ resumenFormato(formatoNuevo) }}</small>
     </div>
     <div class="acciones">
       <button type="button" class="boton boton--fantasma" (click)="nuevo.close()">Cancelar</button>

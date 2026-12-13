@@ -34,6 +34,26 @@ export class MazoPopularComponent implements OnInit {
   copiando = false;
   img = imagenScryfall;
 
+  /** La descripción del autor con los enlaces convertidos en enlaces cortos («youtube.com»), no en texto crudo. */
+  get trozos(): { texto: string; url?: string }[] {
+    const d: string = (this as any).mazo?.descripcion ?? '';
+    if (d === this.trozosDe) { return this.trozosCache; }
+    this.trozosDe = d;
+    const partes: { texto: string; url?: string }[] = [];
+    let ultimo = 0;
+    for (const m of d.matchAll(/https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"]/g)) {
+      if (m.index! > ultimo) { partes.push({ texto: d.slice(ultimo, m.index) }); }
+      let host = m[0];
+      try { host = new URL(m[0]).hostname.replace(/^www\./, ''); } catch { /* se deja el enlace tal cual */ }
+      partes.push({ texto: host, url: m[0] });
+      ultimo = m.index! + m[0].length;
+    }
+    if (ultimo < d.length) { partes.push({ texto: d.slice(ultimo) }); }
+    return this.trozosCache = partes;
+  }
+  private trozosDe = '';
+  private trozosCache: { texto: string; url?: string }[] = [];
+
   constructor(
     private ruta: ActivatedRoute, private router: Router, private archidekt: ArchidektService,
     private copias: CopiasService, public usuarios: UsuarioService, private aviso: AvisoService

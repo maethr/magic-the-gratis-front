@@ -59,7 +59,7 @@ export class UsuarioDetalleComponent implements OnInit {
     this.copias.albumes().subscribe(as => {
       for (const a of as) {
         if (a.tipo === 'mazo') { this.cifras.mazos++; } else if (a.tipo === 'deseos') { this.cifras.deseos++; } else { this.cifras.albumes++; }
-        if (a.tipo !== 'deseos') { this.cifras.cartas += a.numCartas ?? 0; }
+        if (a.tipo === 'album') { this.cifras.cartas += a.numCartas ?? 0; }
       }
       this.cargadas = true;
     });

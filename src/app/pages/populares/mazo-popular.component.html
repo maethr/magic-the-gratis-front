@@ -40,7 +40,7 @@
       </section>
       <section *ngIf="mazo.descripcion">
         <h2 class="detalle-pop__h2">Lo que cuenta su autor</h2>
-        <p class="detalle-pop__descripcion">{{ mazo.descripcion }}</p>
+        <p class="detalle-pop__descripcion"><ng-container *ngFor="let t of trozos"><a *ngIf="t.url; else texto" [href]="t.url" target="_blank" rel="noopener nofollow">{{ t.texto }}</a><ng-template #texto>{{ t.texto }}</ng-template></ng-container></p>
       </section>
     </aside>
 

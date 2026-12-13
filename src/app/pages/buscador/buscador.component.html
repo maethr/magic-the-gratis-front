@@ -1,5 +1,6 @@
 <section class="pagina">
   <header class="busqueda">
+    <h1 class="solo-lector">Buscar cartas de Magic</h1>
     <form class="busqueda__form" (ngSubmit)="buscar()" role="search">
       <label class="solo-lector" for="q">Nombre de la carta, en español o en inglés</label>
       <input id="q" class="busqueda__entrada" name="q" [(ngModel)]="textoBuscado" list="sugerencias-q" (ngModelChange)="sugerir($event)"
@@ -44,6 +45,11 @@
 
   <p class="resultado" *ngIf="!cargando && total > 0" aria-live="polite">
     <ng-container *ngIf="totalPaginas > 1">{{ primera | number:'1.0-0':'es' }}–{{ ultima | number:'1.0-0':'es' }} de </ng-container>{{ total | number:'1.0-0':'es' }} {{ total === 1 ? 'carta' : 'cartas' }}<ng-container *ngIf="textoBuscado"> con «{{ textoBuscado }}» en el nombre</ng-container><ng-container *ngIf="enEspanol">, en sus ediciones en español</ng-container>
+  </p>
+
+  <p class="traducciones" *ngIf="!enEspanol && traducciones.length">
+    <span>En español:</span>
+    <a *ngFor="let t of traducciones" [routerLink]="['/carta', t.id]"><i>{{ t.es }}</i> es {{ t.en }}</a>
   </p>
 
   <ul class="rejilla" *ngIf="cargando" [class.rejilla--compacta]="densidad === 'compacta'" aria-hidden="true">

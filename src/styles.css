@@ -561,7 +561,7 @@ div:where(.swal2-icon) { transform: scale(.8); }
 
 @media (max-width: 900px) {
   .umbral { grid-template-columns: 1fr; min-height: 0; }
-  .umbral__mano { order: -1; max-width: 30rem; width: 100%; margin: 0 auto; }
+  .umbral__mano { order: 1; max-width: 22rem; width: 100%; margin: 0 auto; }
   .umbral__pista { display: none; }
 }
 
@@ -616,3 +616,10 @@ div:where(.swal2-icon) { transform: scale(.8); }
 .aviso { display: flex; align-items: center; gap: 1rem; }
 .aviso__accion { all: unset; cursor: pointer; font-weight: 600; color: var(--pergamino); text-decoration: underline; text-underline-offset: .2em; padding: .2rem .3rem; border-radius: .3rem; }
 .aviso__accion:focus-visible { outline: 2px solid var(--tinte); }
+
+.campo__opcional { color: var(--ceniza); font-weight: 400; font-size: .85em; }
+
+/* Diálogos: nada puede ensanchar el cuadro más que la pantalla */
+dialog { max-width: calc(100vw - 1.5rem); box-sizing: border-box; }
+dialog .selector, dialog .entrada, dialog select, dialog input { max-width: 100%; min-width: 0; box-sizing: border-box; }
+.campo__ayuda { display: block; margin-top: .35rem; color: var(--ceniza); font-size: var(--s-1); line-height: 1.45; }
