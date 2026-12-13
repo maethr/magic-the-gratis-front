@@ -9,6 +9,7 @@ import { TinteService } from 'src/app/core/services/local/tinte.service';
 import { AvisoService } from 'src/app/core/services/local/aviso.service';
 import { PuertaService } from 'src/app/core/services/local/puerta.service';
 import { CopiasService } from 'src/app/core/services/data/copias.service';
+import { PreciosService, linea } from 'src/app/core/services/data/precios.service';
 import { AlbumInfo, Copia, ESTADOS, IDIOMAS, ACABADOS, Acabado } from 'src/app/core/models/copia';
 
 const FORMATOS: { clave: string; nombre: string }[] = [
@@ -41,6 +42,10 @@ export class CartaComponent implements OnInit, OnDestroy {
   copia: Copia | null = null;
   /** Dónde tiene el usuario esta impresión. */
   presencia: { album: AlbumInfo; cantidad: number; copia: Copia }[] = [];
+  /** Cuándo la guardaste por primera vez y la línea de su precio en los días guardados. */
+  guardadaEl: string | null = null;
+  trazaPrecio = '';
+  desdePrecio: string | null = null;
   foil = false;
   readonly estados = ESTADOS;
   readonly idiomas = IDIOMAS;
@@ -61,7 +66,8 @@ export class CartaComponent implements OnInit, OnDestroy {
     private location: Location,
     private puerta: PuertaService,
     private router: Router,
-    private copiasService: CopiasService
+    private copiasService: CopiasService,
+    private precios: PreciosService
   ) {
     // La carta llega en el estado de la navegación desde la rejilla: así se pinta al instante
     // y la transición la hace volar desde su sitio.
@@ -289,6 +295,13 @@ export class CartaComponent implements OnInit, OnDestroy {
       this.copia = this.id_carta ? cs.find(c => c.id === this.id_carta) ?? null : null;
       this.presencia = cs.filter(c => c.scryfallId === this.scryfall_id && porId.has(c.albumId))
         .map(c => ({ album: porId.get(c.albumId)!, cantidad: c.cantidad, copia: c }));
+      const fechas = cs.filter(c => c.scryfallId === this.scryfall_id && c.fechaAlta).map(c => c.fechaAlta!).sort();
+      this.guardadaEl = fechas[0] ?? null;
+    });
+    this.precios.deCarta(this.scryfall_id).subscribe(ps => {
+      const v = ps.map(p => p.eur ?? p.eurFoil).filter((x): x is number => x != null);
+      this.trazaPrecio = linea(v, 120, 28, 3);
+      this.desdePrecio = ps[0]?.fecha ?? null;
     });
   }
 

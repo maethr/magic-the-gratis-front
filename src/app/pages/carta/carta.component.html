@@ -77,6 +77,10 @@
         <dt>Precio en foil</dt>
         <dd>{{ +carta.prices.eur_foil | number:'1.2-2':'es' }} €</dd>
       </div>
+      <div *ngIf="trazaPrecio">
+        <dt>Desde el {{ desdePrecio | date:"d 'de' MMM":'':'es' }}</dt>
+        <dd><svg class="traza-precio" viewBox="0 0 120 28" preserveAspectRatio="none" role="img" aria-label="Evolución del precio"><polyline [attr.points]="trazaPrecio"/></svg></dd>
+      </div>
     </dl>
 
     <div class="legal" aria-label="Legalidad por formato">
@@ -122,7 +126,9 @@
     <p class="presencia" *ngIf="!copia && presencia.length">
       <span>La tienes en</span>
       <a *ngFor="let p of presencia" [routerLink]="['/carta', carta.id, p.copia.id]">{{ p.album.nombre }}<b *ngIf="p.cantidad > 1"> &times;{{ p.cantidad }}</b></a>
+      <span class="presencia__desde" *ngIf="guardadaEl">desde el {{ guardadaEl | date:"d 'de' MMMM 'de' y":'':'es' }}</span>
     </p>
+    <p class="presencia" *ngIf="copia && guardadaEl"><span>La guardaste el {{ guardadaEl | date:"d 'de' MMMM 'de' y":'':'es' }}.</span></p>
 
     <p class="idioma" *ngIf="espanola">
       <span>Esta carta se imprimió en español:</span>
