@@ -28,6 +28,8 @@ export interface AlbumInfo {
   portada?: string;
   descripcion?: string;
   publico?: boolean;
+  /** Álbum de cartas para cambiar: se comparte como lista de cambios. */
+  cambio?: boolean;
   enlace?: string;
   numCartas: number;
 }

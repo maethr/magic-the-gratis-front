@@ -8,7 +8,7 @@ import { Copia } from 'src/app/core/models/copia';
 import { formato, Formato } from 'src/app/core/models/formatos';
 import { GRUPOS, LineaMazo, grupoDe, validar } from 'src/app/core/models/validador';
 
-interface Compartido { nombre: string; tipo: string; formato?: string; descripcion?: string; portada?: string; usuario: string; copias: Copia[]; }
+interface Compartido { nombre: string; tipo: string; cambio?: boolean; formato?: string; descripcion?: string; portada?: string; usuario: string; copias: Copia[]; }
 
 /** Un álbum o mazo compartido por enlace: se ve sin cuenta y no se puede tocar. */
 @Component({
@@ -21,6 +21,7 @@ interface Compartido { nombre: string; tipo: string; formato?: string; descripci
 export class PublicoComponent implements OnInit {
 
   datos: Compartido | null = null;
+  enlace = '';
   lineas: LineaMazo[] = [];
   cargando = true;
   falta = false;
@@ -46,6 +47,7 @@ export class PublicoComponent implements OnInit {
 
   ngOnInit(): void {
     const enlace = this.ruta.snapshot.paramMap.get('enlace');
+    this.enlace = enlace ?? '';
     this.http.get<Compartido>(`/collector/publico/${enlace}`).subscribe({
       next: d => {
         this.datos = d; this.f = formato(d.formato);

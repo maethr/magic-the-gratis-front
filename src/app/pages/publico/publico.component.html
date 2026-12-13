@@ -3,7 +3,7 @@
 <section class="pagina" *ngIf="datos; else espera">
   <header class="cabecera">
     <div>
-      <p class="compartido">Compartido por <strong>{{ datos.usuario }}</strong></p>
+      <p class="compartido">{{ datos.cambio ? 'Cartas para cambiar de' : datos.tipo === 'deseos' ? 'Cartas que busca' : 'Compartido por' }} <strong>{{ datos.usuario }}</strong></p>
       <h1 class="cabecera__titulo">{{ datos.nombre }}</h1>
       <p class="resumen-publico">
         <span *ngIf="esMazo" class="formato">{{ f.nombre }}</span>
@@ -14,6 +14,9 @@
         </span>
       </p>
       <p class="cabecera__sub" *ngIf="datos.descripcion">{{ datos.descripcion }}</p>
+      <p class="cabecera__cruce" *ngIf="usuarios.logueado">
+        <a class="boton boton--fantasma" routerLink="/comparar" [queryParams]="{ a: 'coleccion', b: 'p:' + enlace }">{{ datos.tipo === 'deseos' ? '¿Tienes alguna de las que busca? Compáralo' : datos.cambio ? '¿Busca algo que tengas? Compáralo con lo tuyo' : 'Comparar con lo mío' }}</a>
+      </p>
     </div>
   </header>
 

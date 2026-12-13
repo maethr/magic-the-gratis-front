@@ -1,0 +1,59 @@
+<div class="comparar">
+  <header class="cabeza">
+    <h1>Comparar</h1>
+    <p>Dos mazos o listas, lado a lado: qué tiene cada uno y qué comparten. Para cambiar cartas con un amigo o ver qué te falta antes de imprimir.</p>
+  </header>
+
+  <form class="elegir" (ngSubmit)="usarEnlace()">
+    <div class="campo">
+      <label for="cmp-a">Lo tuyo</label>
+      <select id="cmp-a" class="entrada" [ngModel]="origenA" name="a" (ngModelChange)="ir($event, origenB)" [disabled]="!usuarios.logueado">
+        <option value="coleccion">Toda tu colección</option>
+        <optgroup label="Mazos"><option *ngFor="let p of mazosPropios" [value]="'album:' + p.id">{{ p.nombre }}</option></optgroup>
+        <optgroup label="Álbumes y listas"><option *ngFor="let p of listasPropias" [value]="'album:' + p.id">{{ p.nombre }}</option></optgroup>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="cmp-b">Con</label>
+      <select id="cmp-b" class="entrada" [ngModel]="origenB.startsWith('album:') || origenB === 'coleccion' ? origenB : ''" name="b" (ngModelChange)="$event && ir(origenA, $event)">
+        <option value="">Elige uno tuyo, o pega un enlace abajo</option>
+        <option *ngFor="let p of propios" [value]="'album:' + p.id">{{ p.nombre }}</option>
+      </select>
+      <div class="enlace">
+        <label class="solo-lector" for="cmp-enlace">Enlace de una lista compartida o de un mazo de Archidekt</label>
+        <input id="cmp-enlace" class="entrada" name="enlace" [(ngModel)]="textoB" placeholder="Enlace compartido o de Archidekt" autocomplete="off">
+        <button class="boton boton--fantasma" type="submit" [disabled]="!textoB.trim()">Usar</button>
+      </div>
+    </div>
+  </form>
+  <p class="error" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="nota" *ngIf="!usuarios.logueado">Entra en tu cuenta para comparar con lo tuyo.</p>
+
+  <p class="cargando" *ngIf="cargando" aria-live="polite">Comparando…</p>
+
+  <section class="resultado" *ngIf="a && b && !cargando" aria-label="Resultado">
+    <div class="resumen">
+      <span><strong>{{ suma(soloA, 'a') }}</strong> solo en {{ a.titulo }}</span>
+      <span><strong>{{ ambos.length }}</strong> {{ ambos.length === 1 ? 'carta' : 'cartas' }} en los dos</span>
+      <span><strong>{{ suma(soloB, 'b') }}</strong> solo en {{ b.titulo }}</span>
+    </div>
+    <div class="columnas">
+      <section class="columna" aria-labelledby="c-a">
+        <h2 id="c-a">Solo en {{ a.titulo }}</h2>
+        <ul><li *ngFor="let f of soloA"><img [src]="img(f.scryfallId)" alt="" width="36" height="50" loading="lazy"><span>{{ f.nombre }}</span><b>{{ f.a }}</b></li></ul>
+        <p class="vacio" *ngIf="!soloA.length">Nada.</p>
+      </section>
+      <section class="columna columna--ambos" aria-labelledby="c-ambos">
+        <h2 id="c-ambos">En los dos</h2>
+        <ul><li *ngFor="let f of ambos"><img [src]="img(f.scryfallId)" alt="" width="36" height="50" loading="lazy"><span>{{ f.nombre }}</span><b>{{ f.a }} · {{ f.b }}</b></li></ul>
+        <p class="vacio" *ngIf="!ambos.length">Ninguna en común.</p>
+      </section>
+      <section class="columna" aria-labelledby="c-b">
+        <h2 id="c-b">Solo en {{ b.titulo }}</h2>
+        <button type="button" class="boton boton--fantasma copiar" *ngIf="soloB.length" (click)="copiarFaltan()">{{ copiado ? 'Copiada' : 'Copiar como lista' }}</button>
+        <ul><li *ngFor="let f of soloB"><img [src]="img(f.scryfallId)" alt="" width="36" height="50" loading="lazy"><span>{{ f.nombre }}</span><b>{{ f.b }}</b></li></ul>
+        <p class="vacio" *ngIf="!soloB.length">Nada.</p>
+      </section>
+    </div>
+  </section>
+</div>

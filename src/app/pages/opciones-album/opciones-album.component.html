@@ -74,6 +74,18 @@
       </ul>
     </div>
 
+    <div class="ajuste" *ngIf="album && album.tipo === 'album'">
+      <div>
+        <h2>Para cambiar</h2>
+        <p>Márcalo si son cartas que cambiarías. Al compartirlo, quien lo abra verá que es tu lista de cambios y podrá compararla con lo suyo.</p>
+      </div>
+      <label class="interruptor">
+        <input type="checkbox" [ngModel]="album.cambio" (ngModelChange)="guardar({ cambio: $event }, $event ? 'Marcado como cartas para cambiar' : 'Ya no está marcado para cambiar')">
+        <span class="interruptor__pista" aria-hidden="true"></span>
+        <span>{{ album.cambio ? 'Cartas para cambiar' : 'Álbum normal' }}</span>
+      </label>
+    </div>
+
     <div class="ajuste" *ngIf="album">
       <div>
         <h2>Compartir</h2>

@@ -32,6 +32,7 @@
         <div class="tengo__acciones" *ngIf="faltan">
           <label class="tengo__filtro"><input type="checkbox" [(ngModel)]="soloFaltan"> Ver solo las que me faltan</label>
           <a class="tengo__imprimir" [routerLink]="['/imprimir/popular', mazo.id]" [queryParams]="{ faltan: 1 }">Imprimir en proxies las que me faltan</a>
+          <a class="tengo__imprimir" routerLink="/comparar" [queryParams]="{ a: 'coleccion', b: 'popular:' + mazo.id }">Comparar con lo mío</a>
         </div>
       </div>
       <p class="detalle-pop__nota">Al copiarlo tendrás tu propia versión: podrás cambiar artes, ver qué cartas te faltan e imprimirlo en proxies.</p>
