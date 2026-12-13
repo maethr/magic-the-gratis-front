@@ -17,7 +17,7 @@
     </div>
     <label class="ediciones__buscar">
       <span class="solo-lector">Buscar edición</span>
-      <input class="entrada" type="search" placeholder="Nombre o código, p. ej. Dominaria o DMU" [(ngModel)]="texto" (ngModelChange)="filtrar()">
+      <input class="entrada" type="search" placeholder="Dominaria o DMU" [(ngModel)]="texto" (ngModelChange)="filtrar()">
     </label>
   </div>
 
@@ -29,10 +29,10 @@
     <h2 class="anio__titulo" id="a-proximas">Próximamente</h2>
     <ul class="rejilla-ediciones">
       <li *ngFor="let s of proximas; trackBy: porCodigo">
-        <a class="edicion edicion--proxima" [routerLink]="['/buscar', 'cards', 'e:' + s.code + ' order:set']">
+        <a class="edicion edicion--proxima" [routerLink]="['/buscar', 'cards', 'e:' + s.code + ' order:set']" [title]="s.name + ', fecha prevista'">
           <img class="edicion__icono" [src]="s.icon_svg_uri" alt="" width="40" height="40" loading="lazy">
           <span class="edicion__nombre">{{ s.name }}</span>
-          <span class="edicion__meta">{{ s.released_at | date:"d MMM y":'':'es' }} · {{ s.code | uppercase }}</span>
+          <span class="edicion__meta">Prevista: {{ s.released_at | date:"d MMM y":'':'es' }}</span>
         </a>
       </li>
     </ul>

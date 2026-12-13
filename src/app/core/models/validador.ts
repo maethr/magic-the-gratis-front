@@ -102,14 +102,14 @@ export function validar(lineas: LineaMazo[], f: Formato): Aviso[] {
   if (f.comandante) {
     const comandantes = mando.map(l => l.carta);
     if (!comandantes.length) {
-      avisos.push({ gravedad: 'aviso', texto: 'Elige un comandante: pasa una criatura legendaria a la zona de mando.' });
+      avisos.push({ gravedad: 'aviso', texto: 'Elige un comandante: pasa una criatura legendaria al apartado «Comandante».' });
     } else {
       const raras = comandantes.filter(c => !puedeSerComandante(c));
       if (raras.length) {
         avisos.push({ gravedad: 'error', cartas: raras.map(c => c.name), texto: `${raras.map(c => c.name).join(', ')} no puede ser comandante.` });
       }
       if (comandantes.length > 2) {
-        avisos.push({ gravedad: 'error', texto: `Hay ${comandantes.length} cartas en la zona de mando; como mucho caben dos con Partner o similar.` });
+        avisos.push({ gravedad: 'error', texto: `Hay ${comandantes.length} cartas como comandante; como mucho caben dos con Partner o similar.` });
       } else if (comandantes.length === 2) {
         const pareja = comandantes.every(c => /Partner|Friends forever|Choose a Background|Doctor's companion/i.test(c.oracle_text ?? c.card_faces?.map((x: any) => x.oracle_text).join(' ') ?? '')
           || /Background/.test(c.type_line ?? ''));
@@ -125,7 +125,7 @@ export function validar(lineas: LineaMazo[], f: Formato): Aviso[] {
       }
     }
   } else if (mando.length) {
-    avisos.push({ gravedad: 'aviso', texto: `${f.nombre} no tiene zona de mando; esas cartas no cuentan.` });
+    avisos.push({ gravedad: 'aviso', texto: `${f.nombre} no lleva comandante; esas cartas no cuentan hasta que las muevas al mazo.` });
   }
   return avisos;
 }

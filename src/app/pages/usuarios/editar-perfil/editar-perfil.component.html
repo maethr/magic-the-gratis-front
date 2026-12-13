@@ -22,8 +22,8 @@
     </div>
     <div class="campo">
       <label for="password">Contraseña nueva</label>
-      <input id="password" type="password" name="password" autocomplete="new-password" minlength="3" [(ngModel)]="usuarioEditado.password" #contrasena="ngModel">
-      <span class="campo__error" *ngIf="contrasena.invalid && contrasena.touched">Usa al menos tres caracteres.</span>
+      <input id="password" type="password" name="password" autocomplete="new-password" minlength="6" [(ngModel)]="usuarioEditado.password" #contrasena="ngModel">
+      <span class="campo__error" *ngIf="contrasena.invalid && contrasena.touched">Usa al menos seis caracteres.</span>
     </div>
     <div class="campo" *ngIf="usuarioEditado.password">
       <label for="passwordC">Repite la contraseña nueva</label>

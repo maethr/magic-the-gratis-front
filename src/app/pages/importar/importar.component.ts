@@ -117,7 +117,7 @@ export class ImportarComponent implements OnInit {
           });
         });
       },
-      error: () => { this.buscando = false; this.aviso.mostrar('Scryfall no responde. Inténtalo en un momento.'); }
+      error: () => { this.buscando = false; this.aviso.mostrar('No podemos consultar el catálogo de cartas ahora mismo. Inténtalo en un momento.'); }
     });
   }
 

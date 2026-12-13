@@ -70,21 +70,24 @@
 .atril__reverso { width: 100%; aspect-ratio: 488 / 680; }
 .atril__carta--frente img { animation: none; }
 
-.atril__mandos { display: flex; align-items: center; gap: .6rem; margin-top: .9rem; }
+.atril__mandos { display: flex; align-items: center; gap: .45rem; margin-top: .9rem; }
 .puntos { display: flex; gap: .45rem; }
 .puntos button {
-  position: relative; width: 1.6rem; height: .3rem; padding: 0; border: 0; border-radius: 999px; cursor: pointer; overflow: hidden;
+  position: relative; width: 1.1rem; height: .3rem; padding: 0; border: 0; border-radius: 999px; cursor: pointer; overflow: hidden;
   background: rgb(238 231 215 / .18); transition: width .4s var(--curva), background .3s;
 }
 .puntos button::after { content: ''; position: absolute; inset: 0; background: var(--pergamino); transform-origin: left; transform: scaleX(0); }
-.puntos .punto--activo { width: 2.8rem; }
+.puntos .punto--activo { width: 2.2rem; }
 .puntos .punto--activo::after { animation: cuenta var(--t, 0ms) linear forwards; }
 .puntos .punto--activo[style*="--t: 0ms"]::after { animation: none; transform: scaleX(1); }
 @keyframes cuenta { to { transform: scaleX(1); } }
+.puntos button::before { content: ''; position: absolute; inset: -1rem -.2rem; }
+.puntos button { overflow: visible; }
+.puntos button::after { border-radius: 999px; }
 .puntos button:focus-visible { outline: 2px solid var(--tinte); outline-offset: 3px; }
 @keyframes posarse { from { transform: translateY(3rem) rotateX(18deg) rotate(-4deg) scale(.94); } }
 
-.cartela { display: grid; gap: .3rem; padding-left: 1rem; border-left: 1px solid color-mix(in oklab, var(--t1) 55%, transparent); max-width: 34ch; }
+.cartela { display: grid; gap: .3rem; max-width: 34ch; }
 .cartela__cuando { font-size: var(--s-1); color: var(--ceniza); }
 .cartela__nombre { font-family: var(--f-titulo); font-weight: 400; font-size: var(--s3); line-height: 1.05; }
 .cartela__edicion, .cartela__artista { font-size: var(--s-1); color: var(--ceniza); }
@@ -132,6 +135,7 @@
 .orbe__bola--varios ::ng-deep img:nth-child(5) { top: 22%; left: 0; }
 .orbe__nombre { font-family: var(--f-titulo); font-size: var(--s1); }
 .orbe:hover, .orbe:focus-visible { background: rgb(238 231 215 / .04); }
+.orbe:active .orbe__bola { transform: scale(.96); }
 .orbe:hover .orbe__bola, .orbe:focus-visible .orbe__bola {
   transform: translateY(-6px) scale(1.06);
   box-shadow: 0 1.4rem 2.6rem -1rem color-mix(in oklab, var(--orbe) 90%, transparent), 0 0 2.5rem -.4rem color-mix(in oklab, var(--orbe) 70%, transparent);

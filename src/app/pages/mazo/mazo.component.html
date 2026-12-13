@@ -14,7 +14,7 @@
           </select>
         </label>
         <span *ngIf="valor > 0">{{ valor | number:'1.2-2':'es' }} € en Cardmarket</span>
-        <span *ngIf="lineas.length && faltanTotal > 0">Te faltan {{ faltanTotal }} {{ faltanTotal === 1 ? 'carta' : 'cartas' }}</span>
+        <span *ngIf="lineas.length && faltanTotal > 0">{{ faltanTotal }} {{ faltanTotal === 1 ? 'carta no está' : 'cartas no están' }} en tu colección</span>
         <span *ngIf="lineas.length && faltanTotal === 0" class="mazo__completo">Tienes todas las cartas</span>
       </p>
     </div>
@@ -44,7 +44,7 @@
         </ng-container>
       </p>
       <button *ngIf="avisos.length > (estado === 'incompleto' ? 1 : 0)" type="button" class="contador__ver" (click)="verAvisos = !verAvisos" [attr.aria-expanded]="verAvisos">
-        {{ verAvisos ? 'Ocultar' : 'Ver detalles' }}
+        {{ verAvisos ? 'Ocultar' : 'Ver qué falla' }}
       </button>
     </div>
     <ul class="contador__avisos" *ngIf="verAvisos">
@@ -145,11 +145,11 @@
 <dialog #pegar class="crear" aria-labelledby="t-pegar" (click)="$event.target === pegar ? pegar.close() : null">
   <form class="crear__caja" (ngSubmit)="importarLista()">
     <h2 id="t-pegar">Pegar una lista</h2>
-    <p class="crear__ayuda">Una carta por línea. Vale lo que copies de Arena, Moxfield, Archidekt, MTGO, TappedOut, MTGGoldfish, Deckstats, Forge, XMage o Cockatrice.
+    <p class="crear__ayuda">Una carta por línea, por ejemplo <code>1 Sol Ring</code>, con el nombre en inglés o en español. Vale la lista que exportas de Moxfield, Arena y casi cualquier otra web.
       <button type="button" class="enlace" (click)="verAyudaLista = !verAyudaLista" [attr.aria-expanded]="verAyudaLista">{{ verAyudaLista ? 'Ocultar ejemplos' : 'Cómo escribirla' }}</button></p>
     <div class="ayuda-lista" *ngIf="verAyudaLista">
       <dl>
-        <div><dt><code>1 Sol Ring</code></dt><dd>Solo el nombre, en inglés: ponemos la impresión más reciente en papel.</dd></div>
+        <div><dt><code>1 Sol Ring</code></dt><dd>Solo el nombre: Scryfall elige una impresión en papel. Si lo escribes en español, se usa una edición impresa en español.</dd></div>
         <div><dt><code>1 Sol Ring (CMM)</code></dt><dd>Con la edición entre paréntesis: esa edición.</dd></div>
         <div><dt><code>1 Sol Ring (CMM) 410</code></dt><dd>Con edición y número de coleccionista: esa impresión exacta, con su ilustración.</dd></div>
         <div><dt><code>4x Lightning Bolt *F*</code></dt><dd>La x es opcional; <code>*F*</code> o <code>(F)</code> marca la copia como foil.</dd></div>

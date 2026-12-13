@@ -29,6 +29,8 @@ export class InicioComponent implements OnInit, OnDestroy {
   destacadas: any[] = [];
   actual = 0;
   pausado = false;
+  /** Pausa pedida con el botón: dura hasta que se vuelva a pulsar. */
+  detenido = false;
   private reloj: any = null;
   private readonly cada = 7000;
   edicion: Edicion | null = null;

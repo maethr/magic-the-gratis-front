@@ -7,6 +7,8 @@
 .sello { all: unset; position: relative; display: grid; place-items: center; width: 164px; height: 164px; cursor: pointer; border-radius: 50%; flex: none; }
 .sello__anillo { position: absolute; inset: 0; animation: rotar 80s linear infinite; }
 .sello__anillo ::ng-deep .emblema__nucleo { display: none; }
+/* Solo los cinco puntos de color, en anillo completo alrededor del retrato */
+.sello__anillo { opacity: .9; }
 .sello__retrato, .sello__inicial {
   position: relative; width: 116px; height: 116px; border-radius: 50%; object-fit: cover;
   box-shadow: 0 0 0 3px var(--eter-hondo), 0 0 0 4px color-mix(in oklab, var(--tinte) 60%, transparent), 0 1.2rem 2.5rem -1rem rgb(0 0 0 / .9);
@@ -32,6 +34,10 @@
 .perfil__datos dt { color: var(--ceniza); font-size: var(--s-1); }
 .perfil__datos dd { margin: .25rem 0 0; }
 .perfil__cifra { font: 400 var(--s4)/1 var(--f-titulo); font-variant-numeric: lining-nums; }
+.perfil__cifra a { color: inherit; text-decoration: none; }
+.perfil__cifra a:hover, .perfil__cifra a:focus-visible { color: var(--tinte); }
+.enlace-sutil { align-self: center; color: var(--bruma); text-decoration: underline; text-underline-offset: .2em; }
+.enlace-sutil:hover { color: var(--pergamino); }
 
 /* Ajustes */
 .ajustes { margin-top: 4rem; }
@@ -60,7 +66,8 @@
 .avatares__caja { display: grid; gap: 1rem; }
 .avatares__cabeza { display: flex; align-items: center; justify-content: space-between; }
 .avatares__cabeza h2 { margin: 0; font: 400 var(--s2)/1.1 var(--f-titulo); }
-.cerrar { all: unset; cursor: pointer; font-size: 1.8rem; line-height: 1; padding: 0 .4rem; color: var(--bruma); }
+.cerrar { all: unset; cursor: pointer; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; font-size: 1.8rem; line-height: 1; color: var(--pergamino); }
+.cerrar:hover { background: rgb(238 231 215 / .08); }
 .cerrar:focus-visible { outline: 2px solid var(--tinte); }
 .avatares__sugerencias { display: flex; flex-wrap: wrap; gap: .4rem; }
 .avatares__sugerencias button { all: unset; cursor: pointer; padding: .3rem .8rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--linea); font-size: var(--s-1); }

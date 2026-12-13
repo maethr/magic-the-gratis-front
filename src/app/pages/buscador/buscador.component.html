@@ -1,7 +1,7 @@
 <section class="pagina">
   <header class="busqueda">
     <form class="busqueda__form" (ngSubmit)="buscar()" role="search">
-      <label class="solo-lector" for="q">Nombre de la carta o búsqueda de Scryfall</label>
+      <label class="solo-lector" for="q">Nombre de la carta, en español o en inglés</label>
       <input id="q" class="busqueda__entrada" name="q" [(ngModel)]="textoBuscado"
              [placeholder]="conFiltros ? 'Cualquier nombre' : 'Busca una carta'" autocomplete="off" spellcheck="false" autofocus>
       <button class="boton boton--icono busqueda__ir" type="submit" aria-label="Buscar">
@@ -81,8 +81,8 @@
   </div>
 
   <div class="vacio" *ngIf="!cargando && fallo">
-    <h2>{{ saturado ? 'Demasiadas búsquedas seguidas' : 'Scryfall no responde' }}</h2>
-    <p>{{ saturado ? 'Scryfall nos pide un respiro. Espera unos segundos y vuelve a buscar.' : 'La búsqueda no ha llegado a Scryfall. Comprueba la conexión y vuelve a buscar.' }}</p>
+    <h2>{{ saturado ? 'Demasiadas búsquedas seguidas' : 'No podemos buscar ahora mismo' }}</h2>
+    <p>{{ saturado ? 'Has hecho muchas búsquedas en poco tiempo. Espera unos segundos y vuelve a buscar.' : 'La búsqueda no ha llegado al catálogo de cartas. Comprueba la conexión y vuelve a buscar.' }}</p>
     <button class="boton" type="button" (click)="buscar()">Volver a buscar</button>
   </div>
 

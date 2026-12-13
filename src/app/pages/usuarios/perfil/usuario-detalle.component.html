@@ -16,14 +16,14 @@
 
   <dl class="perfil__datos" [class.perfil__datos--cargando]="!cargadas">
     <div><dt>Cartas guardadas</dt><dd class="perfil__cifra">{{ cifras.cartas | number:'1.0-0':'es' }}</dd></div>
-    <div><dt>Álbumes</dt><dd class="perfil__cifra">{{ cifras.albumes }}</dd></div>
-    <div><dt>Mazos</dt><dd class="perfil__cifra">{{ cifras.mazos }}</dd></div>
+    <div><dt>Álbumes</dt><dd class="perfil__cifra"><a routerLink="/coleccion">{{ cifras.albumes }}</a></dd></div>
+    <div><dt>Mazos</dt><dd class="perfil__cifra"><a routerLink="/coleccion">{{ cifras.mazos }}</a></dd></div>
     <div><dt>Listas de deseos</dt><dd class="perfil__cifra">{{ cifras.deseos }}</dd></div>
   </dl>
 
   <div class="acciones">
     <a class="boton boton--fantasma" routerLink="/coleccion">Ir a tu colección</a>
-    <a class="boton boton--fantasma" routerLink="/editarPerfil">Nombre, correo y contraseña</a>
+    <a class="enlace-sutil" routerLink="/editarPerfil">Cambiar nombre, correo o contraseña</a>
   </div>
 
   <section class="ajustes" id="ajustes" aria-labelledby="t-ajustes">

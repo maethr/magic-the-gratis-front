@@ -283,7 +283,7 @@ export class MazoComponent implements OnInit {
             .map(l => `${l.cantidad} ${l.nombre}${l.set ? ` (${l.set.toUpperCase()})${l.numero ? ' ' + l.numero : ''}` : ''}`).join('\n');
         }
       },
-      error: () => { this.leyendo = false; this.aviso.mostrar('Scryfall no responde. Inténtalo en un momento.'); }
+      error: () => { this.leyendo = false; this.aviso.mostrar('No podemos consultar el catálogo de cartas ahora mismo. Inténtalo en un momento.'); }
     });
   }
 

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap, toArray } from 'rxjs/operators';
+import { from } from 'rxjs';
 import { ScryfallService } from '../scryfall/scryfall.service';
 import { CopiasService } from './copias.service';
 import { Copia, Zona } from '../../models/copia';
@@ -38,6 +39,21 @@ export class ListasService {
             const nom = p.it.nombre.toLowerCase();
             p.c = r2.data.find((d: any) => d.name.toLowerCase() === nom || d.name.toLowerCase().startsWith(nom + ' //') || d.card_faces?.some((f: any) => f.name.toLowerCase() === nom));
           }
+          return pares;
+        }),
+        // Tercera pasada: nombres en español (lista de un amigo, cartas impresas en español). Una búsqueda por carta, máximo 40.
+        switchMap(pares => {
+          const resto = pares.filter(p => !p.c).slice(0, 40);
+          if (!resto.length) { return of(pares); }
+          const sinTilde = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          return from(resto).pipe(
+            concatMap(p => this.scryfall.search(`"${p.it.nombre.replace(/"/g, '')}" lang:es`, { unique: 'prints' } as any).pipe(
+              map((r3: any) => { p.c = (r3.data ?? []).find((d: any) => sinTilde(d.printed_name ?? '') === sinTilde(p.it.nombre)); return p; }),
+              catchError(() => of(p))
+            )),
+            toArray(), map(() => pares));
+        }),
+        map(pares => {
           const copias: Partial<Copia>[] = [];
           const noEncontradas: string[] = [];
           for (const { it, c } of pares) {

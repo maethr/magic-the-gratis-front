@@ -4,10 +4,10 @@
 .ediciones__buscar .entrada { width: 100%; }
 .ediciones__estado { color: var(--ceniza); }
 
-.anio { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1.5rem; padding-block: 1.5rem; border-top: 1px solid var(--linea); }
-.anio__titulo { margin: 0; font-family: var(--f-titulo); font-size: var(--s3); font-weight: 400; color: var(--plata); position: sticky; overflow-wrap: anywhere; top: 1rem; align-self: start; }
+.anio { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 1.5rem; padding-block: 1.5rem; border-top: 1px solid var(--linea); }
+.anio__titulo { margin: 0; font-family: var(--f-titulo); font-size: var(--s3); font-weight: 400; color: var(--plata); position: sticky; top: 1rem; align-self: start; }
 
-.rejilla-ediciones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: .5rem; }
+.rejilla-ediciones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .5rem; }
 .edicion {
   display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .85rem; align-items: center;
   padding: .75rem .9rem; border-radius: .9rem; color: inherit; text-decoration: none;
@@ -19,7 +19,7 @@
   filter: invert(.92) sepia(.15) drop-shadow(0 .1rem .3rem rgb(0 0 0 / .5));
   transition: transform .35s var(--curva), filter .35s;
 }
-.edicion__nombre { font-family: var(--f-titulo); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.edicion__nombre { font-family: var(--f-titulo); line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
 .edicion__meta { font-size: var(--s-1); color: var(--ceniza); }
 .edicion:hover, .edicion:focus-visible { background: rgb(238 231 215 / .05); }
 .edicion:hover .edicion__icono, .edicion:focus-visible .edicion__icono {

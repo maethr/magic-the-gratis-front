@@ -17,7 +17,7 @@
       </p>
     </div>
 
-    <figure class="atril" (pointerenter)="pausado = true" (pointerleave)="pausado = false" (focusin)="pausado = true" (focusout)="pausado = false">
+    <figure class="atril" (pointerenter)="pausado = true" (pointerleave)="pausado = detenido" (focusin)="pausado = true" (focusout)="pausado = detenido">
       <div class="abanico-portada" *ngIf="destacadas.length; else esperando" aria-roledescription="carrusel" aria-label="Cartas destacadas">
         <ng-container *ngFor="let c of destacadas; let i = index">
           <a *ngIf="posicion(i) === 0" class="atril__carta atril__carta--frente" [routerLink]="['/carta', c.id]" [state]="{ carta: c }"
@@ -45,6 +45,7 @@
                     [attr.aria-label]="'Ver ' + (c.printed_name || c.name)" [attr.aria-current]="i === actual ? 'true' : null"
                     [style.--t.ms]="i === actual && !pausado ? cada : 0"></button>
           </span>
+          <button type="button" class="flecha" (click)="detenido = !detenido; pausado = detenido" [attr.aria-label]="detenido ? 'Reanudar el giro' : 'Detener el giro'" [attr.aria-pressed]="detenido"><svg viewBox="0 0 24 24" aria-hidden="true"><path *ngIf="!detenido" d="M9 6v12M15 6v12"/><path *ngIf="detenido" d="m9 6 9 6-9 6z"/></svg></button>
           <button type="button" class="flecha" (click)="ir(actual + 1)" aria-label="Carta siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
         </div>
       </figcaption>
@@ -126,8 +127,8 @@
   <section class="invitacion" *ngIf="!usuarios.logueado; else tuyo">
     <app-emblema [tam]="72"></app-emblema>
     <div>
-      <h2>Tu colección, gratis y para siempre</h2>
-      <p>Guarda tus cartas en álbumes, apunta las que buscas y prepara mazos que te avisan si incumplen las reglas del formato. Sin anuncios y sin límites.</p>
+      <h2>Tu colección, gratis y sin anuncios</h2>
+      <p>Guarda tus cartas en álbumes, apunta las que buscas y prepara mazos que te avisan si incumplen las reglas del formato. Sin anuncios.</p>
     </div>
     <div class="acciones">
       <a class="boton" routerLink="/crearCuenta">Crear cuenta gratis</a>
