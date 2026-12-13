@@ -1,3 +1,4 @@
+import { PreferenciasService } from 'src/app/core/services/local/preferencias.service';
 import { Component, OnInit, ChangeDetectionStrategy, ElementRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, of, concat, EMPTY, Observable } from 'rxjs';
@@ -83,8 +84,21 @@ export class MazoComponent implements OnInit {
     private router: Router,
     public tinte: TinteService,
     private aviso: AvisoService,
-    private listas: ListasService
+    private listas: ListasService,
+    private prefs: PreferenciasService
   ) { }
+
+  /** Nombre impreso en español de cada carta del mazo (si se imprimió en español y así lo prefiere el usuario). */
+  nombresEs = new Map<string, string>();
+  nombreEs(carta: any): string | null { return carta?.oracle_id ? this.nombresEs.get(carta.oracle_id) ?? null : null; }
+  private traducirNombres(): void {
+    if (!this.prefs.valor.espanol) { return; }
+    const oracles = this.lineas.map(l => l.carta?.oracle_id).filter((o: string) => o && !this.nombresEs.has(o));
+    if (!oracles.length) { return; }
+    this.scryfall.enEspanol(oracles).subscribe(m => {
+      m.forEach((c, o) => { if (c.printed_name && c.printed_name !== c.name) { this.nombresEs.set(o, c.printed_name); } });
+    });
+  }
 
   ngOnInit(): void {
     this.ruta.paramMap.subscribe(p => { this.id = +p.get('id')!; this.cargar(); });
@@ -104,7 +118,7 @@ export class MazoComponent implements OnInit {
       if (a.tipo !== 'mazo') { this.router.navigate(['/album', a.id], { replaceUrl: true }); return; }
       this.mazo = a; this.f = formato(a.formato);
       this.copias.copiasDeAlbum(this.id).subscribe(cs => this.copias.conCartas(cs).subscribe(ls => {
-        this.lineas = ls; this.recalcular(); this.cargando = false; despues?.();
+        this.lineas = ls; this.recalcular(); this.cargando = false; despues?.(); this.traducirNombres();
         if (!this.visor) { this.visor = (this.en('comandante')[0] ?? this.lineas[0])?.carta ?? null; this.teñir(); }
       }));
     });

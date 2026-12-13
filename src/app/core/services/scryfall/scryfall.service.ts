@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, forkJoin, of } from 'rxjs';
-import { map, shareReplay, tap } from 'rxjs/operators';
+import { catchError, concatMap, delay, map, shareReplay, tap, toArray } from 'rxjs/operators';
+import { from } from 'rxjs';
 import { Carta } from 'src/app/core/models/carta';
 import { SearchParams } from './search-params';
 
@@ -75,6 +76,32 @@ export class ScryfallService {
         return c;
       });
     })))).pipe(map(rs => rs.flat()));
+  }
+
+  /** Impresión en español de cada carta, por oracle id (null si no se imprimió en español). */
+  private espanol = new Map<string, any | null>();
+
+  /**
+   * La impresión en español de muchas cartas con pocas peticiones: se buscan de 15 en 15
+   * («lang:es (oracleid:… or …)»), una tras otra y con una pausa corta, como pide Scryfall.
+   */
+  public enEspanol(oracleIds: string[]): Observable<Map<string, any>> {
+    const faltan = [...new Set(oracleIds.filter(o => o && /^[0-9a-f-]{36}$/.test(o) && !this.espanol.has(o)))];
+    const lotes: string[][] = [];
+    for (let i = 0; i < faltan.length; i += 15) { lotes.push(faltan.slice(i, i + 15)); }
+    const resultado = () => new Map(oracleIds.filter(o => this.espanol.get(o)).map(o => [o, this.espanol.get(o)]));
+    if (!lotes.length) { return of(resultado()); }
+    return from(lotes).pipe(
+      concatMap((l, i) => this.search(`lang:es (${l.map(o => 'oracleid:' + o).join(' or ')})`, { unique: 'cards', order: 'released', dir: 'desc' } as any).pipe(
+        delay(i ? 110 : 0),
+        catchError(() => of({ data: [] })),
+        tap((r: any) => {
+          l.forEach(o => this.espanol.set(o, null));
+          for (const c of r.data ?? []) { if (c.oracle_id && !this.espanol.get(c.oracle_id)) { this.espanol.set(c.oracle_id, c); } }
+        }))),
+      toArray(),
+      map(resultado)
+    );
   }
 
   /** Busca por nombre exacto o aproximado (para importar listas). */

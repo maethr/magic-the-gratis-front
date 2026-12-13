@@ -180,6 +180,18 @@ export class CartaComponent implements OnInit, OnDestroy {
     this.location.back();
   }
 
+  /** La impresión en español de esta carta, si la hay y la que se ve no lo es. */
+  espanola: any = null;
+
+  private buscarEspanola(): void {
+    this.espanola = null;
+    const c = this.carta;
+    if (!c?.oracle_id || c.lang === 'es') { return; }
+    this.scryfallService.enEspanol([c.oracle_id]).subscribe(m => {
+      if (this.carta === c) { this.espanola = m.get(c.oracle_id) ?? null; }
+    });
+  }
+
   obtenerCarta(): void {
     this.fallo = false;
     const previa = this.previa;
@@ -187,12 +199,14 @@ export class CartaComponent implements OnInit, OnDestroy {
     if (previa?.id === this.scryfall_id && (previa.image_uris || previa.card_faces) && previa.rarity) {
       this.carta = previa;
       this.tinte.set(this.tinte.deCarta(previa));
+      this.buscarEspanola();
       return;
     }
     this.scryfallService.getCard(this.scryfall_id).subscribe({
       next: response => {
         this.carta = response as Carta;
         this.tinte.set(this.tinte.deCarta(this.carta));
+        this.buscarEspanola();
       },
       error: () => this.fallo = true
     });

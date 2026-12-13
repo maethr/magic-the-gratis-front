@@ -113,6 +113,36 @@ export class BuscadorComponent implements OnInit {
   }
   borrarRecientes(): void { this.recientes = []; localStorage.removeItem('magic.recientes'); }
 
+  /** Al abrir una edición desde «Ediciones», la página se presenta como tu carpeta de esa edición. */
+  carpeta: { code: string; nombre: string; icono: string; fecha: string; total: number; tengo: number | null } | null = null;
+  marcarHuecos = true;
+
+  private prepararCarpeta(q: string): void {
+    const m = /^\s*e:([a-z0-9]{2,6})(\s+order:set)?\s*$/i.exec(q);
+    if (!m) { this.carpeta = null; return; }
+    const code = m[1].toLowerCase();
+    if (this.carpeta?.code === code) { return; }
+    this.carpeta = null;
+    this.scryfallService.ediciones().subscribe(sets => {
+      const e = sets.get(code);
+      if (!e) { return; }
+      this.carpeta = { code, nombre: e.name, icono: e.icon_svg_uri, fecha: e.released_at ?? '', total: e.printed_size ?? e.card_count ?? 0, tengo: null };
+      if (!this.usuarios.logueado) { return; }
+      this.copias.albumes().subscribe(as => {
+        const coleccion = new Set(as.filter(a => a.tipo === 'album').map(a => a.id));
+        this.copias.todas().subscribe(cs => this.copias.conCartas(cs.filter(c => coleccion.has(c.albumId))).subscribe(ls => {
+          const nums = new Set(ls.filter(l => l.carta?.set === code && !/[★†]|^\D/.test(l.carta.collector_number)).map(l => l.carta.collector_number));
+          if (this.carpeta?.code === code) { this.carpeta.tengo = Math.min(nums.size, this.carpeta.total || nums.size); }
+        }));
+      });
+    });
+  }
+
+  /** Cartas de la edición: las que da la búsqueda (una por carta), para que cuadre con la cifra de resultados. */
+  get totalCarpeta(): number { return this.total || this.carpeta?.total || 0; }
+  get tengoCarpeta(): number { return Math.min(this.carpeta?.tengo ?? 0, this.totalCarpeta); }
+  get porcentajeCarpeta(): number { return this.totalCarpeta && this.carpeta?.tengo != null ? Math.round(100 * this.tengoCarpeta / this.totalCarpeta) : 0; }
+
   tengo(carta: any): number { return this.usuarios.logueado ? this.copias.cuantas(carta.id, this.todasAlbumes) : 0; }
 
   /** El + de cada carta: con sesión, directo al álbum elegido; sin sesión, la puerta. */
@@ -263,6 +293,7 @@ export class BuscadorComponent implements OnInit {
     this.textoBuscado = partirConsulta(q).nombre;
     this.piezas = this.explicar(q).filter(p => !(p.que === 'Nombre' && !p.trozo));
     this.traducciones = [];
+    this.prepararCarpeta(q);
     const nombreSuelto = partirConsulta(q).nombre;
     if (this.pagina === 1 && nombreSuelto && nombreSuelto.length >= 3 && this.prefs.valor.espanol && !/lang:/i.test(q)) {
       // A la vez, en español: si un nombre impreso en español coincide, se ofrece el original sin tapar los resultados

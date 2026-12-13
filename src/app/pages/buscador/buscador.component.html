@@ -47,6 +47,20 @@
     <ng-container *ngIf="totalPaginas > 1">{{ primera | number:'1.0-0':'es' }}–{{ ultima | number:'1.0-0':'es' }} de </ng-container>{{ total | number:'1.0-0':'es' }} {{ total === 1 ? 'carta' : 'cartas' }}<ng-container *ngIf="textoBuscado"> con «{{ textoBuscado }}» en el nombre</ng-container><ng-container *ngIf="enEspanol">, en sus ediciones en español</ng-container>
   </p>
 
+  <section class="carpeta" *ngIf="carpeta" aria-label="Tu carpeta de esta edición">
+    <img *ngIf="carpeta.icono" class="carpeta__simbolo" [src]="carpeta.icono" alt="" width="56" height="56">
+    <div class="carpeta__texto">
+      <h2 class="carpeta__nombre">{{ carpeta.nombre }}</h2>
+      <p class="carpeta__datos">{{ carpeta.fecha | date:'MMMM y':'':'es' }} · {{ totalCarpeta | number:'1.0-0':'es' }} cartas</p>
+    </div>
+    <div class="carpeta__progreso" *ngIf="carpeta.tengo !== null">
+      <p><strong>{{ tengoCarpeta }}</strong> de {{ totalCarpeta }} <span>({{ porcentajeCarpeta }} %)</span></p>
+      <span class="carpeta__barra" aria-hidden="true"><span [style.width.%]="porcentajeCarpeta"></span></span>
+      <label class="casilla"><input type="checkbox" [(ngModel)]="marcarHuecos" name="huecos"> Oscurecer las que me faltan</label>
+    </div>
+    <p class="carpeta__invita" *ngIf="!usuarios.logueado"><a routerLink="/login">Entra</a> para ver cuántas tienes de esta edición.</p>
+  </section>
+
   <p class="traducciones" *ngIf="!enEspanol && traducciones.length">
     <span>En español:</span>
     <a *ngFor="let t of traducciones" [routerLink]="['/carta', t.id]"><i>{{ t.es }}</i> es {{ t.en }}</a>
@@ -62,7 +76,7 @@
   <p class="resultado" *ngIf="soloMias && !visibles.length && cartas.length">No tienes ninguna de estas {{ cartas.length }} cartas.</p>
 
   <ul class="rejilla" *ngIf="!cargando && visibles.length" [class.rejilla--compacta]="densidad === 'compacta'">
-    <li *ngFor="let carta of visibles; let i = index" [style.--i]="i">
+    <li *ngFor="let carta of visibles; let i = index" [style.--i]="i" [class.hueco]="carpeta && carpeta.tengo !== null && marcarHuecos && !tengo(carta)">
       <app-carta-mini [carta]="carta" [rapido]="true" [tengo]="tengo(carta)" (anadir)="anadir($event)"></app-carta-mini>
     </li>
   </ul>

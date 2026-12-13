@@ -23,17 +23,17 @@
 
     <ng-container *ngIf="bloques.length === 1; else varias">
       <div class="ficha__titular">
-        <h1 class="ficha__nombre">{{ bloques[0].name }}</h1>
+        <h1 class="ficha__nombre" [attr.lang]="carta.lang === 'es' ? 'es' : 'en'">{{ bloques[0].printed_name || bloques[0].name }}</h1>
         <span class="ficha__coste" *ngIf="bloques[0].mana_cost" [innerHTML]="bloques[0].mana_cost | simbolos:'28px'"></span>
       </div>
       <ng-container *ngTemplateOutlet="cuerpo; context: { $implicit: bloques[0] }"></ng-container>
     </ng-container>
 
     <ng-template #varias>
-      <h1 class="ficha__nombre">{{ carta.name }}</h1>
+      <h1 class="ficha__nombre" [attr.lang]="carta.lang === 'es' ? 'es' : 'en'">{{ carta.printed_name || carta.name }}</h1>
       <article class="ficha__bloque" *ngFor="let b of bloques">
         <div class="ficha__titular">
-          <h2>{{ b.name }}</h2>
+          <h2>{{ b.printed_name || b.name }}</h2>
           <span class="ficha__coste" *ngIf="b.mana_cost" [innerHTML]="b.mana_cost | simbolos:'22px'"></span>
         </div>
         <ng-container *ngTemplateOutlet="cuerpo; context: { $implicit: b }"></ng-container>
@@ -41,8 +41,8 @@
     </ng-template>
 
     <ng-template #cuerpo let-b>
-      <p class="ficha__tipo">{{ b.type_line }}</p>
-      <div class="ficha__reglas" *ngIf="b.oracle_text" [innerHTML]="reglas(b.oracle_text) | simbolos:'18px'"></div>
+      <p class="ficha__tipo">{{ b.printed_type_line || b.type_line }}</p>
+      <div class="ficha__reglas" *ngIf="b.printed_text || b.oracle_text" [innerHTML]="reglas(b.printed_text || b.oracle_text) | simbolos:'18px'"></div>
       <p class="ficha__fuerza" *ngIf="b.power">{{ b.power }}/{{ b.toughness }}</p>
       <p class="ficha__fuerza" *ngIf="b.loyalty">Lealtad {{ b.loyalty }}</p>
       <blockquote class="ficha__ambiente" *ngIf="b.flavor_text">{{ b.flavor_text }}</blockquote>
@@ -118,6 +118,14 @@
     <p class="presencia" *ngIf="!copia && presencia.length">
       <span>La tienes en</span>
       <a *ngFor="let p of presencia" [routerLink]="['/carta', carta.id, p.copia.id]">{{ p.album.nombre }}<b *ngIf="p.cantidad > 1"> &times;{{ p.cantidad }}</b></a>
+    </p>
+
+    <p class="idioma" *ngIf="espanola">
+      <span>Esta carta se imprimió en español:</span>
+      <a [routerLink]="['/carta', espanola.id]"><i>{{ espanola.printed_name }}</i>, de {{ espanola.set_name }}</a>
+    </p>
+    <p class="idioma" *ngIf="carta.lang === 'es' && carta.printed_name">
+      <span>En inglés se llama <i>{{ carta.name }}</i>.</span>
     </p>
 
     <div class="acciones ficha__acciones">

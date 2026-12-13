@@ -113,7 +113,7 @@ export const ORDENES: { q: string; es: string }[] = [
   { q: '', es: 'Relevancia' }, { q: 'order:name', es: 'Nombre' }, { q: 'order:released', es: 'Más recientes' },
   { q: 'order:eur direction:desc', es: 'Más caras' }, { q: 'order:eur direction:asc', es: 'Más baratas' },
   { q: 'order:cmc', es: 'Coste de maná' }, { q: 'order:edhrec', es: 'Más jugadas en Commander' },
-  { q: 'order:power direction:desc', es: 'Más fuerza' },
+  { q: 'order:power direction:desc', es: 'Más fuerza' }, { q: 'order:set', es: 'Orden de la edición' },
 ];
 
 // ---------- Trocear ----------

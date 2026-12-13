@@ -8,7 +8,7 @@ import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service
 import { esBasica } from 'src/app/core/models/validador';
 import { AvisoService } from 'src/app/core/services/local/aviso.service';
 
-interface Pieza { src: string; nombre: string; zona: string; basica: boolean; trasera: boolean; dorso: string; ficha?: boolean; }
+interface Pieza { src: string; nombre: string; zona: string; basica: boolean; trasera: boolean; dorso: string; ficha?: boolean; oracle?: string; cara?: number; }
 
 /** Dorso estándar de Magic que publica Scryfall. */
 const DORSO = 'https://backs.scryfall.io/large/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg';
@@ -126,12 +126,36 @@ export class ImprimirComponent implements OnInit {
   private piezas(c: any, zona: string): Pieza[] {
     const img = (u: any) => u?.[this.calidad] ?? u?.large ?? u?.normal ?? '';
     const basica = esBasica(c);
-    if (c.image_uris) { return [{ src: img(c.image_uris), nombre: c.name, zona, basica, trasera: false, dorso: DORSO }]; }
+    if (c.image_uris) { return [{ src: img(c.image_uris), nombre: c.name, zona, basica, trasera: false, dorso: DORSO, oracle: c.oracle_id, cara: 0 }]; }
     const caras = c.card_faces ?? [];
     return caras.map((f: any, i: number) => ({
-      src: img(f.image_uris), nombre: f.name, zona, basica, trasera: i > 0,
+      src: img(f.image_uris), nombre: f.name, zona, basica, trasera: i > 0, oracle: c.oracle_id, cara: i,
       dorso: i === 0 && caras[1]?.image_uris ? img(caras[1].image_uris) : DORSO
     }));
+  }
+
+  /** Imprimir en español las cartas que se imprimieron en español (las demás, en inglés). */
+  espanol = false;
+  private versionesEs = new Map<string, any>();
+  buscandoEs = false;
+  enEspanolN = 0;
+
+  cambiarEspanol(): void {
+    if (!this.espanol) { this.componer(); return; }
+    const oracles = [...this.todas, ...(this.cartaSuelta ? this.piezas(this.cartaSuelta, 'principal') : [])].map(p => p.oracle!).filter(Boolean);
+    this.buscandoEs = true;
+    this.scryfall.enEspanol(oracles).subscribe(m => { this.versionesEs = m; this.buscandoEs = false; this.componer(); });
+  }
+
+  /** La pieza en su versión española, si existe. */
+  private enEs(p: Pieza): Pieza {
+    const es = p.oracle ? this.versionesEs.get(p.oracle) : null;
+    if (!es) { return p; }
+    const img = (u: any) => u?.[this.calidad] ?? u?.large ?? u?.normal;
+    const src = es.image_uris ? (p.cara ? null : img(es.image_uris)) : img(es.card_faces?.[p.cara ?? 0]?.image_uris);
+    if (!src) { return p; }
+    const dorso = !es.image_uris && p.cara === 0 && es.card_faces?.[1]?.image_uris ? img(es.card_faces[1].image_uris) : p.dorso;
+    return { ...p, src, dorso, nombre: es.printed_name ?? p.nombre };
   }
 
   /** Pide las fichas a Scryfall la primera vez que se marcan. */
@@ -158,6 +182,10 @@ export class ImprimirComponent implements OnInit {
     // Con dorsos, la cara trasera de una carta de doble cara va en el dorso, no como carta aparte
     const sinTraseras = this.dorsos || !this.traseras;
     lista = lista.filter(p => (this.banquillo || p.zona !== 'banquillo') && (this.basicas || !p.basica) && (!sinTraseras || !p.trasera));
+    if (this.espanol) {
+      lista = lista.map(p => this.enEs(p));
+      this.enEspanolN = lista.filter(p => p.oracle && this.versionesEs.has(p.oracle)).length;
+    }
     this.total = lista.length;
     this.hojas = []; this.esDorso = [];
     for (let i = 0; i < lista.length; i += 9) {

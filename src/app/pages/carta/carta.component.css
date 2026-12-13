@@ -244,3 +244,7 @@
 .guardar__foil { display: flex; align-items: center; gap: .5rem; padding: .6rem .9rem; color: var(--ceniza); font-size: var(--s-1); cursor: pointer; border-bottom: 1px solid var(--linea); margin-bottom: .3rem; }
 .guardar__foil input { accent-color: var(--t1); width: 1rem; height: 1rem; }
 .guardar__menu button small { margin-left: .6rem; font-family: var(--f-texto); font-size: .72rem; color: var(--ceniza); }
+
+.idioma { display: flex; flex-wrap: wrap; gap: .35rem .5rem; align-items: baseline; margin: 0 0 1rem; color: var(--ceniza); font-size: var(--s-1); }
+.idioma a { color: var(--pergamino); text-decoration: underline; text-decoration-color: var(--tinte); text-underline-offset: .2em; }
+.idioma i { font-style: italic; color: var(--pergamino); }

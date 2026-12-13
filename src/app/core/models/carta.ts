@@ -4,6 +4,9 @@ export class CardFace {
   // Propiedades de la carta
   oracle_id: string;
   name: string;
+  /** En impresiones de otro idioma: lo que pone impreso en la carta (nombre, tipo y texto). */
+  printed_name?: string;
+  printed_type_line?: string;
   mana_cost?: string;
   cmc?: number;
   colors?: string[];
