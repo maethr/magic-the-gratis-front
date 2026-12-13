@@ -58,4 +58,9 @@ export class CrearPerfilComponent implements OnInit {
     });
   }
 
+
+  trasGoogle(usuario: Usuario): void {
+    this.router.navigateByUrl(this.volver);
+    this.aviso.mostrar(`Bienvenido, ${usuario.nombre || usuario.username}`);
+  }
 }

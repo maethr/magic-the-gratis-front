@@ -1,0 +1,3 @@
+.clave { border: 0; margin: 1.5rem 0 0; padding: 1.25rem 0 0; border-top: 1px solid var(--linea); display: grid; gap: 1rem; }
+.clave legend { padding: 0 0 .5rem; font: 400 var(--s1)/1.2 var(--f-titulo); }
+.clave__nota { margin: 0; color: var(--ceniza); font-size: var(--s-1); }

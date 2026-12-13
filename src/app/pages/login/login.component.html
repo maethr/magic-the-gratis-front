@@ -19,6 +19,7 @@
         <a class="boton boton--fantasma" routerLink="/crearCuenta" [queryParams]="{ volver: volver }">Crear una cuenta</a>
       </div>
     </form>
+    <app-boton-google (entrado)="trasGoogle($event)"></app-boton-google>
   </div>
 
   <div class="umbral__mano">

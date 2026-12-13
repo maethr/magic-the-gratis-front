@@ -36,6 +36,14 @@ export class LoginComponent implements OnInit {
     if (this.usuarioService.logueado) { this.router.navigateByUrl(this.volver); }
   }
 
+  /** Mismo final que el login normal: preferencias de la cuenta y adonde corresponda. */
+  trasGoogle(usuario: Usuario): void {
+    this.prefs.desdeCuenta(usuario.preferencias);
+    const pedida = this.ruta.snapshot.queryParamMap.get('volver');
+    this.router.navigateByUrl(pedida && pedida !== '/' ? pedida : this.prefs.valor.inicio);
+    this.aviso.mostrar(`Hola, ${usuario.nombre || usuario.username}`);
+  }
+
   loguear(): void {
     this.error = null;
     if (!this.usuario.username || !this.usuario.password) {

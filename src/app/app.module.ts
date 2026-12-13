@@ -41,6 +41,7 @@ import { ScryfallService } from './core/services/scryfall/scryfall.service';
 import { EdicionPipe } from './core/pipes/edicion.pipe';
 import { SimbolosPipe } from './core/pipes/simbolos.pipe';
 import { SimbolosService } from './core/services/scryfall/simbolos.service';
+import { BotonGoogleComponent } from './layout/components/boton-google/boton-google.component';
 import { EdicionesComponent } from './pages/ediciones/ediciones.component';
 import { ImprimirComponent } from './pages/imprimir/imprimir.component';
 import { CartaMiniComponent } from './layout/components/carta-mini/carta-mini.component';
@@ -129,6 +130,7 @@ export function initializeApp(simbolosService: SimbolosService, usuarios: Usuari
     CartaMiniComponent,
     ImprimirComponent,
     EdicionesComponent,
+    BotonGoogleComponent,
     BuscadorAvanzadoComponent,
     LaminaDirective,
     EmblemaComponent,

@@ -48,6 +48,19 @@ export class UsuarioService {
     );
   }
 
+  /** Entra (o crea la cuenta) con el token de identidad que da Google. */
+  loginGoogle(credential: string): Observable<Usuario> {
+    return this.http.post<any>(`${this.url}/usuarios/google`, { credential }).pipe(
+      map(r => r.usuario as Usuario),
+      tap(u => this.guardarUsuario(u))
+    );
+  }
+
+  /** ID de cliente de Google; vacío si el back no lo tiene configurado. */
+  configGoogle(): Observable<string> {
+    return this.http.get<{ clientId: string }>(`${this.url}/google/config`).pipe(map(r => r.clientId || ''));
+  }
+
   logout(): Observable<any> {
     return this.http.post(`${this.url}/sesion/salir`, {}).pipe(tap({ next: () => this.olvidar(), error: () => this.olvidar() }));
   }

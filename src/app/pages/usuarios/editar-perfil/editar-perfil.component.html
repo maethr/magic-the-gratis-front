@@ -20,18 +20,27 @@
       <input id="email" type="email" name="email" autocomplete="email" [placeholder]="usuario?.email || ''" [(ngModel)]="usuarioEditado.email" #correo="ngModel" email>
       <span class="campo__error" *ngIf="correo.invalid && correo.touched">Escribe un correo con el formato nombre&#64;dominio.com.</span>
     </div>
-    <div class="campo">
-      <label for="password">Contraseña nueva</label>
-      <input id="password" type="password" name="password" autocomplete="new-password" minlength="6" [(ngModel)]="usuarioEditado.password" #contrasena="ngModel">
-      <span class="campo__error" *ngIf="contrasena.invalid && contrasena.touched">Usa al menos seis caracteres.</span>
-    </div>
-    <div class="campo" *ngIf="usuarioEditado.password">
-      <label for="passwordC">Repite la contraseña nueva</label>
-      <input id="passwordC" type="password" name="passwordC" autocomplete="new-password" [(ngModel)]="passwordConfirmada" #confirmada="ngModel">
-      <span class="campo__error" *ngIf="confirmada.touched && passwordConfirmada != usuarioEditado.password">Las dos contraseñas tienen que ser iguales.</span>
-    </div>
+    <fieldset class="clave">
+      <legend>{{ tieneClave ? 'Cambiar la contraseña' : 'Crear una contraseña' }}</legend>
+      <p class="clave__nota" *ngIf="!tieneClave">Entras con Google. Si creas una contraseña, también podrás entrar con tu usuario <strong>{{ usuario?.username }}</strong>.</p>
+      <div class="campo" *ngIf="tieneClave">
+        <label for="passwordA">Contraseña actual</label>
+        <input id="passwordA" type="password" name="passwordActual" autocomplete="current-password" [(ngModel)]="passwordActual">
+      </div>
+      <div class="campo">
+        <label for="password">Contraseña nueva</label>
+        <input id="password" type="password" name="password" autocomplete="new-password" minlength="6" [(ngModel)]="usuarioEditado.password" #contrasena="ngModel">
+        <span class="campo__error" *ngIf="contrasena.invalid && contrasena.touched">Usa al menos seis caracteres.</span>
+      </div>
+      <div class="campo">
+        <label for="passwordC">Repite la contraseña nueva</label>
+        <input id="passwordC" type="password" name="passwordC" autocomplete="new-password" [(ngModel)]="passwordConfirmada" #confirmada="ngModel">
+        <span class="campo__error" *ngIf="confirmada.touched && usuarioEditado.password && passwordConfirmada !== usuarioEditado.password">Las dos contraseñas tienen que ser iguales.</span>
+      </div>
+    </fieldset>
+    <p class="campo__error" *ngIf="error" role="alert">{{ error }}</p>
     <div class="acciones">
-      <button class="boton" type="submit">Guardar cambios</button>
+      <button class="boton" type="submit" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Guardar cambios' }}</button>
       <a class="boton boton--fantasma" routerLink="/perfil">Cancelar</a>
     </div>
   </form>

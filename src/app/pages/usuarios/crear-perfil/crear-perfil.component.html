@@ -37,6 +37,7 @@
         <button class="boton" type="submit" [disabled]="creando">{{ creando ? 'Creando…' : 'Crear cuenta' }}</button>
       </div>
     </form>
+    <app-boton-google (entrado)="trasGoogle($event)"></app-boton-google>
   </div>
 
   <div class="umbral__mano">

@@ -18,7 +18,13 @@ export class EditarPerfilComponent implements OnInit {
   usuario: Usuario;
   usuarioEditado: Usuario;
   errores: string[];
-  passwordConfirmada: string;
+  passwordConfirmada = '';
+  passwordActual = '';
+  error: string | null = null;
+  guardando = false;
+
+  /** Las cuentas creadas con Google no tienen contraseña hasta que crean una. */
+  get tieneClave(): boolean { return (this.usuario as any)?.tieneClave !== false; }
 
   constructor(
     private usuarioService: UsuarioService,
@@ -41,15 +47,27 @@ export class EditarPerfilComponent implements OnInit {
       Swal.fire('No hay cambios', 'Escribe en el campo que quieras cambiar.', 'info');
       return;
     }
-    if (cambios.password && cambios.password !== this.passwordConfirmada) {
-      Swal.fire('Las contraseñas no coinciden', 'Escribe la misma contraseña nueva en los dos campos.', 'error');
-      return;
+    this.error = null;
+    if (cambios.password) {
+      if (cambios.password.length < 6) { this.error = 'La contraseña nueva necesita al menos seis caracteres.'; return; }
+      if (cambios.password !== this.passwordConfirmada) { this.error = 'Escribe la misma contraseña nueva en los dos campos.'; return; }
+      if (this.tieneClave) {
+        if (!this.passwordActual) { this.error = 'Escribe tu contraseña actual para poder cambiarla.'; return; }
+        cambios.passwordActual = this.passwordActual;
+      }
     }
-    this.usuarioService.update(this.usuario.username, cambios).subscribe(response => {
-      this.usuario = response;
-      this.usuarioService.guardarUsuario(this.usuario);
-      this.aviso.mostrar('Perfil guardado');
-      this.router.navigate(['/perfil']);
+    this.guardando = true;
+    this.usuarioService.update(this.usuario.username, cambios).subscribe({
+      next: response => {
+        this.usuario = response;
+        this.usuarioService.guardarUsuario(this.usuario);
+        this.aviso.mostrar(cambios.password ? 'Contraseña cambiada' : 'Perfil guardado');
+        this.router.navigate(['/perfil']);
+      },
+      error: err => {
+        this.guardando = false;
+        this.error = err?.error?.mensaje ?? 'No se han podido guardar los cambios. Inténtalo de nuevo.';
+      }
     });
   }
 
