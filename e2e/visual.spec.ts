@@ -8,10 +8,16 @@ for (const ancho of ANCHOS) {
       await page.setViewportSize({ width: ancho, height: 900 });
       await page.goto(p.ruta);
       await page.waitForLoadState('networkidle');
+      if (p.ruta === '/') {
+        // Secciones que llegan de Archidekt y Scryfall: se esperan para que la altura no varíe
+        for (const s of ['.semana', '#t-comandantes', '#t-populares', '#t-novedades']) {
+          await page.locator(s).first().waitFor({ timeout: 15000 }).catch(() => { });
+        }
+      }
       await page.waitForTimeout(800);
       await expect(page).toHaveScreenshot(`${p.nombre}-${ancho}.png`, {
         fullPage: true,
-        mask: [page.locator('img, .riel, .atril, .rejilla-mazos, .ediciones__lista, .franja')],
+        mask: [page.locator('img, .riel, .atril, .rejilla-mazos, .ediciones__lista, .franja, .semana')],
       });
     });
   }
