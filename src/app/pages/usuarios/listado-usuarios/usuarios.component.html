@@ -15,7 +15,7 @@
   <div class="tabla" *ngIf="usuarios?.length">
     <table>
       <thead>
-        <tr><th scope="col">Usuario</th><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Alta</th><th scope="col"><span class="solo-lector">Acciones</span></th></tr>
+        <tr><th scope="col">Usuario</th><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Alta</th></tr>
       </thead>
       <tbody>
         <tr *ngFor="let usuario of usuarios">
@@ -23,7 +23,6 @@
           <td>{{ usuario.nombre }}</td>
           <td>{{ usuario.email }}</td>
           <td>{{ usuario.createAt | date:'d MMM y':'':'es' }}</td>
-          <td class="tabla__accion"><button type="button" class="boton boton--fantasma" (click)="delete(usuario)">Borrar</button></td>
         </tr>
       </tbody>
     </table>

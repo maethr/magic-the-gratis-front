@@ -37,7 +37,7 @@ export class CrearPerfilComponent implements OnInit {
     const u = this.usuario;
     if (!u.username || u.username.length < 3) { this.error = 'Falta el usuario: escribe al menos tres caracteres.'; return; }
     if (!u.email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u.email)) { this.error = 'Falta el correo electrónico: sirve para recuperar la cuenta.'; return; }
-    if (!u.password || u.password.length < 6) { this.error = 'Falta la contraseña: usa al menos seis caracteres.'; return; }
+    if (!u.password || u.password.length < 8) { this.error = 'Falta la contraseña: usa al menos ocho caracteres.'; return; }
     if (this.usuario.password != this.passwordConfirmada) {
       this.error = 'Las dos contraseñas tienen que ser iguales.';
       return;

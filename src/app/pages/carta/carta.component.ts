@@ -3,9 +3,7 @@ import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, Chan
 import { Location } from '@angular/common';
 import { dialogo } from 'src/app/core/util/dialogo';
 import { CardFace, Carta } from 'src/app/core/models/carta';
-import { ColeccionService } from 'src/app/core/services/data/coleccion.service';
 import { UsuarioService } from 'src/app/core/services/data/usuario.service';
-import { AlbumService } from 'src/app/core/services/data/album.service';
 import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
 import { TinteService } from 'src/app/core/services/local/tinte.service';
 import { AvisoService } from 'src/app/core/services/local/aviso.service';
@@ -55,8 +53,6 @@ export class CartaComponent implements OnInit, OnDestroy {
   @ViewChild('guardar') guardar: ElementRef<HTMLElement>;
 
   constructor(
-    private albumesService: ColeccionService,
-    private albumService: AlbumService,
     private usuarioService: UsuarioService,
     private activatedRoute: ActivatedRoute,
     private scryfallService: ScryfallService,

@@ -23,7 +23,7 @@
     "@angular/router": "^22.3.3",
     "@fontsource/gloock": "^5.3.1",
     "@fontsource/spectral": "^5.3.1",
-    "jspdf": "^3.0.4",
+    "jspdf": "^4.2.1",
     "moment": "^2.30.1",
     "ng-gallery": "^12.0.0",
     "rxjs": "~7.8.2",

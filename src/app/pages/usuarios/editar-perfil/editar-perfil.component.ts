@@ -49,7 +49,7 @@ export class EditarPerfilComponent implements OnInit {
     }
     this.error = null;
     if (cambios.password) {
-      if (cambios.password.length < 6) { this.error = 'La contraseña nueva necesita al menos seis caracteres.'; return; }
+      if (cambios.password.length < 8) { this.error = 'La contraseña nueva necesita al menos ocho caracteres.'; return; }
       if (cambios.password !== this.passwordConfirmada) { this.error = 'Escribe la misma contraseña nueva en los dos campos.'; return; }
       if (this.tieneClave) {
         if (!this.passwordActual) { this.error = 'Escribe tu contraseña actual para poder cambiarla.'; return; }

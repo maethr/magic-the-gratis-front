@@ -24,9 +24,7 @@ import { ColeccionComponent } from './pages/coleccion/coleccion.component';
 import { OpcionesAlbumComponent } from './pages/opciones-album/opciones-album.component';
 
 import { UsuarioService } from './core/services/data/usuario.service';
-import { ColeccionService } from './core/services/data/coleccion.service';
 import { AlbumComponent } from './pages/album/album.component';
-import { AlbumService } from './core/services/data/album.service';
 import { EdicionService } from './core/services/scryfall/edicion.service';
 
 import { PaginadorAlbumesComponent } from './layout/paginator/paginador-albumes/paginador-albumes.component';
@@ -153,8 +151,6 @@ export function initializeApp(simbolosService: SimbolosService, usuarios: Usuari
   providers: [
     provideHttpClient(withInterceptors([sesionInterceptor])),
     UsuarioService,
-    ColeccionService,
-    AlbumService,
     EdicionService,
     ScryfallService,
 
