@@ -37,6 +37,7 @@
     <div class="segmentos" role="radiogroup" aria-label="Vista">
       <input type="radio" id="v-rejilla" name="vista" value="rejilla" [ngModel]="vista" (ngModelChange)="cambiarVista($event)"><label for="v-rejilla">Rejilla</label>
       <input type="radio" id="v-carpeta" name="vista" value="carpeta" [ngModel]="vista" (ngModelChange)="cambiarVista($event)"><label for="v-carpeta">Carpeta</label>
+      <input type="radio" id="v-tabla" name="vista" value="tabla" [ngModel]="vista" (ngModelChange)="cambiarVista($event)"><label for="v-tabla">Tabla</label>
     </div>
   </div>
 
@@ -63,6 +64,35 @@
       </ul>
     </nav>
   </ng-container>
+
+  <!-- Tabla: para repasar, contar y valorar -->
+  <div class="tabla-envoltura" *ngIf="!cargando && lineas.length && vista === 'tabla'">
+    <table class="tabla">
+      <caption class="solo-lector">Cartas del álbum en tabla</caption>
+      <thead>
+        <tr>
+          <th scope="col" [attr.aria-sort]="orden === 'nombre' ? 'ascending' : null"><button type="button" (click)="ordenarPor('nombre')">Carta</button></th>
+          <th scope="col" [attr.aria-sort]="orden === 'edicion' ? 'descending' : null"><button type="button" (click)="ordenarPor('edicion')">Edición</button></th>
+          <th scope="col" class="tabla__num">Nº</th>
+          <th scope="col">Acabado</th>
+          <th scope="col" class="tabla__num">Copias</th>
+          <th scope="col" class="tabla__num" [attr.aria-sort]="orden === 'precio' ? 'descending' : null"><button type="button" (click)="ordenarPor('precio')">Precio</button></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let l of visibles; trackBy: porId">
+          <th scope="row"><a [routerLink]="['/carta', l.carta.id, l.copia.id]">{{ l.carta.printed_name || l.carta.name }}</a>
+            <span class="tabla__coste" *ngIf="l.carta.mana_cost" [innerHTML]="l.carta.mana_cost | simbolos:'14px'"></span></th>
+          <td><span class="tabla__set" [title]="l.carta.set_name">{{ l.carta.set_name }}</span></td>
+          <td class="tabla__num">{{ l.carta.collector_number }}</td>
+          <td>{{ ACABADOS[l.copia.acabado] || l.copia.acabado }}</td>
+          <td class="tabla__num">{{ l.copia.cantidad }}</td>
+          <td class="tabla__num">{{ precioDe(l) !== null ? (precioDe(l) | number:'1.2-2':'es') + ' €' : '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="vacio vacio--corto" *ngIf="!visibles.length">Nada coincide con «{{ filtro }}».</p>
+  </div>
 
   <!-- Carpeta de nueve bolsillos -->
   <div class="carpeta" *ngIf="!cargando && lineas.length && vista === 'carpeta'">

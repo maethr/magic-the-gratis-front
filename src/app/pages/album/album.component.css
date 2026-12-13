@@ -106,3 +106,22 @@
 @media (prefers-reduced-motion: reduce) {
   .carpeta__libro .hoja { animation: none !important; }
 }
+
+/* Tabla */
+.tabla-envoltura { overflow-x: auto; border-radius: 1rem; box-shadow: inset 0 0 0 1px var(--linea); background-color: rgb(14 11 30 / .55); }
+.tabla { width: 100%; border-collapse: collapse; font-size: var(--s-1); font-variant-numeric: tabular-nums; }
+.tabla th, .tabla td { padding: .65rem 1rem; text-align: left; border-bottom: 1px solid var(--linea); white-space: nowrap; }
+.tabla thead th { color: var(--ceniza); font-weight: 400; position: sticky; top: 0; background-color: var(--eter-hondo); }
+.tabla thead button { all: unset; cursor: pointer; }
+.tabla thead button:focus-visible { outline: 2px solid var(--tinte); outline-offset: 3px; border-radius: .2rem; }
+.tabla thead th[aria-sort] { color: var(--pergamino); }
+.tabla thead th[aria-sort] button::after { content: ' ↓'; }
+.tabla thead th[aria-sort="ascending"] button::after { content: ' ↑'; }
+.tabla tbody th { font-weight: 400; }
+.tabla tbody th a { color: var(--pergamino); text-decoration: none; }
+.tabla tbody th a:hover, .tabla tbody th a:focus-visible { text-decoration: underline; }
+.tabla tbody tr:hover { background: rgb(238 231 215 / .04); }
+.tabla tbody tr:last-child > * { border-bottom: 0; }
+.tabla__num { text-align: right !important; }
+.tabla__coste { margin-left: .5rem; vertical-align: -2px; }
+.tabla__set { display: inline-block; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; color: var(--ceniza); }

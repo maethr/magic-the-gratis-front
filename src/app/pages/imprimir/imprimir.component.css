@@ -3,7 +3,7 @@
 
 .imprimir__cuerpo { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: start; margin-top: 2rem; }
 
-.ajustes { position: sticky; top: 1.5rem; display: grid; gap: 1.2rem; padding: 1.4rem; border-radius: 1.2rem; background: rgb(238 231 215 / .04); box-shadow: inset 0 0 0 1px var(--linea); }
+.ajustes { position: sticky; top: 1.5rem; max-height: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; display: grid; gap: 1.2rem; padding: 1.4rem; border-radius: 1.2rem; background: rgb(238 231 215 / .04); box-shadow: inset 0 0 0 1px var(--linea); }
 .ajustes__cifra { font-family: var(--f-titulo); font-size: 1.15rem; display: grid; }
 .ajustes__cifra strong { font-weight: 400; font-size: 2.8rem; line-height: 1; font-variant-numeric: lining-nums; }
 .ajustes__cifra span { font-family: var(--f-texto); font-size: var(--s-1); color: var(--ceniza); }
@@ -41,7 +41,7 @@
 
 @media (max-width: 900px) {
   .imprimir__cuerpo { grid-template-columns: 1fr; }
-  .ajustes { position: static; }
+  .ajustes { position: static; max-height: none; overflow: visible; }
   .hojas { zoom: .42; }
 }
 

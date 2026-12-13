@@ -24,7 +24,7 @@ export class AlbumComponent implements OnInit {
   lineas: Linea[] = [];
   cargando = true;
 
-  vista: 'rejilla' | 'carpeta' = 'rejilla';
+  vista: 'rejilla' | 'carpeta' | 'tabla' = 'rejilla';
   orden: Orden = 'recientes';
   filtro = '';
   pagina = 0;
@@ -52,7 +52,7 @@ export class AlbumComponent implements OnInit {
 
   ngOnInit(): void {
     const v = localStorage.getItem('magic.vista');
-    if (v === 'carpeta' || v === 'rejilla') { this.vista = v; }
+    if (v === 'carpeta' || v === 'rejilla' || v === 'tabla') { this.vista = v; }
     const o = localStorage.getItem('magic.orden') as Orden;
     if (this.ordenes.some(x => x.valor === o)) { this.orden = o; }
     this.ruta.paramMap.subscribe(p => {
@@ -130,7 +130,12 @@ export class AlbumComponent implements OnInit {
     if (e.key === 'ArrowLeft') { this.pasar(-1); }
   }
 
-  cambiarVista(v: 'rejilla' | 'carpeta'): void {
+  /** Tabla: precio de una línea (por todas sus copias) y orden desde la cabecera. */
+  precioDe(l: Linea): number | null { const p = precio(l.carta, l.copia.acabado); return p === null ? null : p * l.copia.cantidad; }
+  ordenarPor(o: Orden): void { this.orden = o; this.cambiarOrden(); }
+  readonly ACABADOS: Record<string, string> = { normal: 'Normal', nonfoil: 'Normal', foil: 'Foil', etched: 'Grabada' };
+
+  cambiarVista(v: 'rejilla' | 'carpeta' | 'tabla'): void {
     this.vista = v; this.hoja = 0;
     localStorage.setItem('magic.vista', v);
   }
