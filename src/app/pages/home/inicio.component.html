@@ -22,11 +22,11 @@
         <ng-container *ngFor="let c of destacadas; let i = index">
           <a *ngIf="posicion(i) === 0" class="atril__carta atril__carta--frente" [routerLink]="['/carta', c.id]" [state]="{ carta: c }"
              [attr.aria-label]="'Abrir ' + (c.printed_name || c.name)">
-            <img appLamina [src]="imagenGrande(c)" [alt]="c.name" width="488" height="680">
+            <img appLamina [src]="imagen(c, 'normal')" [attr.srcset]="imagen(c, 'normal') + ' 488w, ' + imagen(c, 'large') + ' 672w'" sizes="(max-width: 640px) 70vw, 26rem" [alt]="c.name" width="488" height="680" fetchpriority="high">
           </a>
           <button *ngIf="posicion(i) !== 0" type="button" class="atril__carta atril__carta--detras" [attr.data-pos]="posicion(i)"
                   (click)="ir(i)" [attr.aria-label]="'Mostrar ' + (c.printed_name || c.name)" [attr.tabindex]="posicion(i) <= 2 ? 0 : -1">
-            <img [src]="imagenGrande(c)" alt="" width="488" height="680" loading="lazy">
+            <img [src]="imagen(c, 'normal')" alt="" width="488" height="680" loading="lazy">
           </button>
         </ng-container>
       </div>

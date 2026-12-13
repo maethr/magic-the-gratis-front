@@ -15,7 +15,7 @@ import { AvisoService } from './core/services/local/aviso.service';
       <app-header></app-header>
       <main class="lienzo" id="contenido">
         <router-outlet></router-outlet>
-        <app-pie></app-pie>
+        <app-pie *ngIf="navegado"></app-pie>
       </main>
       <app-puerta></app-puerta>
       <div class="aviso" *ngIf="aviso.mensaje" role="status">
@@ -26,10 +26,13 @@ import { AvisoService } from './core/services/local/aviso.service';
     </div>`
 })
 export class AppComponent {
+  /** El pie sale tras la primera navegación: así no aparece arriba y salta cuando llega la página. */
+  navegado = false;
 
   constructor(router: Router, tinte: TinteService, public aviso: AvisoService) {
     // Fuera de la ficha de una carta, el éter vuelve al tinte neutro.
     router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe((e: NavigationEnd) => {
+      this.navegado = true;
       if (!e.urlAfterRedirects.startsWith('/carta')) {
         tinte.reset();
       }

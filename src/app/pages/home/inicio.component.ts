@@ -184,8 +184,9 @@ export class InicioComponent implements OnInit, OnDestroy {
     );
   }
 
-  imagenGrande(c: any): string | undefined {
-    return c?.image_uris?.large ?? c?.card_faces?.[0]?.image_uris?.large;
+  /** Imagen de la carta (o de su primera cara) al tamaño pedido. */
+  imagen(c: any, tam: 'normal' | 'large'): string | undefined {
+    return c?.image_uris?.[tam] ?? c?.card_faces?.[0]?.image_uris?.[tam];
   }
 
   arte(c: any): string | undefined {
