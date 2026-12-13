@@ -1,3 +1,5 @@
+import { Subject, of } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { PreferenciasService } from 'src/app/core/services/local/preferencias.service';
 import { Component, OnInit, ChangeDetectionStrategy, ViewChild } from '@angular/core';
 import { combineLatest } from 'rxjs';
@@ -95,6 +97,20 @@ export class BuscadorComponent implements OnInit {
 
   get nombreDestino(): string { return this.todasAlbumes.find(a => a.id === this.destino)?.nombre ?? ''; }
 
+  // Autocompletar, historial y filtro de lo que ya tienes
+  sugerencias: string[] = [];
+  private sugerir$ = new Subject<string>();
+  recientes: string[] = JSON.parse(localStorage.getItem('magic.recientes') ?? '[]');
+  soloMias = false;
+  get visibles(): any[] { return this.soloMias ? this.cartas.filter(c => this.tengo(c) > 0) : this.cartas; }
+
+  sugerir(t: string): void { this.sugerir$.next(t); }
+  private recordar(q: string): void {
+    this.recientes = [q, ...this.recientes.filter(r => r !== q)].slice(0, 8);
+    localStorage.setItem('magic.recientes', JSON.stringify(this.recientes));
+  }
+  borrarRecientes(): void { this.recientes = []; localStorage.removeItem('magic.recientes'); }
+
   tengo(carta: any): number { return this.usuarios.logueado ? this.copias.cuantas(carta.id, this.todasAlbumes) : 0; }
 
   /** El + de cada carta: con sesión, directo al álbum elegido; sin sesión, la puerta. */
@@ -145,6 +161,11 @@ export class BuscadorComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarDestinos();
+    // Nombres de cartas mientras escribes (solo texto suelto, sin filtros)
+    this.sugerir$.pipe(debounceTime(220), distinctUntilChanged(), switchMap(t => {
+      const nombre = t.trim();
+      return nombre.length >= 3 && !/[:<>=]/.test(nombre) ? this.scryfallService.searchAutocomplete(encodeURIComponent(nombre)).pipe(catchError(() => of({ data: [] }))) : of({ data: [] });
+    })).subscribe((r: any) => this.sugerencias = (r?.data ?? []).slice(0, 10));
     const guardada = localStorage.getItem('densidad');
     if (guardada === 'compacta' || guardada === 'comoda') { this.densidad = guardada; }
 
@@ -234,6 +255,7 @@ export class BuscadorComponent implements OnInit {
     this.sinResultados = false;
     this.fallo = false;
     this.consulta = q;
+    if (q.trim()) { this.recordar(q.trim()); }
     this.enEspanol = false;
     this.saturado = false;
     this.textoBuscado = partirConsulta(q).nombre;

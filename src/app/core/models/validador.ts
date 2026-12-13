@@ -27,11 +27,42 @@ export function topeDe(carta: any, f: Formato): number {
   return f.copias;
 }
 
-export function puedeSerComandante(carta: any): boolean {
-  const tipo = carta?.type_line ?? carta?.card_faces?.[0]?.type_line ?? '';
-  const texto = carta?.oracle_text ?? carta?.card_faces?.map((f: any) => f.oracle_text).join('\n') ?? '';
-  return (/Legendary/.test(tipo) && /Creature/.test(tipo)) || /can be your commander/i.test(texto)
-    || (/Legendary/.test(tipo) && /Planeswalker/.test(tipo) && /brawl/i.test(texto));
+const textoDe = (c: any): string => c?.oracle_text ?? c?.card_faces?.map((f: any) => f.oracle_text).join('\n') ?? '';
+const tipoDe = (c: any): string => c?.type_line ?? c?.card_faces?.[0]?.type_line ?? '';
+
+/**
+ * Si una carta puede ir de comandante. Reglas vigentes (2025): criatura legendaria;
+ * vehículo o nave espacial legendaria con fuerza y resistencia; o el texto «can be your commander».
+ * En Brawl vale además cualquier planeswalker legendario.
+ */
+export function puedeSerComandante(carta: any, brawl = false): boolean {
+  const tipo = tipoDe(carta);
+  const cara = carta?.card_faces?.[0] ?? carta;
+  const conFuerza = cara?.power != null && cara?.toughness != null;
+  if (/Legendary/.test(tipo) && /Creature/.test(tipo)) { return true; }
+  if (/Legendary/.test(tipo) && /Vehicle|Spacecraft/.test(tipo) && conFuerza) { return true; }
+  if (/can be your commander/i.test(textoDe(carta))) { return true; }
+  return brawl && /Legendary/.test(tipo) && /Planeswalker/.test(tipo);
+}
+
+/** Si dos cartas pueden compartir la zona de mando, y por qué no si no pueden. */
+export function parejaDeComandantes(a: any, b: any): string | null {
+  const ta = textoDe(a), tb = textoDe(b);
+  const con = (t: string) => t.match(/Partner with ([^\n(]+)/)?.[1]?.trim();
+  const ca = con(ta), cb = con(tb);
+  if (ca || cb) {
+    return ca === b.name && cb === a.name ? null : `${ca ? a.name : b.name} solo puede ir con ${ca ?? cb}.`;
+  }
+  const partner = (t: string) => /(^|\n)Partner( \(|$|\n)/m.test(t);
+  if (partner(ta) && partner(tb)) { return null; }
+  if (/Friends forever/i.test(ta) && /Friends forever/i.test(tb)) { return null; }
+  const fondo = (c: any) => /Background/.test(tipoDe(c));
+  const eligeFondo = (t: string) => /Choose a Background/i.test(t);
+  if ((eligeFondo(ta) && fondo(b)) || (eligeFondo(tb) && fondo(a))) { return null; }
+  if (fondo(a) && fondo(b)) { return 'Dos Backgrounds no pueden ir juntos: uno debe ser un comandante con «Choose a Background».'; }
+  const doctor = (c: any) => /Time Lord Doctor/.test(tipoDe(c));
+  if ((/Doctor's companion/i.test(ta) && doctor(b)) || (/Doctor's companion/i.test(tb) && doctor(a))) { return null; }
+  return 'Dos comandantes solo si los dos tienen Partner o Friends forever, o si uno elige Background o es compañero del Doctor.';
 }
 
 const NOMBRE_COLOR: Record<string, string> = { W: 'blanco', U: 'azul', B: 'negro', R: 'rojo', G: 'verde' };
@@ -104,16 +135,15 @@ export function validar(lineas: LineaMazo[], f: Formato): Aviso[] {
     if (!comandantes.length) {
       avisos.push({ gravedad: 'aviso', texto: 'Elige un comandante: pasa una criatura legendaria al apartado «Comandante».' });
     } else {
-      const raras = comandantes.filter(c => !puedeSerComandante(c));
+      const raras = comandantes.filter(c => !puedeSerComandante(c, /brawl/.test(f.clave)));
       if (raras.length) {
         avisos.push({ gravedad: 'error', cartas: raras.map(c => c.name), texto: `${raras.map(c => c.name).join(', ')} no puede ser comandante.` });
       }
       if (comandantes.length > 2) {
         avisos.push({ gravedad: 'error', texto: `Hay ${comandantes.length} cartas como comandante; como mucho caben dos con Partner o similar.` });
       } else if (comandantes.length === 2) {
-        const pareja = comandantes.every(c => /Partner|Friends forever|Choose a Background|Doctor's companion/i.test(c.oracle_text ?? c.card_faces?.map((x: any) => x.oracle_text).join(' ') ?? '')
-          || /Background/.test(c.type_line ?? ''));
-        if (!pareja) { avisos.push({ gravedad: 'error', texto: 'Dos comandantes solo si ambos tienen Partner, Friends forever o similar.' }); }
+        const motivo = parejaDeComandantes(comandantes[0], comandantes[1]);
+        if (motivo) { avisos.push({ gravedad: 'error', cartas: comandantes.map(c => c.name), texto: motivo }); }
       }
       const identidad = new Set(comandantes.flatMap(c => c.color_identity ?? []));
       const fueraDeColor = [...porNombre.values()].filter(e => !mando.some(m => m.carta.name === e.carta.name)

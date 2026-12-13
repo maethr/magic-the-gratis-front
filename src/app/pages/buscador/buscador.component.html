@@ -2,11 +2,12 @@
   <header class="busqueda">
     <form class="busqueda__form" (ngSubmit)="buscar()" role="search">
       <label class="solo-lector" for="q">Nombre de la carta, en español o en inglés</label>
-      <input id="q" class="busqueda__entrada" name="q" [(ngModel)]="textoBuscado"
+      <input id="q" class="busqueda__entrada" name="q" [(ngModel)]="textoBuscado" list="sugerencias-q" (ngModelChange)="sugerir($event)"
              [placeholder]="conFiltros ? 'Cualquier nombre' : 'Busca una carta'" autocomplete="off" spellcheck="false" autofocus>
       <button class="boton boton--icono busqueda__ir" type="submit" aria-label="Buscar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
       </button>
+      <datalist id="sugerencias-q"><option *ngFor="let n of sugerencias" [value]="n"></option></datalist>
     </form>
     <button class="afinar" type="button" (click)="abrirAvanzado()" [class.afinar--activo]="conFiltros">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
@@ -49,8 +50,13 @@
     <li *ngFor="let e of esqueletos; let i = index" [style.--i]="i"><div class="reverso"></div></li>
   </ul>
 
-  <ul class="rejilla" *ngIf="!cargando && cartas.length" [class.rejilla--compacta]="densidad === 'compacta'">
-    <li *ngFor="let carta of cartas; let i = index" [style.--i]="i">
+  <label class="solo-mias" *ngIf="!cargando && cartas.length && usuarios.logueado">
+    <input type="checkbox" [(ngModel)]="soloMias" name="soloMias"> Solo las que tengo en mi colección <span *ngIf="totalPaginas > 1">(de esta página)</span>
+  </label>
+  <p class="resultado" *ngIf="soloMias && !visibles.length && cartas.length">No tienes ninguna de estas {{ cartas.length }} cartas.</p>
+
+  <ul class="rejilla" *ngIf="!cargando && visibles.length" [class.rejilla--compacta]="densidad === 'compacta'">
+    <li *ngFor="let carta of visibles; let i = index" [style.--i]="i">
       <app-carta-mini [carta]="carta" [rapido]="true" [tengo]="tengo(carta)" (anadir)="anadir($event)"></app-carta-mini>
     </li>
   </ul>
@@ -65,6 +71,13 @@
   </nav>
 
   <div class="vacio" *ngIf="!cargando && !consulta">
+    <section class="recientes" *ngIf="recientes.length" aria-labelledby="t-recientes">
+      <h2 id="t-recientes">Tus búsquedas recientes</h2>
+      <ul>
+        <li *ngFor="let r of recientes"><button type="button" (click)="probar(r)">{{ r }}</button></li>
+      </ul>
+      <button type="button" class="recientes__borrar" (click)="borrarRecientes()">Borrar el historial</button>
+    </section>
     <h2>Todas las cartas impresas, a un paso</h2>
     <p>Escribe el nombre en inglés o en español, o abre la búsqueda avanzada y elige color, tipo, coste o lo que hace la carta. Algunas ideas:</p>
     <ul class="ejemplos">

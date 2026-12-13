@@ -82,3 +82,10 @@ button.enlace-sutil { background: none; border: 0; padding: 0; font: inherit; cu
 .avatares__rejilla button:focus-visible img, .avatares__rejilla .elegida img { box-shadow: 0 0 0 2px var(--tinte); }
 
 @media (prefers-reduced-motion: reduce) { .sello__anillo { animation: none; } }
+
+.peligro { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--linea); }
+.peligro__form { display: grid; gap: 1rem; max-width: 30rem; }
+.peligro__form .campo { display: grid; gap: .4rem; font-size: var(--s-1); color: var(--bruma); }
+.peligro__boton { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mana-r) 70%, transparent); color: color-mix(in oklab, var(--mana-r) 60%, var(--pergamino)); }
+button.boton.peligro__boton[type=submit] { background: color-mix(in oklab, var(--mana-r) 75%, #000); color: var(--pergamino); }
+.peligro__error { color: color-mix(in oklab, var(--mana-r) 60%, var(--pergamino)); margin: 0; }

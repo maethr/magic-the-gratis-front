@@ -298,7 +298,7 @@ export class MazoComponent implements OnInit {
       if (!carta) { this.aviso.mostrar(`No encontramos «${nombre}»`); return; }
       // Una carta ya en el mazo suma en su misma zona
       const existente = this.lineas.find(l => l.carta.name === carta.name && l.copia.zona === this.zonaNueva);
-      const zona: Zona = this.f.comandante && !this.en('comandante').length && puedeSerComandante(carta) && this.zonaNueva === 'principal' && !this.lineas.length ? 'comandante' : this.zonaNueva;
+      const zona: Zona = this.f.comandante && !this.en('comandante').length && puedeSerComandante(carta, /brawl/.test(this.f.clave)) && this.zonaNueva === 'principal' && !this.lineas.length ? 'comandante' : this.zonaNueva;
       this.copias.anadir(this.id, existente?.carta ?? carta, { zona }).subscribe(c => {
         if (existente && existente.copia.id === c.id) { existente.copia.cantidad = c.cantidad; }
         else { this.lineas = [...this.lineas, { copia: c, carta: existente?.carta ?? carta }]; }

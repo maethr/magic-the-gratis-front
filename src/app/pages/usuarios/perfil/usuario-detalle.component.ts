@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Component, OnInit, ChangeDetectionStrategy, ElementRef, ViewChild } from '@angular/core';
 import { Subject, of } from 'rxjs';
@@ -46,7 +47,8 @@ export class UsuarioDetalleComponent implements OnInit {
     private scryfall: ScryfallService,
     private aviso: AvisoService,
     public prefs: PreferenciasService,
-    private router: Router
+    private router: Router,
+    private http: HttpClient
   ) { }
 
   get avatar(): string | null { return urlAvatar(this.usuario?.avatar); }
@@ -92,6 +94,21 @@ export class UsuarioDetalleComponent implements OnInit {
   cambiar<K extends keyof Preferencias>(k: K, v: Preferencias[K]): void {
     this.prefs.cambiar({ [k]: v } as Partial<Preferencias>);
     this.aviso.mostrar('Guardado');
+  }
+
+  confirmandoBorrado = false;
+  claveBorrado = '';
+  errorBorrado = '';
+  borrando = false;
+
+  /** Borra la cuenta y todo lo guardado; pide la contraseña (o el usuario en cuentas de Google). */
+  borrarCuenta(): void {
+    this.borrando = true; this.errorBorrado = '';
+    const datos = this.usuario.tieneClave === false ? { confirmacion: this.claveBorrado } : { password: this.claveBorrado };
+    this.http.post(`/collector/usuario/${encodeURIComponent(this.usuario.username)}/borrar`, datos).subscribe({
+      next: () => { this.usuarioService.olvidar(); this.router.navigate(['/']); this.aviso.mostrar('Tu cuenta y todo lo que guardabas se han borrado.'); },
+      error: e => { this.borrando = false; this.errorBorrado = e?.error?.mensaje ?? 'No se ha podido borrar la cuenta. Inténtalo de nuevo.'; }
+    });
   }
 
   salir(): void {

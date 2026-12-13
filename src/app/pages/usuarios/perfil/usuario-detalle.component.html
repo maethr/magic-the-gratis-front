@@ -83,6 +83,27 @@
 
     <button type="button" class="boton boton--fantasma ajustes__reset" (click)="restablecer()">Volver a los ajustes de fábrica</button>
   </section>
+
+  <section class="peligro" aria-labelledby="t-borrar">
+    <h2 class="ajustes__titulo" id="t-borrar">Borrar tu cuenta</h2>
+    <p class="ajustes__nota">Se borran tu cuenta, tus álbumes, mazos y listas, y todas las cartas guardadas. No se puede deshacer: si quieres conservar algo, exporta antes tus mazos.</p>
+    <button *ngIf="!confirmandoBorrado" type="button" class="boton boton--fantasma peligro__boton" (click)="confirmandoBorrado = true">Quiero borrar mi cuenta</button>
+    <form *ngIf="confirmandoBorrado" class="peligro__form" (ngSubmit)="borrarCuenta()">
+      <label class="campo" *ngIf="usuario?.tieneClave !== false">
+        <span>Escribe tu contraseña para confirmarlo</span>
+        <input class="entrada" type="password" name="clave" [(ngModel)]="claveBorrado" autocomplete="current-password" required>
+      </label>
+      <label class="campo" *ngIf="usuario?.tieneClave === false">
+        <span>Escribe tu nombre de usuario, «{{ usuario.username }}», para confirmarlo</span>
+        <input class="entrada" type="text" name="conf" [(ngModel)]="claveBorrado" autocomplete="off" required>
+      </label>
+      <p class="peligro__error" *ngIf="errorBorrado" role="alert">{{ errorBorrado }}</p>
+      <div class="acciones">
+        <button type="button" class="boton boton--fantasma" (click)="confirmandoBorrado = false; claveBorrado = ''">Cancelar</button>
+        <button type="submit" class="boton peligro__boton" [disabled]="!claveBorrado || borrando">{{ borrando ? 'Borrando…' : 'Borrar mi cuenta para siempre' }}</button>
+      </div>
+    </form>
+  </section>
 </section>
 
 <dialog #avatares class="crear avatares" aria-labelledby="t-avatar" (click)="$event.target === avatares && avatares.close()">
