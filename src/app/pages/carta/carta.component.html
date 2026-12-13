@@ -73,13 +73,18 @@
 
     <div class="acciones ficha__acciones">
       <div class="guardar" #guardar>
-        <button type="button" class="boton" (click)="menuAbierto = !menuAbierto" [attr.aria-expanded]="menuAbierto" aria-haspopup="menu">
+        <button type="button" class="boton" (click)="abrirGuardar()" [attr.aria-expanded]="menuAbierto" aria-haspopup="menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           Guardar en un álbum
         </button>
         <div class="guardar__menu" *ngIf="menuAbierto" role="menu">
           <button *ngFor="let a of albumes" type="button" role="menuitem" (click)="guardarEn(a)" [disabled]="guardando">{{ a.nombre }}</button>
-          <p *ngIf="!albumes.length" class="guardar__vacio">Aún no tienes álbumes. <a routerLink="/coleccion">Crea el primero</a> y vuelve.</p>
+          <p *ngIf="!albumes.length" class="guardar__vacio">Aún no tienes álbumes. Crea el primero aquí mismo.</p>
+          <form class="guardar__nuevo" (ngSubmit)="crearYGuardar()">
+            <label class="solo-lector" for="nuevo-album">Nombre del álbum nuevo</label>
+            <input id="nuevo-album" name="nuevo" [(ngModel)]="nuevoAlbum" placeholder="Álbum nuevo" autocomplete="off">
+            <button type="submit" [disabled]="guardando">Crear y guardar</button>
+          </form>
         </div>
       </div>
       <button *ngIf="carta_en_album" type="button" class="boton boton--fantasma" (click)="borrarCarta()">Quitar del álbum</button>

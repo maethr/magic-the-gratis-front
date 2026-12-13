@@ -16,6 +16,7 @@ import { AvisoService } from './core/services/local/aviso.service';
       <main class="lienzo" id="contenido">
         <router-outlet></router-outlet>
       </main>
+      <app-puerta></app-puerta>
       <div class="aviso" *ngIf="aviso.mensaje" role="status">{{ aviso.mensaje }}</div>
     </div>`
 })

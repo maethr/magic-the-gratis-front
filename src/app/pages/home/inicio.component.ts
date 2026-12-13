@@ -1,9 +1,17 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { forkJoin, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { UsuarioService } from '../../core/services/data/usuario.service';
 import { TinteService } from 'src/app/core/services/local/tinte.service';
 
+const API = 'https://api.scryfall.com';
+const SIN_RAREZAS = '-is:funny -t:token -t:emblem game:paper';
+
+interface Edicion { code: string; name: string; released_at: string; icon_svg_uri: string; set_type: string; digital: boolean; card_count: number; }
+
+/** Portada pública: se explora sin cuenta. */
 @Component({
   standalone: false,
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -14,38 +22,127 @@ import { TinteService } from 'src/app/core/services/local/tinte.service';
 export class InicioComponent implements OnInit {
 
   busquedaCartas = '';
-  nombre = '';
-  azar: any = null;
-  barajando = false;
+  hoy = new Date();
+
+  delDia: any = null;
+  edicion: Edicion | null = null;
+  novedades: any[] = [];
+  cotizadas: any[] = [];
+
+  readonly ejemplos = ['Sheoldred', 'Dragones legendarios', 'Contrahechizos baratos', 'Tierras dobles'];
+  private readonly consultas: Record<string, string> = {
+    'Sheoldred': 'Sheoldred',
+    'Dragones legendarios': 't:legendary t:dragon',
+    'Contrahechizos baratos': 'o:"counter target spell" mv<=2',
+    'Tierras dobles': 't:land is:dual',
+  };
+
+  readonly colores = [
+    { nombre: 'Blanco', q: 'c=w', var: '--mana-w', cls: 'w', tinte: ['W'] },
+    { nombre: 'Azul', q: 'c=u', var: '--mana-u', cls: 'u', tinte: ['U'] },
+    { nombre: 'Negro', q: 'c=b', var: '--mana-b', cls: 'b', tinte: ['B'] },
+    { nombre: 'Rojo', q: 'c=r', var: '--mana-r', cls: 'r', tinte: ['R'] },
+    { nombre: 'Verde', q: 'c=g', var: '--mana-g', cls: 'g', tinte: ['G'] },
+    { nombre: 'Multicolor', q: 'c:m', var: '--t2', cls: 'm', tinte: ['W', 'U', 'B', 'R', 'G'] },
+    { nombre: 'Incoloro', q: 'c:c', var: '--plata', cls: 'c', tinte: [] },
+  ];
+
+  readonly tipos = [
+    { nombre: 'Criaturas legendarias', q: 't:legendary t:creature', pie: 'Comandantes en potencia' },
+    { nombre: 'Planeswalkers', q: 't:planeswalker', pie: 'Los aliados más poderosos' },
+    { nombre: 'Instantáneos', q: 't:instant', pie: 'Respuestas en el turno rival' },
+    { nombre: 'Conjuros', q: 't:sorcery', pie: 'Magia en tu turno' },
+    { nombre: 'Artefactos', q: 't:artifact -t:creature', pie: 'Máquinas y reliquias' },
+    { nombre: 'Encantamientos', q: 't:enchantment -t:creature', pie: 'Efectos que se quedan' },
+    { nombre: 'Tierras especiales', q: 't:land -t:basic', pie: 'Más allá de las básicas' },
+    { nombre: 'Arte sin marco', q: 'is:borderless r>=rare', pie: 'Ilustraciones a sangre' },
+  ];
 
   constructor(
     private router: Router,
     private http: HttpClient,
-    private usuarioService: UsuarioService,
-    private tinte: TinteService
+    public usuarios: UsuarioService,
+    public tinte: TinteService
   ) { }
 
-  ngOnInit(): void {
-    const u = this.usuarioService.usuario;
-    this.nombre = u?.nombre || u?.username || '';
-    this.otra();
+  get nombre(): string {
+    const u = this.usuarios.usuario;
+    return u?.nombre || u?.username || '';
   }
 
-  buscar(): void {
-    const q = this.busquedaCartas.trim();
+  ngOnInit(): void {
+    this.cargarDelDia();
+    this.cargarNovedades();
+    this.buscarCartas(`f:standard ${SIN_RAREZAS}`, 'eur').subscribe(c => this.cotizadas = c.filter(x => x.prices?.eur).slice(0, 12));
+  }
+
+  buscar(q = this.busquedaCartas.trim()): void {
     if (q) { this.router.navigate(['/buscar', 'cards', q]); }
   }
 
-  /** Una carta al azar de Scryfall, sin fichas ni cartas de broma. */
-  otra(): void {
-    this.barajando = true;
-    this.http.get<any>('https://api.scryfall.com/cards/random?q=' + encodeURIComponent('-is:funny -t:token game:paper')).subscribe({
-      next: c => {
-        this.azar = c;
-        this.barajando = false;
-        this.tinte.set(this.tinte.deCarta(c));
-      },
-      error: () => this.barajando = false
+  ejemplo(e: string): void { this.buscar(this.consultas[e] ?? e); }
+
+  /** La misma carta para todos durante el día: se elige con la fecha como semilla. */
+  private cargarDelDia(): void {
+    const q = `r>=rare is:hires (is:borderless or is:showcase or is:extendedart) ${SIN_RAREZAS}`;
+    const d = this.hoy;
+    const semilla = d.getFullYear() * 1000 + Math.floor((+d - +new Date(d.getFullYear(), 0, 0)) / 864e5);
+    const azar = (n: number) => { let x = Math.sin(semilla) * 10000; return Math.floor((x - Math.floor(x)) * n); };
+    this.http.get<any>(`${API}/cards/search`, { params: { q, order: 'released', unique: 'cards' } }).pipe(
+      switchMap(r => {
+        const i = azar(r.total_cards);
+        const pagina = Math.floor(i / 175) + 1;
+        return pagina === 1 ? of({ data: r.data, i }) :
+          this.http.get<any>(`${API}/cards/search`, { params: { q, order: 'released', unique: 'cards', page: pagina } }).pipe(map(p => ({ data: p.data, i })));
+      }),
+      map(({ data, i }) => data[i % 175] ?? data[0]),
+      catchError(() => of(null))
+    ).subscribe(c => {
+      this.delDia = c;
+      if (c) { this.tinte.set(this.tinte.deCarta(c)); }
     });
   }
+
+  private cargarNovedades(): void {
+    const hoy = new Date().toISOString().slice(0, 10);
+    this.http.get<any>(`${API}/sets`).pipe(
+      map(r => (r.data as Edicion[])
+        .filter(s => !s.digital && s.released_at <= hoy && ['expansion', 'core', 'masters', 'draft_innovation'].includes(s.set_type) && s.card_count > 50)
+        .sort((a, b) => b.released_at.localeCompare(a.released_at))[0]),
+      switchMap(e => {
+        this.edicion = e ?? null;
+        return e ? this.buscarCartas(`e:${e.code} r>=rare ${SIN_RAREZAS}`, 'rarity') : of([]);
+      }),
+      catchError(() => of([]))
+    ).subscribe(c => this.novedades = c.slice(0, 14));
+  }
+
+  private buscarCartas(q: string, order: string) {
+    return this.http.get<any>(`${API}/cards/search`, { params: { q, order, dir: 'desc', unique: 'cards' } }).pipe(
+      map(r => r.data as any[]),
+      catchError(() => of([] as any[]))
+    );
+  }
+
+  imagenGrande(c: any): string | undefined {
+    return c?.image_uris?.large ?? c?.card_faces?.[0]?.image_uris?.large;
+  }
+
+  arte(c: any): string | undefined {
+    return c?.image_uris?.art_crop ?? c?.card_faces?.[0]?.image_uris?.art_crop;
+  }
+
+  ambientacion(c: any): string | undefined {
+    return c?.flavor_text ?? c?.card_faces?.[0]?.flavor_text;
+  }
+
+  desplazar(riel: HTMLElement, sentido: number): void {
+    riel.scrollBy({ left: sentido * riel.clientWidth * 0.85, behavior: 'smooth' });
+  }
+
+  volverAlDia(): void {
+    if (this.delDia) { this.tinte.set(this.tinte.deCarta(this.delDia)); } else { this.tinte.reset(); }
+  }
+
+  irColor(c: { q: string }): void { this.buscar(c.q); }
 }

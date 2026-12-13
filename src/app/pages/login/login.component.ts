@@ -3,7 +3,6 @@ import { Usuario } from "../../core/models/usuario";
 import { UsuarioService } from '../../core/services/data/usuario.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AvisoService } from '../../core/services/local/aviso.service';
-import { Md5 } from 'ts-md5';
 
 @Component({
   standalone: false,
@@ -22,16 +21,17 @@ export class LoginComponent implements OnInit {
   constructor(
     private usuarioService: UsuarioService,
     private router: Router,
+    private ruta: ActivatedRoute,
     private aviso: AvisoService
   ) {
     this.usuario = new Usuario();
   }
 
-  ngOnInit(): void {
-  }
+  volver = '/coleccion';
 
-  cerrarSesion(): void {
-    localStorage.removeItem('usuariologueado');
+  ngOnInit(): void {
+    this.volver = this.ruta.snapshot.queryParamMap.get('volver') || '/coleccion';
+    if (this.usuarioService.logueado) { this.router.navigateByUrl(this.volver); }
   }
 
   loguear(): void {
@@ -41,20 +41,15 @@ export class LoginComponent implements OnInit {
       return;
     }
     this.entrando = true;
-    this.usuarioService.getUsuarioLogin(this.usuario).subscribe({
-      next: response => {
-        this.usuarioService.guardarUsuario(response.usuario);
-        this.router.navigate(['/coleccion']);
-        this.aviso.mostrar(`Hola, ${response.usuario.username}`);
+    this.usuarioService.login(this.usuario.username.trim(), this.usuario.password).subscribe({
+      next: usuario => {
+        this.router.navigateByUrl(this.volver);
+        this.aviso.mostrar(`Hola, ${usuario.nombre || usuario.username}`);
       },
       error: () => {
         this.entrando = false;
         this.error = 'Ese usuario y esa contraseña no coinciden. Revísalos e inténtalo de nuevo.';
       }
     });
-  }
-
-  getThisUsuarioLogueado() {
-    return this.usuario;
   }
 }

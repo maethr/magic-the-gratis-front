@@ -1,0 +1,27 @@
+<dialog #dialogo class="puerta" (close)="puerta.cerrar()" (click)="fuera($event)" aria-labelledby="puerta-titulo">
+  <div class="puerta__caja">
+    <button type="button" class="puerta__cerrar" (click)="puerta.cerrar()" aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+
+    <figure class="puerta__carta" *ngIf="imagen; else sello">
+      <img [src]="imagen" [alt]="puerta.carta?.name" appLamina>
+    </figure>
+    <ng-template #sello>
+      <div class="puerta__sello"><app-emblema [tam]="120"></app-emblema></div>
+    </ng-template>
+
+    <div class="puerta__texto">
+      <h2 id="puerta-titulo">
+        <ng-container *ngIf="puerta.carta; else generico">Guarda {{ puerta.carta.printed_name || puerta.carta.name }} en tu colección</ng-container>
+        <ng-template #generico>Empieza tu colección</ng-template>
+      </h2>
+      <p>Con una cuenta guardas cartas en álbumes, montas mazos y los llevas contigo. Es gratis y lo seguirá siendo: sin anuncios ni límites.</p>
+      <div class="puerta__acciones">
+        <a class="boton" routerLink="/crearCuenta" [queryParams]="{ volver: puerta.volver }" (click)="puerta.recordar()">Crear cuenta gratis</a>
+        <a class="boton boton--fantasma" routerLink="/login" [queryParams]="{ volver: puerta.volver }" (click)="puerta.recordar()">Ya tengo cuenta</a>
+      </div>
+      <p class="puerta__nota">Al entrar vuelves aquí y la carta te espera.</p>
+    </div>
+  </div>
+</dialog>

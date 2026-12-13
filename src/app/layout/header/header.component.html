@@ -1,29 +1,41 @@
-<nav class="rail" *ngIf="logueado" aria-label="Principal">
-  <a class="rail__emblema" routerLink="/inicio" aria-label="Magic the Gratis, inicio">
+<nav class="rail" aria-label="Principal">
+  <a class="rail__emblema" routerLink="/" aria-label="Magic the Gratis, portada">
     <app-emblema [tam]="44"></app-emblema>
   </a>
 
   <div class="rail__enlaces">
-    <a routerLink="/coleccion" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: false }" class="rail__enlace">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3.5" width="12" height="16" rx="1.6"/><path d="M4.5 6.5v12.4a1.6 1.6 0 0 0 1.6 1.6h9.4"/></svg>
-      <span>Colección</span>
+    <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" class="rail__enlace">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 20 8v8l-8 4.8L4 16V8z"/><path d="M12 3.2v17.6M4 8l8 4.8L20 8"/></svg>
+      <span>Explorar</span>
     </a>
     <a routerLink="/buscar" routerLinkActive="activo" class="rail__enlace">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
       <span>Buscar</span>
     </a>
-    <a routerLink="/perfil" routerLinkActive="activo" class="rail__enlace">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg>
-      <span>Perfil</span>
-    </a>
-    <a *ngIf="admin" routerLink="/usuarios" routerLinkActive="activo" class="rail__enlace">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.6"/><path d="M3.5 19c.9-3 2.9-4.4 5.5-4.4s4.6 1.4 5.5 4.4M14.8 15c2.6-.4 4.6.8 5.7 3.6"/></svg>
-      <span>Usuarios</span>
-    </a>
+    <ng-container *ngIf="logueado">
+      <a routerLink="/coleccion" routerLinkActive="activo" class="rail__enlace">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3.5" width="12" height="16" rx="1.6"/><path d="M4.5 6.5v12.4a1.6 1.6 0 0 0 1.6 1.6h9.4"/></svg>
+        <span>Colección</span>
+      </a>
+      <a routerLink="/perfil" routerLinkActive="activo" class="rail__enlace">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg>
+        <span>Perfil</span>
+      </a>
+      <a *ngIf="admin" routerLink="/usuarios" routerLinkActive="activo" class="rail__enlace">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.6"/><path d="M3.5 19c.9-3 2.9-4.4 5.5-4.4s4.6 1.4 5.5 4.4M14.8 15c2.6-.4 4.6.8 5.7 3.6"/></svg>
+        <span>Usuarios</span>
+      </a>
+    </ng-container>
   </div>
 
-  <button type="button" class="rail__enlace rail__salir" (click)="logOut()">
+  <button *ngIf="logueado; else entrar" type="button" class="rail__enlace rail__salir" (click)="logOut()">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5H7.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H14"/><path d="M11 12h9m-3-3.2L20.2 12 17 15.2"/></svg>
     <span>Salir</span>
   </button>
+  <ng-template #entrar>
+    <a routerLink="/login" [queryParams]="{ volver: volver }" routerLinkActive="activo" class="rail__enlace rail__salir">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4.5h6.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10"/><path d="M3.5 12h10m-3-3.2L13.7 12l-3.2 3.2"/></svg>
+      <span>Entrar</span>
+    </a>
+  </ng-template>
 </nav>

@@ -2,7 +2,6 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { AvisoService } from '../../../core/services/local/aviso.service';
-import { Md5 } from 'ts-md5';
 import { Usuario } from '../../../core/models/usuario';
 import { UsuarioService } from '../../../core/services/data/usuario.service';
 

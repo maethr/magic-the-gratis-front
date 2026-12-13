@@ -1,8 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Usuario } from '../../../core/models/usuario'
 import { UsuarioService } from '../../../core/services/data/usuario.service';
-import { Router } from '@angular/router';
-import { Md5 } from 'ts-md5';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AvisoService } from '../../../core/services/local/aviso.service';
 
 @Component({
@@ -22,17 +21,21 @@ export class CrearPerfilComponent implements OnInit {
   constructor(
     private usuarioService: UsuarioService,
     private router: Router,
+    private ruta: ActivatedRoute,
     private aviso: AvisoService
   ) { }
 
+  volver = '/coleccion';
+
   ngOnInit() {
     this.usuario = new Usuario();
+    this.volver = this.ruta.snapshot.queryParamMap.get('volver') || '/coleccion';
   }
 
   create(): void {
     this.error = null;
-    if (!this.usuario.username || this.usuario.username.length < 3 || !this.usuario.password || this.usuario.password.length < 3) {
-      this.error = 'El usuario y la contraseña necesitan al menos tres caracteres.';
+    if (!this.usuario.username || this.usuario.username.length < 3 || !this.usuario.password || this.usuario.password.length < 6) {
+      this.error = 'El usuario necesita al menos tres caracteres y la contraseña, seis.';
       return;
     }
     if (this.usuario.password != this.passwordConfirmada) {
@@ -42,12 +45,15 @@ export class CrearPerfilComponent implements OnInit {
     this.creando = true;
     this.usuarioService.create(this.usuario).subscribe({
       next: usuario => {
-        this.router.navigate(['/login']);
-        this.aviso.mostrar(`Cuenta creada. Entra como ${usuario?.username ?? this.usuario.username}.`);
+        this.router.navigateByUrl(this.volver);
+        this.aviso.mostrar(`Bienvenido, ${usuario.nombre || usuario.username}. Tu colección ya está abierta.`);
       },
-      error: () => {
+      error: e => {
         this.creando = false;
-        this.error = 'No se ha podido crear la cuenta. Puede que ese usuario ya exista: prueba con otro.';
+        this.error = e?.error?.mensaje
+          ? e.error.mensaje + '.'
+          : 'No se ha podido crear la cuenta. Inténtalo de nuevo en un momento.';
+        if (e?.status === 412) { this.error = 'Ese nombre de usuario ya está cogido: prueba con otro.'; }
       }
     });
   }

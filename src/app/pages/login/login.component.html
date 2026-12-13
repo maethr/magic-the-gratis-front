@@ -16,7 +16,7 @@
       <p class="campo__error" *ngIf="error" role="alert">{{ error }}</p>
       <div class="acciones">
         <button class="boton" type="submit" [disabled]="entrando">{{ entrando ? 'Entrando…' : 'Entrar' }}</button>
-        <a class="boton boton--fantasma" routerLink="/crearCuenta">Crear una cuenta</a>
+        <a class="boton boton--fantasma" routerLink="/crearCuenta" [queryParams]="{ volver: volver }">Crear una cuenta</a>
       </div>
     </form>
   </div>

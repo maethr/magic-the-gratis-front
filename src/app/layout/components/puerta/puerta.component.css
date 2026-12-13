@@ -1,0 +1,77 @@
+.puerta {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--pergamino);
+  max-width: min(52rem, calc(100vw - 2rem));
+  width: 100%;
+  overflow: visible;
+}
+.puerta::backdrop {
+  background: radial-gradient(ellipse at 30% 40%, color-mix(in oklab, var(--t1) 28%, transparent), transparent 60%),
+              rgb(10 8 22 / .78);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+.puerta[open] .puerta__caja { animation: puerta-abre .55s cubic-bezier(.2, .9, .2, 1) both; }
+.puerta[open]::backdrop { animation: puerta-velo .4s ease both; }
+
+.puerta__caja {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: 1.75rem;
+  background:
+    linear-gradient(160deg, color-mix(in oklab, var(--t1) 14%, transparent), transparent 45%),
+    linear-gradient(var(--bruma), var(--eter));
+  border: 1px solid rgb(238 231 215 / .12);
+  box-shadow: 0 2.5rem 6rem -1.5rem rgb(0 0 0 / .7), inset 0 1px 0 rgb(255 255 255 / .06);
+}
+
+.puerta__carta { margin: 0; perspective: 900px; }
+.puerta__carta img {
+  width: 100%;
+  border-radius: var(--radio-carta);
+  display: block;
+  box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / .8), 0 0 4rem -1rem color-mix(in oklab, var(--t1) 60%, transparent);
+  transform: rotate(-4deg);
+  animation: puerta-carta .8s .1s cubic-bezier(.2, .9, .2, 1) backwards;
+}
+.puerta__sello { display: grid; place-items: center; color: var(--t1); }
+
+.puerta__texto h2 {
+  font-family: var(--f-titulo);
+  font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+  line-height: 1.08;
+  margin: 0 0 .9rem;
+  text-wrap: balance;
+}
+.puerta__texto p { color: var(--ceniza); line-height: 1.6; margin: 0; max-width: 34ch; }
+.puerta__acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.6rem 0 1rem; }
+.puerta__nota { font-size: .88rem; font-style: italic; }
+
+.puerta__cerrar {
+  position: absolute; top: 1rem; right: 1rem;
+  width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  border: 1px solid rgb(238 231 215 / .14); background: rgb(238 231 215 / .04);
+  color: var(--pergamino); cursor: pointer; display: grid; place-items: center;
+  transition: background .2s, transform .2s;
+}
+.puerta__cerrar:hover { background: rgb(238 231 215 / .1); transform: rotate(90deg); }
+.puerta__cerrar svg { width: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+@keyframes puerta-abre { from { transform: translateY(1.5rem) scale(.96); } }
+@keyframes puerta-velo { from { opacity: 0; } }
+@keyframes puerta-carta { from { transform: rotate(-14deg) translate(-1.5rem, 1rem); } }
+
+@media (max-width: 640px) {
+  .puerta__caja { grid-template-columns: 1fr; text-align: center; padding-top: 2.5rem; }
+  .puerta__carta { width: 9.5rem; margin: 0 auto; }
+  .puerta__texto p { margin-inline: auto; }
+  .puerta__acciones { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .puerta[open] .puerta__caja, .puerta__carta img, .puerta[open]::backdrop { animation: none; }
+}

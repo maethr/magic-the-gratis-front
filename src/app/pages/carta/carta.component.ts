@@ -9,6 +9,7 @@ import { AlbumService } from 'src/app/core/services/data/album.service';
 import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
 import { TinteService } from 'src/app/core/services/local/tinte.service';
 import { AvisoService } from 'src/app/core/services/local/aviso.service';
+import { PuertaService } from 'src/app/core/services/local/puerta.service';
 
 const RAREZAS: Record<string, string> = {
   common: 'Común', uncommon: 'Infrecuente', rare: 'Rara', mythic: 'Mítica', special: 'Especial', bonus: 'Extra',
@@ -46,7 +47,8 @@ export class CartaComponent implements OnInit, OnDestroy {
     private tinte: TinteService,
     private aviso: AvisoService,
     private location: Location,
-    router: Router
+    private puerta: PuertaService,
+    private router: Router
   ) {
     // La carta llega en el estado de la navegación desde la rejilla: así se pinta al instante
     // y la transición la hace volar desde su sitio.
@@ -63,8 +65,42 @@ export class CartaComponent implements OnInit, OnDestroy {
       this.carta_en_album = !!this.id_carta;
       this.cara = 0;
       this.obtenerCarta();
+      if (this.usuarioService.logueado && this.puerta.tomar(this.scryfall_id) === 'guardar') {
+        this.menuAbierto = true;
+        this.aviso.mostrar('Sesión iniciada. Elige dónde guardarla.');
+        setTimeout(() => this.guardar?.nativeElement.scrollIntoView({ block: 'center', behavior: 'smooth' }), 450);
+      }
     });
     this.obtenerAlbumes();
+  }
+
+  nuevoAlbum = '';
+
+  /** Visitantes: la puerta. Con sesión: el menú de álbumes. */
+  abrirGuardar(): void {
+    if (!this.usuarioService.logueado) {
+      this.puerta.abrir({ carta: this.carta, accion: 'guardar', volver: this.router.url });
+      return;
+    }
+    this.menuAbierto = !this.menuAbierto;
+  }
+
+  /** Crea un álbum desde el propio menú y guarda la carta en él. */
+  crearYGuardar(): void {
+    const nombre = this.nuevoAlbum.trim() || 'Mi colección';
+    this.guardando = true;
+    this.albumesService.createAlbum(nombre, this.usuarioService.usuario.username).subscribe({
+      next: album => {
+        const a = { id: String(album.id), nombre: album.nombre };
+        this.albumes = [...this.albumes, a];
+        this.nuevoAlbum = '';
+        this.guardarEn(a);
+      },
+      error: () => {
+        this.guardando = false;
+        this.aviso.mostrar('No se ha podido crear el álbum. Inténtalo de nuevo.');
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -146,7 +182,7 @@ export class CartaComponent implements OnInit, OnDestroy {
 
   obtenerAlbumes(): void {
     const usuario = this.usuarioService.usuario;
-    if (!usuario?.username) { return; }
+    if (!this.usuarioService.logueado) { return; }
     this.albumesService.getAllAlbumes(usuario.username).subscribe(response => {
       this.albumes = (response as any[]).map(a => ({ id: a.id, nombre: a.nombre }));
     });

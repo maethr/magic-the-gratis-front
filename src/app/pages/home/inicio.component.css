@@ -1,28 +1,178 @@
-.inicio {
-  max-width: 82rem;
-  margin: 0 auto;
-  min-height: calc(100vh - 9rem);
+.portada { position: relative; max-width: 86rem; margin: 0 auto; display: grid; gap: clamp(3.5rem, 8vw, 6.5rem); }
+
+/* Aura: la ilustración de la carta del día, desenfocada detrás de la cabecera */
+.portada__aura {
+  position: absolute; z-index: -1;
+  inset: calc(-1 * clamp(2rem, 6vw, 4rem)) -20vw auto;
+  height: min(92vh, 56rem);
+  background-size: cover; background-position: center 30%;
+  filter: blur(70px) saturate(1.35);
+  opacity: .32;
+  mask-image: radial-gradient(ellipse 70% 65% at 70% 40%, #000 25%, transparent 75%);
+  pointer-events: none;
+  animation: aura-llega 1.6s var(--curva) both;
+}
+@keyframes aura-llega { from { transform: scale(1.12); } }
+
+/* Cabecera */
+.cabeza {
+  min-height: min(calc(100vh - 5rem), 52rem);
+  padding-block: 1rem;
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 22rem);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, clamp(16rem, 21vw, 21rem));
   align-items: center;
-  gap: clamp(2rem, 7vw, 7rem);
+  gap: clamp(2rem, 6vw, 6rem);
+}
+.cabeza__texto { display: grid; gap: 1.5rem; align-content: center; }
+.cabeza__saludo { color: var(--ceniza); font-size: var(--s1); margin: 0; }
+.cabeza__titulo { font-size: clamp(2.9rem, 6.6vw, 5.6rem); line-height: .94; letter-spacing: -.028em; max-width: 13ch; margin: 0; text-wrap: balance; }
+.cabeza__entrada { color: var(--ceniza); font-size: var(--s1); line-height: 1.55; max-width: 44ch; margin: 0; }
+.cabeza__form { display: flex; gap: .75rem; max-width: 38rem; margin-top: .5rem; }
+.cabeza__form .entrada { flex: 1; min-width: 0; }
+.cabeza__ejemplos { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; margin: 0; color: var(--ceniza); font-size: var(--s-1); }
+.cabeza__ejemplos span { margin-right: .2rem; font-style: italic; }
+.cabeza__ejemplos button {
+  all: unset; cursor: pointer; padding: .35rem .8rem; border-radius: 999px;
+  color: var(--pergamino); box-shadow: inset 0 0 0 1px var(--linea);
+  transition: box-shadow .25s, background .25s;
+}
+.cabeza__ejemplos button:hover, .cabeza__ejemplos button:focus-visible {
+  background: rgb(238 231 215 / .06); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tinte) 65%, transparent);
 }
 
-.inicio__texto { display: grid; gap: 1.6rem; }
-.inicio__saludo { font-size: var(--s1); color: var(--ceniza); }
-.inicio__titulo { font-size: var(--s6); line-height: .95; letter-spacing: -0.025em; max-width: 12ch; }
+/* El atril: la carta del día como pieza de museo */
+.atril { margin: 0; display: grid; gap: 1.5rem; justify-items: start; }
+.atril__carta { display: block; width: 100%; perspective: 1100px; }
+.atril__carta img {
+  display: block; width: 100%; height: auto;
+  border-radius: var(--radio-carta);
+  box-shadow:
+    0 2.5rem 5rem -1.5rem rgb(0 0 0 / .85),
+    0 0 6rem -1rem color-mix(in oklab, var(--t1) 55%, transparent);
+  animation: posarse 1.2s .15s var(--curva) backwards;
+}
+.atril__reverso { width: 100%; aspect-ratio: 488 / 680; }
+@keyframes posarse { from { transform: translateY(3rem) rotateX(18deg) rotate(-4deg) scale(.94); } }
 
-.inicio__form { display: flex; gap: .75rem; max-width: 36rem; }
-.inicio__form .entrada { flex: 1; min-width: 0; }
+.cartela { display: grid; gap: .3rem; padding-left: 1rem; border-left: 1px solid color-mix(in oklab, var(--t1) 55%, transparent); max-width: 34ch; }
+.cartela__cuando { font-size: var(--s-1); color: var(--ceniza); }
+.cartela__nombre { font-family: var(--f-titulo); font-weight: 400; font-size: var(--s3); line-height: 1.05; }
+.cartela__edicion, .cartela__artista { font-size: var(--s-1); color: var(--ceniza); }
+.cartela__ambiente { margin: .5rem 0 .2rem; font-style: italic; line-height: 1.5; color: color-mix(in oklab, var(--pergamino) 82%, var(--ceniza)); }
 
-.inicio__azar { margin: 0; display: grid; gap: 1rem; }
-.inicio__azar figcaption { display: flex; align-items: center; justify-content: space-between; color: var(--ceniza); font-size: var(--s-1); }
-.inicio__mini { display: block; animation: robar .9s var(--curva) backwards; }
-.inicio__mini--sale { opacity: .4; filter: blur(4px); transition: opacity .3s, filter .3s; }
+/* Franjas */
+.franja { display: grid; gap: 1.5rem; }
+.franja__cabeza { display: flex; align-items: center; gap: 1rem 1.25rem; flex-wrap: wrap; }
+.franja__cabeza h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); margin: 0; letter-spacing: -.015em; }
+.franja__cabeza p { margin: .35rem 0 0; color: var(--ceniza); }
+.franja__icono { width: 2.6rem; height: 2.6rem; }
+.franja__nav { margin-left: auto; display: flex; gap: .5rem; align-items: center; }
+.flecha {
+  width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; color: var(--pergamino);
+  background: rgb(238 231 215 / .04); box-shadow: inset 0 0 0 1px var(--linea);
+  transition: background .2s, box-shadow .2s, transform .2s;
+}
+.flecha:hover { background: rgb(238 231 215 / .09); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tinte) 60%, transparent); }
+.flecha:active { transform: scale(.94); }
+.flecha svg { width: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-@keyframes robar { from { opacity: 0; transform: translateY(40px) rotate(-6deg) scale(.94); } }
+/* Colores: esferas de maná */
+.colores { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1rem; }
+.orbe {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%;
+  display: grid; justify-items: center; gap: .85rem; padding: 1.4rem .5rem 1.2rem; border-radius: 1.25rem;
+  transition: background .35s var(--curva);
+}
+.orbe__bola {
+  width: clamp(3.4rem, 6vw, 4.8rem); aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgb(255 255 255 / .75), transparent 22%),
+    radial-gradient(circle at 50% 55%, var(--orbe), color-mix(in oklab, var(--orbe) 45%, #000) 78%);
+  box-shadow: 0 1rem 2rem -1rem color-mix(in oklab, var(--orbe) 80%, #000), inset 0 -.4rem 1rem rgb(0 0 0 / .35);
+  transition: transform .45s var(--curva), box-shadow .45s var(--curva);
+}
+.orbe--m .orbe__bola { background:
+    radial-gradient(circle at 34% 28%, rgb(255 255 255 / .7), transparent 22%),
+    conic-gradient(from 200deg, var(--mana-w), var(--mana-u), var(--mana-b), var(--mana-r), var(--mana-g), var(--mana-w)); }
+.orbe__nombre { font-family: var(--f-titulo); font-size: var(--s1); }
+.orbe:hover, .orbe:focus-visible { background: rgb(238 231 215 / .04); }
+.orbe:hover .orbe__bola, .orbe:focus-visible .orbe__bola {
+  transform: translateY(-6px) scale(1.06);
+  box-shadow: 0 1.4rem 2.6rem -1rem color-mix(in oklab, var(--orbe) 90%, transparent), 0 0 2.5rem -.4rem color-mix(in oklab, var(--orbe) 70%, transparent), inset 0 -.4rem 1rem rgb(0 0 0 / .3);
+}
 
+/* Rieles de cartas */
+.riel {
+  list-style: none; margin: 0 -.5rem; padding: 1.4rem .5rem 1.5rem;
+  display: grid; grid-auto-flow: column; grid-auto-columns: clamp(10.5rem, 15vw, 13rem); gap: 1.25rem;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 4rem), transparent);
+}
+.riel { scroll-padding-inline: .5rem; }
+.riel::-webkit-scrollbar { display: none; }
+.riel__carta { scroll-snap-align: start; position: relative; display: block; }
+.riel--precios { padding-left: 1.25rem; scroll-padding-left: 1.25rem; }
+.riel--precios .riel__carta { display: grid; gap: .5rem; }
+.puesto {
+  position: absolute; z-index: 2; top: -1.2rem; left: -.8rem;
+  font-family: var(--f-titulo); font-size: 2.4rem; line-height: 1; color: var(--pergamino);
+  text-shadow: 0 .2rem 1rem rgb(0 0 0 / .8);
+  pointer-events: none;
+}
+.precio { font-family: var(--f-titulo); font-size: var(--s1); color: var(--t1); }
+
+/* Tipos */
+.tipos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; }
+.tipos button {
+  all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+  display: grid; gap: .3rem; padding: 1.2rem 1.35rem; border-radius: 1rem;
+  background: linear-gradient(150deg, rgb(238 231 215 / .045), transparent 70%);
+  box-shadow: inset 0 0 0 1px var(--linea);
+  transition: box-shadow .3s, transform .3s var(--curva), background .3s;
+}
+.tipos strong { font-family: var(--f-titulo); font-weight: 400; font-size: var(--s1); }
+.tipos span { color: var(--ceniza); font-size: var(--s-1); }
+.tipos button:hover, .tipos button:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tinte) 55%, transparent), 0 1rem 2rem -1.2rem rgb(0 0 0 / .7);
+}
+
+/* Invitación final */
+.invitacion {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.5rem 2.5rem;
+  padding: clamp(1.75rem, 4vw, 3rem); border-radius: 1.75rem; margin-bottom: 2rem;
+  color: var(--pergamino);
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in oklab, var(--t1) 22%, transparent), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in oklab, var(--t3) 18%, transparent), transparent 55%),
+    var(--bruma);
+  box-shadow: inset 0 0 0 1px var(--linea), 0 2rem 4rem -2rem rgb(0 0 0 / .6);
+}
+.invitacion app-emblema { color: var(--t1); }
+.invitacion h2 { margin: 0 0 .5rem; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.invitacion p { margin: 0; color: var(--ceniza); line-height: 1.55; max-width: 52ch; }
+
+@media (max-width: 1080px) {
+  .tipos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .colores { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: -.5rem; scroll-snap-type: x proximity; }
+  .colores li { flex: 0 0 7.5rem; scroll-snap-align: start; }
+}
 @media (max-width: 860px) {
-  .inicio { grid-template-columns: 1fr; min-height: 0; }
-  .inicio__azar { max-width: 18rem; }
+  .cabeza { grid-template-columns: 1fr; min-height: 0; padding-top: 1rem; }
+  .atril { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); align-items: end; gap: 1.25rem; }
+  .invitacion { grid-template-columns: 1fr; }
+  .franja__nav .flecha { display: none; }
+}
+@media (max-width: 560px) {
+  .cabeza__form { flex-direction: column; }
+  .colores { gap: 0; }
+  .colores li { flex-basis: 6rem; }
+  .tipos button { padding: 1rem; }
+  .atril { grid-template-columns: 1fr; }
+  .atril__carta { max-width: 17rem; }
+  .riel { grid-auto-columns: 9.5rem; gap: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portada__aura, .atril__carta img { animation: none; }
 }

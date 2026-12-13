@@ -1,7 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AvisoService } from '../../core/services/local/aviso.service';
-import { Md5 } from 'ts-md5';
 
 import { Album } from '../album/album';
 

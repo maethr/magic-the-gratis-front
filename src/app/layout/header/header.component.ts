@@ -1,6 +1,7 @@
-import { DoCheck, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy } from '@angular/core';
+import { AvisoService } from 'src/app/core/services/local/aviso.service';
 import { Component } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { UsuarioService } from 'src/app/core/services/data/usuario.service';
 import Swal from 'sweetalert2';
 
@@ -12,25 +13,17 @@ import Swal from 'sweetalert2';
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css']
 })
-export class HeaderComponent implements DoCheck{
+export class HeaderComponent {
 
   constructor(
-    public usuarioService:UsuarioService,
-    private router:Router
-  ){}
+    public usuarioService: UsuarioService,
+    private router: Router,
+    private aviso: AvisoService
+  ) { }
 
-  logueado:boolean = false;
-  admin:boolean = false;
-
-  ngDoCheck(){
-    this.logueado = sessionStorage.getItem("usuariologueado")?true:false;
-    this.admin = (this.usuarioService.usuario.rol == "admin");
-  }
-
-  logOut2(){
-    sessionStorage.clear();
-    this.router.navigate(['/usuarios/login'])
-  }
+  get logueado(): boolean { return this.usuarioService.logueado; }
+  get admin(): boolean { return this.usuarioService.admin; }
+  get volver(): string { return this.router.url.startsWith('/login') || this.router.url.startsWith('/crearCuenta') ? '/' : this.router.url; }
 
   logOut(): void {
     Swal.fire({
@@ -42,10 +35,11 @@ export class HeaderComponent implements DoCheck{
       reverseButtons: true
     }).then((result) => {
       if (result.isConfirmed) {
-        this.usuarioService.logout();
-        this.router.navigate(['/login']);
+        this.usuarioService.logout().subscribe({ complete: () => {
+          this.router.navigate(['/']);
+          this.aviso.mostrar('Sesión cerrada. Hasta pronto.');
+        }, error: () => this.router.navigate(['/']) });
       }
     });
   }
-
 }

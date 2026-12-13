@@ -1,131 +1,79 @@
 import { Injectable } from '@angular/core';
 import { Usuario } from '../../models/usuario';
-import { of, Observable, throwError } from 'rxjs';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { map, catchError, tap } from 'rxjs/operators';
-import { Router } from '@angular/router';
-import Swal from 'sweetalert2';
-import { Md5 } from 'ts-md5';
+import { Observable, firstValueFrom } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { map, tap } from 'rxjs/operators';
 
+const CLAVE = 'magic.sesion';
+
+/**
+ * Sesión del usuario. La verdad la tiene la cookie HttpOnly del back;
+ * aquí solo se guarda una copia para pintar al instante.
+ */
 @Injectable()
 export class UsuarioService {
 
-  private url: string = "/collector";
+  private url = '/collector';
+  private actual: Usuario | null = null;
 
-  private httpHeaders = new HttpHeaders({ 'Content-Type': 'application/json' });
+  constructor(private http: HttpClient) {
+    try { this.actual = JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch { this.actual = null; }
+  }
 
-  constructor(
-    private http: HttpClient,
-    private router: Router
-  ) { }
+  get usuario(): Usuario { return this.actual ?? new Usuario(); }
+  get logueado(): boolean { return !!this.actual?.username; }
+  get admin(): boolean { return this.actual?.rol === 'admin'; }
 
-
-  public get usuario(): Usuario {
-    if (sessionStorage.getItem('usuariologueado') != null) {
-      return JSON.parse(sessionStorage.getItem('usuariologueado')) as Usuario;
-    }
-    return new Usuario();
+  /** Al arrancar: pregunta al back si la cookie sigue viva. */
+  comprobarSesion(): Promise<void> {
+    return firstValueFrom(this.http.get<{ usuario: Usuario | null }>(`${this.url}/sesion`))
+      .then(r => r.usuario ? this.guardarUsuario(r.usuario) : this.olvidar())
+      .catch(() => { /* sin back: se queda la copia local */ });
   }
 
   guardarUsuario(usuario: Usuario): void {
-    sessionStorage.setItem('usuariologueado', JSON.stringify(usuario));
+    this.actual = usuario;
+    localStorage.setItem(CLAVE, JSON.stringify(usuario));
   }
 
-  logout(): void {
-    sessionStorage.clear();
+  olvidar(): void {
+    this.actual = null;
+    localStorage.removeItem(CLAVE);
   }
 
-  getUsuarios(pagina: number): Observable<any[]> {
-    let url = this.url + "/usuarios/page";
-    return this.http.get(url + "/" + pagina).pipe(
-      map((response: any) => {
-        console.log(response);
-        (response.content as Usuario[]).map(usuario => {
-          //usuario.email = usuario.email.toUpperCase();
-          console.log(usuario);
-          return usuario;
-        });
-        return response;
-      })
+  login(username: string, password: string): Observable<Usuario> {
+    return this.http.post<any>(`${this.url}/usuarios/login`, { username, password }).pipe(
+      map(r => r.usuario as Usuario),
+      tap(u => this.guardarUsuario(u))
     );
   }
 
-  getUsuario(id): Observable<Usuario> {
-    this.url = "/ecomove/v0.1/usuarios";
-    return this.http.get<Usuario>(`${this.url}/${id}`).pipe(
-      catchError(e => {
-        console.error(e.error.mensaje);
-        this.router.navigate(['/usuarios'])
-        Swal.fire('Error al editar', e.error.mensaje, 'error')
-        return throwError(e);
-      })
-    );
-  }
-
-  getNumAlbumesUsuario(id: string): Observable<number> {
-    let url = this.url + "/user";
-    return this.http.get<number>(`${url}/${id}/albums/num`);
-  }
-
-  getUsuarioLogin(usuario: Usuario): Observable<any> {
-    const urlEndpoint = this.url + "/usuarios/login";
-    let params = new URLSearchParams();
-    let password = Md5.hashStr(usuario.password)
-    params.set('grant_type', 'password');
-    params.set('user', usuario.username);
-    params.set('pass', password);
-    return this.http.post<any>(urlEndpoint + '?' + params.toString(), {});
-  }
-
-  update(username: string, usuario: Usuario): Observable<any> {
-    let url = this.url + "/usuario";
-    if (usuario.password) {
-      usuario.password = Md5.hashStr(usuario.password);
-    }
-    return this.http.post<any>(`${url}/${username}`, usuario).pipe(
-      catchError(e => {
-        if (e.status == 400) {
-          return throwError(e);
-        }
-        console.error(e.error.mensaje);
-        Swal.fire(e.error.mensaje, e.error.error, 'error')
-        return throwError(e);
-      })
-    );
+  logout(): Observable<any> {
+    return this.http.post(`${this.url}/sesion/salir`, {}).pipe(tap({ next: () => this.olvidar(), error: () => this.olvidar() }));
   }
 
   create(usuario: Usuario): Observable<Usuario> {
-    let url = this.url + "/usuario";
-    let params = new HttpParams()
-      .set('username', usuario.username)
-      .set('password', Md5.hashStr(usuario.password))
-      .set('nombre', usuario.nombre)
-      .set('email', usuario.email);
-
-    return this.http.post(url, params).pipe(
-      map((response: any) => response as Usuario),
-      catchError(e => {
-        if (e.status == 400) {
-          return throwError(e);
-        }
-        console.error(e.error.mensaje);
-        Swal.fire(e.error.mensaje, e.error.error, 'error')
-        return throwError(e);
-      })
+    const { username, password, nombre, email } = usuario;
+    return this.http.post<Usuario>(`${this.url}/usuario`, { username, password, nombre, email }).pipe(
+      tap(u => this.guardarUsuario(u))
     );
+  }
+
+  update(username: string, cambios: Partial<Usuario>): Observable<Usuario> {
+    return this.http.post<Usuario>(`${this.url}/usuario/${username}`, cambios).pipe(
+      tap(u => { if (u?.username === this.actual?.username) { this.guardarUsuario(u); } })
+    );
+  }
+
+  getUsuarios(pagina: number): Observable<any> {
+    return this.http.get(`${this.url}/usuarios/page/${pagina}`);
+  }
+
+  getNumAlbumesUsuario(id: string): Observable<number> {
+    return this.http.get<number>(`${this.url}/user/${id}/albums/num`);
   }
 
   delete(username: string): Observable<any> {
-    let url = this.url + "/usuario";
-    let params = new HttpParams()
-      .set('user', username);
-    return this.http.delete(`${url}`, { params }).pipe(
-      catchError(e => {
-        console.error(e.error.mensaje);
-        Swal.fire(e.error.mensaje, e.error.error, 'error')
-        return throwError(e);
-      })
-    );
+    return this.http.delete(`${this.url}/usuario`, { params: new HttpParams().set('user', username) });
   }
-
 }

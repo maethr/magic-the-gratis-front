@@ -5,7 +5,9 @@ import { FormsModule } from '@angular/forms';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatMomentDateModule } from '@angular/material-moment-adapter';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { sesionGuard, adminGuard, sesionInterceptor } from './core/guards/sesion.guard';
+import { PuertaComponent } from './layout/components/puerta/puerta.component';
 import { registerLocaleData } from '@angular/common';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import localeES from '@angular/common/locales/es';
@@ -48,28 +50,27 @@ import { AbanicoComponent } from './layout/components/abanico/abanico.component'
 registerLocaleData(localeES, 'es');
 
 const routes: Routes = [
-  { path: '', redirectTo: '/login', pathMatch: 'full' },
-  { path: 'inicio', component: InicioComponent },
-  { path: 'home', component: InicioComponent, },
-  { path: 'crearCuenta', component: CrearPerfilComponent },
-  { path: 'usuarios', component: UsuariosComponent, },
-  { path: 'usuarios/page/:page', component: UsuariosComponent },
-  { path: 'usuarios/form/:id', component: CrearPerfilComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'perfil', component: UsuarioDetalleComponent },
-  { path: 'coleccion', component: ColeccionComponent },
-  { path: 'coleccion/:page', component: ColeccionComponent },
-  { path: 'album/:id', component: AlbumComponent },
-  { path: 'album/:id/page/:page', component: AlbumComponent },
-  { path: 'album/:id/config', component: OpcionesAlbumComponent },
-  { path: 'editarPerfil', component: EditarPerfilComponent },
+  { path: '', component: InicioComponent, title: 'Magic the Gratis' },
+  { path: 'inicio', redirectTo: '', pathMatch: 'full' },
+  { path: 'home', redirectTo: '', pathMatch: 'full' },
+  { path: 'login', component: LoginComponent, title: 'Entrar · Magic the Gratis' },
+  { path: 'crearCuenta', component: CrearPerfilComponent, title: 'Crear cuenta · Magic the Gratis' },
   { path: 'buscar', component: BuscadorComponent },
   { path: 'buscar/:tipo/:txt', component: BuscadorComponent },
   { path: 'buscar/:tipo/:txt/:page', component: BuscadorComponent },
-  { path: 'buscarUsuarios', component: BuscadorUsuariosComponent },
-  { path: 'carta/:scid/:id', component: CartaComponent },
-  { path: 'carta/:scid', component: CartaComponent }
-
+  { path: 'carta/:scid/:id', component: CartaComponent, canActivate: [sesionGuard] },
+  { path: 'carta/:scid', component: CartaComponent },
+  { path: 'perfil', component: UsuarioDetalleComponent, canActivate: [sesionGuard] },
+  { path: 'editarPerfil', component: EditarPerfilComponent, canActivate: [sesionGuard] },
+  { path: 'coleccion', component: ColeccionComponent, canActivate: [sesionGuard] },
+  { path: 'coleccion/:page', component: ColeccionComponent, canActivate: [sesionGuard] },
+  { path: 'album/:id', component: AlbumComponent, canActivate: [sesionGuard] },
+  { path: 'album/:id/page/:page', component: AlbumComponent, canActivate: [sesionGuard] },
+  { path: 'album/:id/config', component: OpcionesAlbumComponent, canActivate: [sesionGuard] },
+  { path: 'usuarios', component: UsuariosComponent, canActivate: [sesionGuard, adminGuard] },
+  { path: 'usuarios/page/:page', component: UsuariosComponent, canActivate: [sesionGuard, adminGuard] },
+  { path: 'buscarUsuarios', component: BuscadorUsuariosComponent, canActivate: [sesionGuard, adminGuard] },
+  { path: '**', redirectTo: '' }
 ]
 
 /**
@@ -78,9 +79,8 @@ const routes: Routes = [
  * @returns Función que devuelve una promesa. Esta promesa se resulve al inicio de la
  *  aplicación. Por ahora solo hace falta inicializar el servicio de simbolos.
  */
-export function initializeApp(simbolosService: SimbolosService): Function {
-  console.log('initializeApp');
-  return () => simbolosService.initialize();
+export function initializeApp(simbolosService: SimbolosService, usuarios: UsuarioService): Function {
+  return () => Promise.all([simbolosService.initialize(), usuarios.comprobarSesion()]);
 }
 
 @NgModule({
@@ -111,7 +111,8 @@ export function initializeApp(simbolosService: SimbolosService): Function {
     CartaMiniComponent,
     LaminaDirective,
     EmblemaComponent,
-    AbanicoComponent
+    AbanicoComponent,
+    PuertaComponent
   ],
   imports: [
     BrowserModule,
@@ -123,20 +124,17 @@ export function initializeApp(simbolosService: SimbolosService): Function {
     MatProgressBarModule
   ],
   providers: [
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([sesionInterceptor])),
     UsuarioService,
     ColeccionService,
     AlbumService,
     EdicionService,
     ScryfallService,
 
-    CrearPerfilComponent,
-    UsuarioDetalleComponent,
-    EditarPerfilComponent,
     {
       provide: APP_INITIALIZER,
       useFactory: initializeApp,
-      deps: [SimbolosService],
+      deps: [SimbolosService, UsuarioService],
       multi: true,
       /* Esto hace que el inicio de la app demore hasta que se ejecute todo lo que hay
          la función initializaApp, que tiene que devolver una función que devuelva una promesa
