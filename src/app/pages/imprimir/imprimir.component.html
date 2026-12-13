@@ -1,0 +1,69 @@
+<section class="pagina imprimir">
+  <header class="cabecera no-imprimir">
+    <div>
+      <a class="miga" [routerLink]="volver">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        {{ titulo || 'Volver' }}
+      </a>
+      <h1 class="cabecera__titulo">Imprimir a tamaño real</h1>
+      <p class="imprimir__sub">Cartas de 63 × 88 mm, nueve por hoja. En el diálogo de impresión elige <strong>escala 100 %</strong> y sin márgenes; si no, saldrán más pequeñas.</p>
+    </div>
+  </header>
+
+  <div class="imprimir__cuerpo">
+    <aside class="ajustes no-imprimir" aria-label="Ajustes de impresión">
+      <div class="ajustes__cifra">
+        <strong>{{ total }}</strong> {{ total === 1 ? 'carta' : 'cartas' }}
+        <span>en {{ hojas.length }} {{ hojas.length === 1 ? 'hoja' : 'hojas' }}</span>
+      </div>
+
+      <label class="ajuste" *ngIf="unaCarta">
+        <span>Copias</span>
+        <input class="entrada" type="number" min="1" max="99" [(ngModel)]="copiasDeUna" (ngModelChange)="componer()">
+      </label>
+
+      <div class="ajuste">
+        <span>Papel</span>
+        <div class="segmentos" role="radiogroup" aria-label="Papel">
+          <input type="radio" id="p-a4" name="papel" value="A4" [(ngModel)]="papel" (ngModelChange)="componer()"><label for="p-a4">A4</label>
+          <input type="radio" id="p-le" name="papel" value="letter" [(ngModel)]="papel" (ngModelChange)="componer()"><label for="p-le">Carta (EE. UU.)</label>
+        </div>
+      </div>
+
+      <div class="ajuste">
+        <span>Separación entre cartas</span>
+        <div class="segmentos" role="radiogroup" aria-label="Separación">
+          <ng-container *ngFor="let s of separaciones">
+            <input type="radio" [id]="'s-' + s.v" name="sep" [value]="s.v" [(ngModel)]="separacion" (ngModelChange)="componer()"><label [for]="'s-' + s.v">{{ s.es }}</label>
+          </ng-container>
+        </div>
+      </div>
+
+      <div class="ajuste">
+        <span>Calidad de imagen</span>
+        <div class="segmentos" role="radiogroup" aria-label="Calidad">
+          <input type="radio" id="c-l" name="cal" value="large" [(ngModel)]="calidad" (ngModelChange)="cambiarCalidad()"><label for="c-l">Buena</label>
+          <input type="radio" id="c-p" name="cal" value="png" [(ngModel)]="calidad" (ngModelChange)="cambiarCalidad()"><label for="c-p">Máxima</label>
+        </div>
+      </div>
+
+      <label class="casilla"><input type="checkbox" [(ngModel)]="marcas" (ngModelChange)="componer()"> Marcas de corte</label>
+      <label class="casilla" *ngIf="hayBanquillo"><input type="checkbox" [(ngModel)]="banquillo" (ngModelChange)="componer()"> Incluir el banquillo</label>
+      <label class="casilla" *ngIf="hayBasicas"><input type="checkbox" [(ngModel)]="basicas" (ngModelChange)="componer()"> Incluir tierras básicas</label>
+      <label class="casilla" *ngIf="hayTraseras"><input type="checkbox" [(ngModel)]="traseras" (ngModelChange)="componer()"> Reverso de las cartas de doble cara</label>
+
+      <button class="boton ajustes__imprimir" type="button" (click)="imprimir()" [disabled]="!total || cargando">Imprimir {{ hojas.length }} {{ hojas.length === 1 ? 'hoja' : 'hojas' }}</button>
+      <p class="ajustes__nota">Para jugar en casa o probar un mazo. Imprime en papel de 120 g o más y enfúndalas delante de una carta común.</p>
+    </aside>
+
+    <div class="hojas" [attr.data-papel]="papel">
+      <p class="cargando no-imprimir" *ngIf="cargando">Preparando las hojas…</p>
+      <div class="hoja" *ngFor="let h of hojas; let n = index; trackBy: porIndice" [class.hoja--marcas]="marcas" [style.--sep.mm]="separacion">
+        <div class="hoja__rejilla">
+          <div class="hoja__carta" *ngFor="let p of h"><img [src]="p.src" [alt]="p.nombre" loading="lazy"></div>
+        </div>
+        <span class="hoja__n no-imprimir">{{ n + 1 }} / {{ hojas.length }}</span>
+      </div>
+    </div>
+  </div>
+</section>

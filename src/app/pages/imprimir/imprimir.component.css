@@ -1,0 +1,47 @@
+.imprimir__sub { color: var(--ceniza); max-width: 44rem; margin: .8rem 0 0; }
+.imprimir__sub strong { color: var(--pergamino); font-weight: 600; }
+
+.imprimir__cuerpo { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: start; margin-top: 2rem; }
+
+.ajustes { position: sticky; top: 1.5rem; display: grid; gap: 1.2rem; padding: 1.4rem; border-radius: 1.2rem; background: rgb(238 231 215 / .04); box-shadow: inset 0 0 0 1px var(--linea); }
+.ajustes__cifra { font-family: var(--f-titulo); font-size: 1.15rem; display: grid; }
+.ajustes__cifra strong { font-weight: 400; font-size: 2.8rem; line-height: 1; font-variant-numeric: lining-nums; }
+.ajustes__cifra span { font-family: var(--f-texto); font-size: var(--s-1); color: var(--ceniza); }
+.ajuste { display: grid; gap: .45rem; }
+.ajuste > span { color: var(--ceniza); font-size: var(--s-1); }
+.ajuste .segmentos { flex-wrap: wrap; }
+.ajuste .entrada { width: 7rem; }
+.casilla { display: flex; align-items: center; gap: .6rem; cursor: pointer; font-size: var(--s-1); }
+.casilla input { accent-color: var(--pergamino); width: 1.05rem; height: 1.05rem; }
+.ajustes__imprimir { justify-content: center; }
+.ajustes__nota { margin: 0; color: var(--ceniza); font-size: .8rem; line-height: 1.5; }
+
+/* Las hojas: papel real en milímetros */
+.hojas { display: grid; justify-items: center; gap: 2rem; zoom: .72; }
+.hoja {
+  --sep: 0.2mm;
+  position: relative; width: 210mm; height: 297mm; background: #fff; display: grid; place-items: center;
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / .45); border-radius: 2px;
+}
+.hojas[data-papel="letter"] .hoja { width: 215.9mm; height: 279.4mm; }
+.hoja__rejilla { display: grid; grid-template-columns: repeat(3, 63mm); grid-auto-rows: 88mm; gap: var(--sep); position: relative; }
+.hoja__carta { width: 63mm; height: 88mm; overflow: hidden; background: #111; }
+.hoja__carta img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hoja--marcas .hoja__rejilla {
+  /* Líneas finas de corte que sobresalen de la rejilla */
+  outline: .2mm dashed rgb(0 0 0 / .25); outline-offset: 3mm;
+}
+.hoja__n { position: absolute; bottom: -1.6rem; right: 0; color: var(--ceniza); font-size: .8rem; }
+
+@media (max-width: 900px) {
+  .imprimir__cuerpo { grid-template-columns: 1fr; }
+  .ajustes { position: static; }
+  .hojas { zoom: .42; }
+}
+
+@media print {
+  .imprimir__cuerpo { display: block; margin: 0; }
+  .hojas { zoom: 1; gap: 0; display: block; }
+  .hoja { box-shadow: none; border-radius: 0; break-after: page; page-break-after: always; margin: 0; }
+  .hoja:last-child { break-after: auto; page-break-after: auto; }
+}

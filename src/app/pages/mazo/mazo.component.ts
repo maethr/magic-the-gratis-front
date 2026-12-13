@@ -1,16 +1,18 @@
 import { Component, OnInit, ChangeDetectionStrategy, ElementRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, of } from 'rxjs';
-import { debounceTime, distinctUntilChanged, switchMap, catchError } from 'rxjs/operators';
+import { Subject, of, concat, EMPTY, Observable } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, toArray } from 'rxjs/operators';
 import { CopiasService } from 'src/app/core/services/data/copias.service';
 import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
 import { TinteService } from 'src/app/core/services/local/tinte.service';
 import { AvisoService } from 'src/app/core/services/local/aviso.service';
+import { ListasService } from 'src/app/core/services/data/listas.service';
 import { AlbumInfo, Copia, Zona, precio } from 'src/app/core/models/copia';
-import { Formato, formato } from 'src/app/core/models/formatos';
-import { Aviso, GRUPOS, LineaMazo, grupoDe, leerLista, validar, puedeSerComandante } from 'src/app/core/models/validador';
+import { Formato, formato, FORMATOS_MAZO } from 'src/app/core/models/formatos';
+import { Aviso, GRUPOS, LineaMazo, grupoDe, validar, puedeSerComandante } from 'src/app/core/models/validador';
 
-interface Fila { nombre: string; carta: any; lineas: LineaMazo[]; cantidad: number; tienes: number; problema: boolean; }
+interface Fila { nombre: string; carta: any; lineas: LineaMazo[]; cantidad: number; tienes: number; problema: boolean; artes: number; zona: Zona; }
+interface Hueco { linea: LineaMazo; i: number; }
 
 @Component({
   standalone: false,
@@ -22,6 +24,24 @@ interface Fila { nombre: string; carta: any; lineas: LineaMazo[]; cantidad: numb
 export class MazoComponent implements OnInit {
 
   @ViewChild('pegar') pegar!: ElementRef<HTMLDialogElement>;
+  @ViewChild('artes') artesDlg!: ElementRef<HTMLDialogElement>;
+  @ViewChild('duplicar') duplicarDlg!: ElementRef<HTMLDialogElement>;
+
+  readonly formatos = FORMATOS_MAZO;
+  copiaNombre = '';
+  copiaFormato = 'libre';
+  copiaBanquillo = true;
+  duplicando = false;
+  verAyudaLista = false;
+
+  // Selector de artes
+  artesFila: Fila | null = null;
+  huecos: Hueco[] = [];
+  hueco = 0;
+  impresiones: any[] = [];
+  cargandoArtes = false;
+  todasEdiciones = false;
+  aplicando = false;
 
   id = 0;
   mazo: AlbumInfo | null = null;
@@ -59,7 +79,8 @@ export class MazoComponent implements OnInit {
     private ruta: ActivatedRoute,
     private router: Router,
     public tinte: TinteService,
-    private aviso: AvisoService
+    private aviso: AvisoService,
+    private listas: ListasService
   ) { }
 
   ngOnInit(): void {
@@ -75,12 +96,12 @@ export class MazoComponent implements OnInit {
       || (z.valor === 'comandante' && this.f.comandante) || (z.valor === 'companero' && !this.f.comandante && this.f.banquillo > 0));
   }
 
-  cargar(): void {
+  cargar(despues?: () => void): void {
     this.copias.album(this.id).subscribe(a => {
       if (a.tipo !== 'mazo') { this.router.navigate(['/album', a.id], { replaceUrl: true }); return; }
       this.mazo = a; this.f = formato(a.formato);
       this.copias.copiasDeAlbum(this.id).subscribe(cs => this.copias.conCartas(cs).subscribe(ls => {
-        this.lineas = ls; this.recalcular(); this.cargando = false;
+        this.lineas = ls; this.recalcular(); this.cargando = false; despues?.();
         if (!this.visor) { this.visor = (this.en('comandante')[0] ?? this.lineas[0])?.carta ?? null; this.teñir(); }
       }));
     });
@@ -144,9 +165,10 @@ export class MazoComponent implements OnInit {
     const porNombre = new Map<string, Fila>();
     for (const l of this.en(z)) {
       const n = this.nombreReal(l.carta);
-      const f = porNombre.get(n) ?? { nombre: n, carta: l.carta, lineas: [], cantidad: 0, tienes: this.tienes(n), problema: problemas.has(n) };
+      const f = porNombre.get(n) ?? { nombre: n, carta: l.carta, lineas: [], cantidad: 0, tienes: this.tienes(n), problema: problemas.has(n), artes: 0, zona: z as Zona };
       f.lineas.push(l); f.cantidad += l.copia.cantidad; porNombre.set(n, f);
     }
+    for (const f of porNombre.values()) { f.artes = new Set(f.lineas.map(l => l.carta.illustration_id ?? l.carta.card_faces?.[0]?.illustration_id ?? l.carta.id)).size; }
     const filas = [...porNombre.values()];
     if (z !== 'principal') { return filas.length ? [{ grupo: '', filas, n: filas.reduce((s, f) => s + f.cantidad, 0) }] : []; }
     return GRUPOS.map(g => {
@@ -244,32 +266,14 @@ export class MazoComponent implements OnInit {
   abrirPegar(): void { this.noEncontradas = []; this.pegar.nativeElement.showModal(); }
 
   importarLista(): void {
-    const items = leerLista(this.textoLista);
-    if (!items.length) { return; }
+    if (!this.textoLista.trim()) { return; }
     this.leyendo = true;
-    const ids = items.map(i => i.set && i.numero ? { set: i.set, collector_number: i.numero } : i.set ? { name: i.nombre, set: i.set } : { name: i.nombre });
-    this.scryfall.porNombres(ids as any).subscribe({
+    this.listas.importar(this.id, this.textoLista).subscribe({
       next: r => {
-        // Scryfall devuelve en orden y quita las que no encuentra: se emparejan por nombre o por edición y número
-        const usadas = new Set<any>();
-        const copias: Partial<Copia>[] = [];
-        this.noEncontradas = [];
-        for (const it of items) {
-          const c = r.data.find(d => !usadas.has(d) && (it.set && it.numero ? d.set === it.set && d.collector_number === it.numero
-            : d.name.toLowerCase() === it.nombre.toLowerCase() || d.name.toLowerCase().startsWith(it.nombre.toLowerCase() + ' //')
-              || d.card_faces?.some((f: any) => f.name.toLowerCase() === it.nombre.toLowerCase())));
-          if (!c) { this.noEncontradas.push(it.nombre); continue; }
-          usadas.add(c);
-          copias.push({ scryfallId: c.id, nombre: c.name, oracleId: c.oracle_id ?? c.card_faces?.[0]?.oracle_id, cantidad: it.cantidad, zona: it.zona as Zona, acabado: it.foil ? 'foil' : 'normal' });
-        }
-        if (!copias.length) { this.leyendo = false; return; }
-        this.copias.lote(this.id, copias).subscribe(() => {
-          this.leyendo = false;
-          const n = copias.reduce((s, c) => s + (c.cantidad ?? 1), 0);
-          this.aviso.mostrar(`${n} cartas añadidas al mazo`);
-          if (!this.noEncontradas.length) { this.pegar.nativeElement.close(); this.textoLista = ''; }
-          this.cargar();
-        });
+        this.leyendo = false;
+        this.noEncontradas = r.noEncontradas;
+        if (r.anadidas) { this.aviso.mostrar(`${r.anadidas} cartas añadidas desde ${r.formato === 'Lista' ? 'la lista' : r.formato}`); this.cargar(); }
+        if (!r.noEncontradas.length) { this.pegar.nativeElement.close(); this.textoLista = ''; }
       },
       error: () => { this.leyendo = false; this.aviso.mostrar('Scryfall no responde. Inténtalo en un momento.'); }
     });
@@ -308,6 +312,128 @@ export class MazoComponent implements OnInit {
     if (this.en('banquillo').length) { partes.push('Sideboard\n' + bloque('banquillo')); }
     navigator.clipboard.writeText(partes.join('\n\n')).then(() => this.aviso.mostrar('Lista copiada. Pégala en Arena, Moxfield o donde quieras.'));
   }
+
+  // ---------- Formato y copias del mazo ----------
+
+  cambiarFormato(clave: string): void {
+    if (!this.mazo || clave === this.mazo.formato) { return; }
+    this.copias.editarAlbum(this.id, { formato: clave } as any).subscribe({
+      next: a => { this.mazo = { ...this.mazo!, ...a, formato: clave }; this.f = formato(clave); this.recalcular(); this.aviso.mostrar(`Ahora es un mazo de ${this.f.nombre}`); },
+      error: () => this.aviso.mostrar('No se ha podido cambiar el formato.')
+    });
+  }
+
+  abrirDuplicar(): void {
+    this.copiaNombre = `${this.mazo?.nombre} (copia)`;
+    this.copiaFormato = this.f.clave; this.copiaBanquillo = true;
+    this.duplicarDlg.nativeElement.showModal();
+  }
+
+  /** Crea un mazo nuevo con las mismas cartas, ilustraciones incluidas, quizá en otro formato. */
+  confirmarDuplicar(): void {
+    const nombre = this.copiaNombre.trim(); if (!nombre || this.duplicando) { return; }
+    const destino = formato(this.copiaFormato);
+    this.duplicando = true;
+    const copias = this.lineas
+      .filter(l => this.copiaBanquillo || l.copia.zona !== 'banquillo')
+      .map(l => ({ scryfallId: l.copia.scryfallId, nombre: l.copia.nombre ?? l.carta.name, oracleId: l.copia.oracleId, cantidad: l.copia.cantidad,
+        acabado: l.copia.acabado, estado: l.copia.estado, idioma: l.copia.idioma,
+        zona: (l.copia.zona === 'comandante' && !destino.comandante ? 'principal' : l.copia.zona === 'banquillo' && destino.banquillo === 0 ? 'principal' : l.copia.zona) as Zona }));
+    this.copias.crearAlbum({ nombre, tipo: 'mazo', formato: destino.clave, descripcion: `Basado en «${this.mazo?.nombre}»` }).subscribe({
+      next: nuevo => this.copias.lote(nuevo.id, copias).subscribe(() => {
+        this.duplicando = false; this.duplicarDlg.nativeElement.close();
+        this.aviso.mostrar(`«${nombre}» creado`);
+        this.visor = null;
+        this.router.navigate(['/mazo', nuevo.id]);
+      }),
+      error: () => { this.duplicando = false; this.aviso.mostrar('No se ha podido duplicar el mazo.'); }
+    });
+  }
+
+  // ---------- Artes: cada copia con su ilustración ----------
+
+  abrirArtes(f: Fila): void {
+    this.artesFila = f; this.hueco = 0; this.calcularHuecos();
+    this.cargarImpresiones();
+    this.artesDlg.nativeElement.showModal();
+  }
+
+  private calcularHuecos(): void {
+    this.huecos = (this.artesFila?.lineas ?? []).flatMap(linea => Array.from({ length: linea.copia.cantidad }, (_, i) => ({ linea, i })));
+    this.hueco = Math.min(this.hueco, Math.max(0, this.huecos.length - 1));
+  }
+
+  cargarImpresiones(): void {
+    const c = this.artesFila?.carta; if (!c) { return; }
+    const oracle = c.oracle_id ?? c.card_faces?.[0]?.oracle_id;
+    this.cargandoArtes = true; this.impresiones = [];
+    this.scryfall.search(`oracleid:${oracle} game:paper order:released`, { unique: this.todasEdiciones ? 'prints' : 'art' } as any).subscribe({
+      next: r => { this.impresiones = r.data; this.cargandoArtes = false; },
+      error: () => { this.cargandoArtes = false; }
+    });
+  }
+
+  /** Tras cambiar algo, recarga el mazo y vuelve a enlazar la fila abierta. */
+  private refrescarArtes(): void {
+    const nombre = this.artesFila?.nombre, zona = this.artesFila?.zona;
+    this.cargar(() => {
+      const f = this.vista.flatMap(v => v.grupos.flatMap(g => g.filas)).find(x => x.nombre === nombre && x.zona === zona);
+      if (f) { this.artesFila = f; this.calcularHuecos(); }
+      this.aplicando = false;
+    });
+  }
+
+  private ejecutar(ops: Observable<any>[], aviso: string): void {
+    if (!ops.length) { return; }
+    this.aplicando = true;
+    concat(...ops).pipe(toArray()).subscribe({
+      next: () => { this.aviso.mostrar(aviso, 1600); this.refrescarArtes(); },
+      error: () => { this.aviso.mostrar('No se ha podido cambiar el arte.'); this.refrescarArtes(); }
+    });
+  }
+
+  /** La impresión elegida va a la copia marcada; luego se marca la siguiente. */
+  elegirArte(impresion: any): void {
+    const h = this.huecos[this.hueco];
+    if (!h || h.linea.carta.id === impresion.id || this.aplicando) { return; }
+    const siguiente = (this.hueco + 1) % this.huecos.length;
+    this.ejecutar([this.copias.editar(h.linea.copia.id, { impresion: impresion.id, separar: 1 } as any)], `Copia ${this.hueco + 1}: ${impresion.set_name}`);
+    this.hueco = siguiente;
+  }
+
+  arteParaTodas(impresion: any): void {
+    const ops = (this.artesFila?.lineas ?? []).filter(l => l.carta.id !== impresion.id).map(l => this.copias.editar(l.copia.id, { impresion: impresion.id } as any));
+    this.ejecutar(ops, `Todas las copias con el arte de ${impresion.set_name}`);
+  }
+
+  /** Reparte ilustraciones distintas entre las copias, de la más reciente hacia atrás. */
+  variarArtes(): void {
+    const artes: any[] = [];
+    const vistas = new Set<string>();
+    for (const p of this.impresiones) {
+      const ilu = p.illustration_id ?? p.card_faces?.[0]?.illustration_id ?? p.id;
+      if (!vistas.has(ilu)) { vistas.add(ilu); artes.push(p); }
+    }
+    if (artes.length < 2) { this.aviso.mostrar('Esta carta solo tiene una ilustración'); return; }
+    const ops = this.huecos.map((h, i) => ({ h, p: artes[i % artes.length] }))
+      .filter(x => x.h.linea.carta.id !== x.p.id)
+      .map(x => this.copias.editar(x.h.linea.copia.id, { impresion: x.p.id, separar: 1 } as any));
+    this.ejecutar(ops, artes.length >= this.huecos.length ? 'Cada copia con su propia ilustración' : `${artes.length} ilustraciones repartidas`);
+  }
+
+  /** Una copia más, con este arte. */
+  otraConEsteArte(impresion: any): void {
+    const f = this.artesFila; if (!f || this.aplicando) { return; }
+    this.aplicando = true;
+    this.copias.anadir(this.id, impresion, { zona: f.zona, acabado: f.lineas[0].copia.acabado }).subscribe({
+      next: () => { this.hueco = this.huecos.length; this.aviso.mostrar(`Otra ${f.nombre}, con el arte de ${impresion.set_name}`, 1600); this.refrescarArtes(); },
+      error: () => { this.aplicando = false; }
+    });
+  }
+
+  esActual(p: any): boolean { return this.huecos[this.hueco]?.linea.carta.id === p.id; }
+  usada(p: any): number { return this.huecos.filter(h => h.linea.carta.id === p.id).length; }
+  imagenPeq(c: any): string { return c?.image_uris?.normal ?? c?.card_faces?.[0]?.image_uris?.normal ?? ''; }
 
   porNombre = (_: number, f: Fila) => f.nombre;
   porGrupo = (_: number, g: { grupo: string }) => g.grupo;

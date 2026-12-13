@@ -1,3 +1,4 @@
+import { leerListaCompleta } from './listas';
 import { Formato } from './formatos';
 import { Copia } from './copia';
 
@@ -86,8 +87,15 @@ export function validar(lineas: LineaMazo[], f: Formato): Aviso[] {
       avisos.push({ gravedad: 'error', cartas: prohibidas.map(e => e.carta.name), texto: `Prohibidas en ${f.nombre}: ${prohibidas.map(e => e.carta.name).join(', ')}.` });
     }
     if (fuera.length) {
-      avisos.push({ gravedad: 'error', cartas: fuera.map(e => e.carta.name), texto: `No son legales en ${f.nombre}: ${fuera.map(e => e.carta.name).join(', ')}.` });
+      avisos.push({ gravedad: 'error', cartas: fuera.map(e => e.carta.name), texto: `No son legales en ${f.nombre}: ${fuera.map(e => e.carta.name).join(', ')}. Cuenta la carta, no su edición: ninguna impresión de estas entra.` });
     }
+  }
+
+  // Impresiones que solo existen en Arena o MTGO: no se pueden tener en papel
+  const digitales = lineas.filter(l => l.carta.digital);
+  if (digitales.length) {
+    avisos.push({ gravedad: 'aviso', cartas: digitales.map(l => l.carta.name),
+      texto: `Impresión solo digital, no existe en papel: ${[...new Set(digitales.map(l => `${l.carta.name} (${l.carta.set_name})`))].join(', ')}. Cámbiala desde el botón de ilustraciones.` });
   }
 
   // Comandante
@@ -140,31 +148,5 @@ export function grupoDe(carta: any): string {
 
 /** Interpreta una lista pegada: «4 Lightning Bolt», «1x Sol Ring (CMM) 400», secciones «Sideboard», «Commander». */
 export function leerLista(texto: string): { cantidad: number; nombre: string; set?: string; numero?: string; zona: string; foil: boolean }[] {
-  const salida: { cantidad: number; nombre: string; set?: string; numero?: string; zona: string; foil: boolean }[] = [];
-  let zona = 'principal';
-  for (const bruta of texto.split(/\r?\n/)) {
-    const linea = bruta.trim();
-    if (!linea || linea.startsWith('//') || linea.startsWith('#')) {
-      if (/side|banquillo/i.test(linea)) { zona = 'banquillo'; }
-      continue;
-    }
-    const cabecera = linea.replace(/[:\s]+$/, '').toLowerCase();
-    if (/^(sideboard|banquillo|side)$/.test(cabecera)) { zona = 'banquillo'; continue; }
-    if (/^(commander|comandante|command zone)$/.test(cabecera)) { zona = 'comandante'; continue; }
-    if (/^(deck|mainboard|main|principal|mazo|companion|compañero|maybeboard)$/.test(cabecera)) {
-      zona = cabecera === 'companion' || cabecera === 'compañero' ? 'companero' : 'principal'; continue;
-    }
-    if (/^SB:\s*/i.test(linea)) {
-      const r = leerLista(linea.replace(/^SB:\s*/i, ''))[0];
-      if (r) { salida.push({ ...r, zona: 'banquillo' }); }
-      continue;
-    }
-    const m = linea.match(/^(\d+)\s*x?\s+(.+?)(?:\s+\(([A-Za-z0-9]{2,6})\)(?:\s+([\w★-]+))?)?(\s+\*F\*)?\s*$/i);
-    if (m) {
-      salida.push({ cantidad: +m[1], nombre: m[2].trim(), set: m[3]?.toLowerCase(), numero: m[4], zona, foil: !!m[5] });
-    } else {
-      salida.push({ cantidad: 1, nombre: linea, zona, foil: false });
-    }
-  }
-  return salida;
+  return leerListaCompleta(texto).lineas;
 }

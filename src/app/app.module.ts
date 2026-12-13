@@ -41,6 +41,7 @@ import { ScryfallService } from './core/services/scryfall/scryfall.service';
 import { EdicionPipe } from './core/pipes/edicion.pipe';
 import { SimbolosPipe } from './core/pipes/simbolos.pipe';
 import { SimbolosService } from './core/services/scryfall/simbolos.service';
+import { ImprimirComponent } from './pages/imprimir/imprimir.component';
 import { CartaMiniComponent } from './layout/components/carta-mini/carta-mini.component';
 import { BuscadorAvanzadoComponent } from './layout/components/buscador-avanzado/buscador-avanzado.component';
 import { LaminaDirective } from './core/directives/lamina.directive';
@@ -76,6 +77,8 @@ const routes: Routes = [
   { path: 'importar', component: ImportarComponent, canActivate: [sesionGuard] },
   { path: 'progreso', component: ProgresoComponent, canActivate: [sesionGuard] },
   { path: 'p/:enlace', component: PublicoComponent },
+  { path: 'imprimir/carta/:sid', component: ImprimirComponent, title: 'Imprimir · Magic the Gratis' },
+  { path: 'imprimir/:id', component: ImprimirComponent, canActivate: [sesionGuard], title: 'Imprimir · Magic the Gratis' },
   { path: 'usuarios', component: UsuariosComponent, canActivate: [sesionGuard, adminGuard] },
   { path: 'usuarios/page/:page', component: UsuariosComponent, canActivate: [sesionGuard, adminGuard] },
   { path: 'buscarUsuarios', component: BuscadorUsuariosComponent, canActivate: [sesionGuard, adminGuard] },
@@ -122,6 +125,7 @@ export function initializeApp(simbolosService: SimbolosService, usuarios: Usuari
     EdicionPipe,
     SimbolosPipe,
     CartaMiniComponent,
+    ImprimirComponent,
     BuscadorAvanzadoComponent,
     LaminaDirective,
     EmblemaComponent,

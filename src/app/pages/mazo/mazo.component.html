@@ -7,7 +7,12 @@
       </a>
       <h1 class="cabecera__titulo">{{ mazo?.nombre || ' ' }}</h1>
       <p class="mazo__sub">
-        <span class="formato">{{ f.nombre }}</span>
+        <label class="formato">
+          <span class="solo-lector">Formato del mazo</span>
+          <select [ngModel]="f.clave" (ngModelChange)="cambiarFormato($event)">
+            <option *ngFor="let x of formatos" [value]="x.clave">{{ x.nombre }}</option>
+          </select>
+        </label>
         <span *ngIf="valor > 0">{{ valor | number:'1.2-2':'es' }} € en Cardmarket</span>
         <span *ngIf="lineas.length && faltanTotal > 0">Te faltan {{ faltanTotal }} {{ faltanTotal === 1 ? 'carta' : 'cartas' }}</span>
         <span *ngIf="lineas.length && faltanTotal === 0" class="mazo__completo">Tienes todas las cartas</span>
@@ -16,6 +21,8 @@
     <div class="acciones">
       <a class="boton boton--fantasma" [routerLink]="['/album', id, 'config']">Opciones</a>
       <button class="boton boton--fantasma" type="button" (click)="copiarLista()" [disabled]="!lineas.length">Copiar lista</button>
+      <a class="boton boton--fantasma" [routerLink]="['/imprimir', id]" [class.desactivado]="!lineas.length">Imprimir</a>
+      <button class="boton boton--fantasma" type="button" (click)="abrirDuplicar()" [disabled]="!lineas.length">Duplicar</button>
       <button class="boton" type="button" (click)="abrirPegar()">Pegar lista</button>
     </div>
   </header>
@@ -108,6 +115,11 @@
                   <span class="fila__tengo" *ngIf="fila.tienes >= fila.cantidad" title="La tienes en tu colección" aria-label="La tienes"></span>
                   <span class="fila__falta" *ngIf="fila.tienes < fila.cantidad" [title]="fila.tienes ? 'Tienes ' + fila.tienes + ', faltan ' + (fila.cantidad - fila.tienes) : 'No la tienes en tu colección'" [attr.aria-label]="fila.tienes ? 'Faltan ' + (fila.cantidad - fila.tienes) : 'No la tienes'"></span>
                   <span class="fila__coste" *ngIf="fila.carta.mana_cost" [innerHTML]="fila.carta.mana_cost | simbolos:'14px'"></span>
+                  <button type="button" class="fila__artes" (click)="abrirArtes(fila)" [class.fila__artes--varias]="fila.artes > 1"
+                          [title]="fila.artes > 1 ? fila.artes + ' ilustraciones distintas' : 'Cambiar la ilustración'" [attr.aria-label]="'Ilustraciones de ' + fila.nombre">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="13" height="15" rx="1.5"/><path d="M7.5 3h11a2 2 0 0 1 2 2v13"/><path d="m6 17 3.5-4 2.5 3 1.5-1.5L15 17"/></svg>
+                    <span *ngIf="fila.artes > 1">{{ fila.artes }}</span>
+                  </button>
                   <span class="fila__mandos">
                     <button type="button" (click)="sumar(fila, -1)" [attr.aria-label]="'Una ' + fila.nombre + ' menos'">−</button>
                     <button type="button" (click)="sumar(fila, 1)" [attr.aria-label]="'Una ' + fila.nombre + ' más'">+</button>
@@ -133,7 +145,19 @@
 <dialog #pegar class="crear" aria-labelledby="t-pegar" (click)="$event.target === pegar ? pegar.close() : null">
   <form class="crear__caja" (ngSubmit)="importarLista()">
     <h2 id="t-pegar">Pegar una lista</h2>
-    <p class="crear__ayuda">Una carta por línea, como «4 Lightning Bolt» o «1 Sol Ring (CMM) 400». Las secciones Commander, Deck y Sideboard se respetan.</p>
+    <p class="crear__ayuda">Una carta por línea. Vale lo que copies de Arena, Moxfield, Archidekt, MTGO, TappedOut, MTGGoldfish, Deckstats, Forge, XMage o Cockatrice.
+      <button type="button" class="enlace" (click)="verAyudaLista = !verAyudaLista" [attr.aria-expanded]="verAyudaLista">{{ verAyudaLista ? 'Ocultar ejemplos' : 'Cómo escribirla' }}</button></p>
+    <div class="ayuda-lista" *ngIf="verAyudaLista">
+      <dl>
+        <div><dt><code>1 Sol Ring</code></dt><dd>Solo el nombre, en inglés: ponemos la impresión más reciente en papel.</dd></div>
+        <div><dt><code>1 Sol Ring (CMM)</code></dt><dd>Con la edición entre paréntesis: esa edición.</dd></div>
+        <div><dt><code>1 Sol Ring (CMM) 410</code></dt><dd>Con edición y número de coleccionista: esa impresión exacta, con su ilustración.</dd></div>
+        <div><dt><code>4x Lightning Bolt *F*</code></dt><dd>La x es opcional; <code>*F*</code> o <code>(F)</code> marca la copia como foil.</dd></div>
+        <div><dt><code>Commander</code> · <code>Deck</code> · <code>Sideboard</code></dt><dd>Encabezados de sección. También <code>SB: 2 Duress</code>, <code>*CMDR*</code> de TappedOut o <code>[Commander]</code> de Archidekt.</dd></div>
+        <div><dt><code>Fire // Ice</code></dt><dd>Cartas partidas y de doble cara, con el nombre completo o el de una cara.</dd></div>
+      </dl>
+      <p>Las líneas de Maybeboard y Tokens se ignoran. Si una carta no aparece, revisa el nombre: debe estar en inglés.</p>
+    </div>
     <label class="solo-lector" for="lista">Lista de cartas</label>
     <textarea id="lista" name="lista" class="entrada area" rows="12" [(ngModel)]="textoLista" spellcheck="false"
               placeholder="Commander&#10;1 Atraxa, Praetors' Voice&#10;&#10;Deck&#10;1 Sol Ring&#10;1 Command Tower&#10;..."></textarea>
@@ -141,6 +165,80 @@
     <div class="acciones">
       <button type="button" class="boton boton--fantasma" (click)="pegar.close()">Cerrar</button>
       <button type="submit" class="boton" [disabled]="leyendo || !textoLista.trim()">{{ leyendo ? 'Buscando cartas…' : 'Añadir al mazo' }}</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog #artes class="artes" aria-labelledby="t-artes" (click)="$event.target === artes ? artes.close() : null">
+  <div class="artes__caja" *ngIf="artesFila as f">
+    <header class="artes__cabecera">
+      <div>
+        <h2 id="t-artes">{{ f.nombre }}</h2>
+        <p>{{ huecos.length }} {{ huecos.length === 1 ? 'copia' : 'copias' }} en {{ f.zona === 'principal' ? 'el mazo' : (f.zona === 'banquillo' ? 'el banquillo' : 'la zona de mando') }}. Elige una copia y después su ilustración.</p>
+      </div>
+      <button type="button" class="artes__cerrar" (click)="artes.close()" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+
+    <ol class="huecos" aria-label="Tus copias">
+      <li *ngFor="let h of huecos; let i = index">
+        <button type="button" class="hueco" [class.hueco--activo]="i === hueco" (click)="hueco = i" [attr.aria-pressed]="i === hueco">
+          <img [src]="imagenPeq(h.linea.carta)" [alt]="'Copia ' + (i + 1) + ': ' + h.linea.carta.set_name" loading="lazy">
+          <span>{{ i + 1 }}</span>
+        </button>
+      </li>
+    </ol>
+
+    <div class="artes__barra">
+      <button type="button" class="boton" (click)="variarArtes()" [disabled]="aplicando || cargandoArtes || huecos.length < 2">Un arte distinto para cada copia</button>
+      <label class="interruptor-texto">
+        <input type="checkbox" [(ngModel)]="todasEdiciones" (ngModelChange)="cargarImpresiones()">
+        <span>Ver también reimpresiones con el mismo arte</span>
+      </label>
+      <span class="artes__estado" aria-live="polite">{{ aplicando ? 'Guardando…' : (cargandoArtes ? 'Buscando ilustraciones…' : impresiones.length + (todasEdiciones ? ' impresiones' : ' ilustraciones')) }}</span>
+    </div>
+
+    <ul class="galeria" [class.galeria--ocupada]="aplicando">
+      <li *ngFor="let p of impresiones" [class.galeria--actual]="esActual(p)">
+        <button type="button" class="galeria__carta" (click)="elegirArte(p)" [disabled]="aplicando"
+                [attr.aria-label]="'Usar ' + p.set_name + ' para la copia ' + (hueco + 1)">
+          <img [src]="imagenPeq(p)" alt="" loading="lazy" width="244" height="340">
+          <b class="galeria__uso" *ngIf="usada(p)">×{{ usada(p) }}</b>
+        </button>
+        <div class="galeria__pie">
+          <span class="galeria__set" [title]="p.set_name">{{ p.set_name }}</span>
+          <span class="galeria__datos">{{ p.released_at?.slice(0, 4) }}<ng-container *ngIf="p.prices?.eur"> · {{ +p.prices.eur | number:'1.2-2':'es' }} €</ng-container></span>
+          <span class="galeria__mas">
+            <button type="button" (click)="arteParaTodas(p)" [disabled]="aplicando" title="Este arte para todas las copias">Todas</button>
+            <button type="button" (click)="otraConEsteArte(p)" [disabled]="aplicando" title="Añadir otra copia con este arte">+1</button>
+          </span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog #duplicar class="crear" aria-labelledby="t-duplicar" (click)="$event.target === duplicar ? duplicar.close() : null">
+  <form class="crear__caja" (ngSubmit)="confirmarDuplicar()">
+    <h2 id="t-duplicar">Duplicar el mazo</h2>
+    <p class="crear__ayuda">Un mazo nuevo con las mismas cartas e ilustraciones. Cambia el formato para hacer, por ejemplo, una versión de Commander; te diremos qué no encaja.</p>
+    <div class="campo">
+      <label for="d-nombre">Nombre</label>
+      <input id="d-nombre" name="nombre" class="entrada" [(ngModel)]="copiaNombre" required maxlength="80">
+    </div>
+    <div class="campo">
+      <label for="d-formato">Formato</label>
+      <select id="d-formato" name="formato" class="selector" [(ngModel)]="copiaFormato">
+        <option *ngFor="let x of formatos" [value]="x.clave">{{ x.nombre }}: {{ x.resumen }}</option>
+      </select>
+    </div>
+    <label class="interruptor-texto" *ngIf="en('banquillo').length">
+      <input type="checkbox" name="banq" [(ngModel)]="copiaBanquillo"><span>Copiar también el banquillo</span>
+    </label>
+    <div class="acciones">
+      <button type="button" class="boton boton--fantasma" (click)="duplicar.close()">Cancelar</button>
+      <button type="submit" class="boton" [disabled]="duplicando || !copiaNombre.trim()">{{ duplicando ? 'Duplicando…' : 'Crear la copia' }}</button>
     </div>
   </form>
 </dialog>

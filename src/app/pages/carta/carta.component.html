@@ -101,12 +101,6 @@
         </div>
       </div>
       <label class="copia__fila">
-        <span class="copia__etiqueta">Estado</span>
-        <select class="selector" [ngModel]="copia.estado" (ngModelChange)="cambiarCopia({ estado: $event })">
-          <option *ngFor="let e of estados" [value]="e.valor">{{ e.nombre }} ({{ e.valor }})</option>
-        </select>
-      </label>
-      <label class="copia__fila">
         <span class="copia__etiqueta">Idioma</span>
         <select class="selector" [ngModel]="copia.idioma" (ngModelChange)="cambiarCopia({ idioma: $event })">
           <option *ngFor="let i of idiomas" [value]="i.valor">{{ i.nombre }}</option>
@@ -150,6 +144,8 @@
       <button *ngIf="carta_en_album" type="button" class="boton boton--fantasma" (click)="borrarCarta()">Quitar del álbum</button>
       <a class="boton boton--fantasma" [routerLink]="['/buscar', 'prints', impresiones]">Otras impresiones</a>
       <a *ngIf="carta.scryfall_uri" class="boton boton--fantasma" [href]="carta.scryfall_uri" target="_blank" rel="noopener">Ver en Scryfall</a>
+      <a *ngIf="carta.purchase_uris?.cardmarket" class="boton boton--fantasma" [href]="carta.purchase_uris.cardmarket" target="_blank" rel="noopener">Ver en Cardmarket</a>
+      <a class="boton boton--fantasma" [routerLink]="['/imprimir', 'carta', carta.id]">Imprimir 1:1</a>
     </div>
   </div>
 

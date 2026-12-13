@@ -598,3 +598,12 @@ div:where(.swal2-icon) { transform: scale(.8); }
 .crear__ayuda { color: var(--ceniza); margin: -.6rem 0 0; }
 .crear__fallos { color: color-mix(in oklab, var(--mana-r) 55%, var(--pergamino)); margin: 0; }
 .crear .area { width: 100%; resize: vertical; font: inherit; font-size: var(--s-1); line-height: 1.55; font-variant-numeric: tabular-nums; }
+
+/* Impresión: solo el contenido, sin la interfaz */
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  html, body { background: #fff !important; }
+  app-header, app-puerta, .eter, .aviso, .no-imprimir, .solo-lector { display: none !important; }
+  .lienzo, .pagina { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
