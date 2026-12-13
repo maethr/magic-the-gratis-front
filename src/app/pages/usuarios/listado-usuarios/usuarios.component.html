@@ -1,32 +1,32 @@
-<div class="card text-dark bg-light mb-3 mt-3">
-    <div class="card-header">Usuarios</div>
-    <div class="card-body text-primary">
-        <div class="my-2 text-left">
-            <button class="btn btn-rounden btn-info" type="button" name="button" [routerLink]="['/crearCuenta']">Crear Usuario</button>
-        </div>
-        <h2 class="card-title">Listado de Usuarios</h2>
-
-        <div class="alert alert-info" *ngIf="usuarios?.length==0">No hay registros en la base de datos</div>
-        <table class="table table-borderdered table-striped" *ngIf="usuarios?.length>0 ">
-            <thead>
-                <tr>
-                    <th>Username</th>
-                    <th>Nombre</th>
-                    <th>E-mail</th>
-                    <th>Creación</th>
-                    <th>Eliminar</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let usuario of usuarios">
-                    <td>{{usuario.username}}</td>
-                    <td>{{usuario.nombre}}</td>
-                    <td>{{usuario.email}}</td>
-                    <td>{{usuario.createAt}}</td>
-                    <td><button type="button" name="button" class="btn btn-warning" (click)="delete(usuario)">Eliminar</button></td>
-                </tr>
-            </tbody>
-
-        </table>
-        <app-paginador-usuarios *ngIf="paginador" [paginador]="paginador"></app-paginador-usuarios>
+<section class="pagina">
+  <header class="cabecera">
+    <div>
+      <h1 class="cabecera__titulo">Usuarios</h1>
+      <p class="cabecera__sub" *ngIf="paginador">{{ paginador.totalElements }} cuentas</p>
     </div>
+    <a class="boton" routerLink="/crearCuenta">Crear usuario</a>
+  </header>
+
+  <div class="vacio" *ngIf="usuarios?.length === 0">
+    <h2>Todavía no hay cuentas</h2>
+    <p>Cuando alguien se registre aparecerá aquí.</p>
+  </div>
+
+  <div class="tabla" *ngIf="usuarios?.length">
+    <table>
+      <thead>
+        <tr><th scope="col">Usuario</th><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Alta</th><th scope="col"><span class="solo-lector">Acciones</span></th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let usuario of usuarios">
+          <td class="tabla__usuario">{{ usuario.username }}</td>
+          <td>{{ usuario.nombre }}</td>
+          <td>{{ usuario.email }}</td>
+          <td>{{ usuario.createAt | date:'d MMM y':'':'es' }}</td>
+          <td class="tabla__accion"><button type="button" class="boton boton--fantasma" (click)="delete(usuario)">Borrar</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <app-paginador-usuarios *ngIf="paginador" [paginador]="paginador"></app-paginador-usuarios>
+</section>

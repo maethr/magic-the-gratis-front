@@ -1,70 +1,65 @@
-<div class="container">
-    <div class="row">
+<section class="pagina">
+  <header class="busqueda">
+    <form class="busqueda__form" (ngSubmit)="buscar()" role="search">
+      <label class="solo-lector" for="q">Nombre de la carta o búsqueda de Scryfall</label>
+      <input id="q" class="busqueda__entrada" name="q" [(ngModel)]="textoBuscado"
+             placeholder="Busca una carta" autocomplete="off" spellcheck="false" autofocus>
+      <button class="boton boton--icono busqueda__ir" type="submit" aria-label="Buscar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+      </button>
+    </form>
 
-        <div class="col-12">
-            <!-- [ngClass]="tam_fila <= 3 ? 'col-8' : 'col-12'" -->
-
-            <!---LISTADOR-->
-            <div class="row">
-                <div class="col-10">
-                    <h1>
-                        <img class="album-icon" width="27" height="27" class="mr-3" src="./assets/images/icons/search-icon.svg"> Buscador
-                    </h1>
-                </div>
-
-                <div class="col-2 d-flex justify-content-center align-items-center">
-                    <div class="number-input align-items-center">
-                        <button class="btn" (click)="recargar(-1)" [disabled]="tam_fila <= 3 || cartasBusqueda?.length == 0"></button>
-                        <div class="txt-select"><b>{{tam_fila}}</b></div>
-                        <button class="btn btn-secondary" class="btn plus" [disabled]="tam_fila >= 4 || cartasBusqueda?.length == 0" (click)="recargar(1)"></button>
-                    </div>
-                </div>
-            </div>
-            <hr>
-
-            <!---BUSCADOR-->
-            <form class="form-inline md-form form-sm mb-4 row">
-                <select [(ngModel)]="tipoBusqueda" name="tipoBusqueda" id="tipoBusqueda" class="col-3 mr-3">
-                    <option value="cards">Agrupar por carta</option>
-                    <option value="art">Agrupar por lustración</option>
-                    <option value="print">Todas las versiones</option>
-                </select>
-                <input [(ngModel)]="textoBuscado" class="form-control form-control-sm mr-3 col-6 " type="text" placeholder="Nombre" name="buscador" aria-label="Search" mdbInput>
-                <button type="submit" class="btn btn-primary col-2" (click)="buscar()">
-                    Buscar
-                </button>
-            </form>
-
-            <div class="container">
-                <div class="row">
-
-                    <div class="col-12 d-flex justify-content-center">
-                        <div class="spinner-border text-primary loading" role="status" *ngIf="cargando">
-                            <span class="sr-only">Loading...</span>
-                        </div>
-
-                        <div *ngIf="cartasBusqueda?.length == 0 && !cargando">
-                            <img src="./assets/images/icons/deck-icon.png" class="deck">
-                        </div>
-                    </div>
-
-                    <ul class="listaCartas" *ngIf="!cargando">
-                        <div class="container">
-                            <div class="row">
-                                <div [ngClass]="tam_fila <= 3 ? 'col-4' : 'col-3'" *ngFor="let carta of cartasBusqueda">
-                                    <li routerLinkActive="active">
-                                        <app-carta-mini [carta]="carta"></app-carta-mini>
-                                    </li>
-                                </div>
-                            </div>
-                        </div>
-                    </ul>
-
-                </div>
-            </div>
-            <!---PAGINADOR-->
-            <app-paginador-buscador *ngIf="paginador" [paginador]="paginador" [tipoBusqueda]="tipoBusqueda" [textoBuscado]="textoBuscado"></app-paginador-buscador>
-        </div>
-
+    <div class="busqueda__opciones">
+      <div class="segmentos" role="radiogroup" aria-label="Cómo agrupar los resultados">
+        <input type="radio" id="u-cards" name="unique" value="cards" [(ngModel)]="tipoBusqueda" (change)="buscar()"><label for="u-cards">Una por carta</label>
+        <input type="radio" id="u-art" name="unique" value="art" [(ngModel)]="tipoBusqueda" (change)="buscar()"><label for="u-art">Una por ilustración</label>
+        <input type="radio" id="u-prints" name="unique" value="prints" [(ngModel)]="tipoBusqueda" (change)="buscar()"><label for="u-prints">Todas las impresiones</label>
+      </div>
+      <div class="segmentos" role="radiogroup" aria-label="Tamaño de las cartas">
+        <input type="radio" id="d-comoda" name="densidad" value="comoda" [(ngModel)]="densidad" (change)="cambiarDensidad()"><label for="d-comoda">Grandes</label>
+        <input type="radio" id="d-compacta" name="densidad" value="compacta" [(ngModel)]="densidad" (change)="cambiarDensidad()"><label for="d-compacta">Pequeñas</label>
+      </div>
     </div>
-</div>
+  </header>
+
+  <p class="resultado" *ngIf="!cargando && total > 0" aria-live="polite">
+    {{ total | number:'1.0-0':'es' }} {{ total === 1 ? 'carta' : 'cartas' }} para «{{ consulta }}»
+  </p>
+
+  <ul class="rejilla" *ngIf="cargando" [class.rejilla--compacta]="densidad === 'compacta'" aria-hidden="true">
+    <li *ngFor="let e of esqueletos; let i = index" [style.--i]="i"><div class="reverso"></div></li>
+  </ul>
+
+  <ul class="rejilla" *ngIf="!cargando && cartas.length" [class.rejilla--compacta]="densidad === 'compacta'">
+    <li *ngFor="let carta of cartas; let i = index" [style.--i]="i - desde">
+      <app-carta-mini [carta]="carta"></app-carta-mini>
+    </li>
+  </ul>
+
+  <div class="mas" *ngIf="!cargando && hayMas">
+    <button class="boton boton--fantasma" type="button" (click)="cargarMas()" [disabled]="cargandoMas">
+      {{ cargandoMas ? 'Trayendo cartas…' : 'Cargar más cartas' }}
+    </button>
+  </div>
+
+  <div class="vacio" *ngIf="!cargando && !consulta">
+    <h2>Todas las cartas impresas, a un paso</h2>
+    <p>Escribe el nombre en inglés o usa la sintaxis de Scryfall. Algunas ideas para empezar:</p>
+    <ul class="ejemplos">
+      <li *ngFor="let e of ejemplos">
+        <button type="button" (click)="probar(e.q)"><code>{{ e.q }}</code><span>{{ e.texto }}</span></button>
+      </li>
+    </ul>
+  </div>
+
+  <div class="vacio" *ngIf="!cargando && sinResultados">
+    <h2>Ninguna carta coincide con «{{ consulta }}»</h2>
+    <p>Prueba con el nombre en inglés, con menos palabras o con otra forma de agrupar.</p>
+  </div>
+
+  <div class="vacio" *ngIf="!cargando && fallo">
+    <h2>Scryfall no responde</h2>
+    <p>La búsqueda no ha llegado a Scryfall. Comprueba la conexión y vuelve a buscar.</p>
+    <button class="boton" type="button" (click)="buscar()">Volver a buscar</button>
+  </div>
+</section>

@@ -32,34 +32,20 @@ export class HeaderComponent implements DoCheck{
     this.router.navigate(['/usuarios/login'])
   }
 
-  logOut():void{
-    const swalWithBootstrapButtons = Swal.mixin({
-      customClass: {
-        confirmButton: 'btn btn-success',
-        cancelButton: 'btn btn-danger mr-3'
-      },
-      buttonsStyling: false
-    })
-    swalWithBootstrapButtons.fire({
-      title: '¿Está seguro?',
-      text: 'Saliendo de la sesión...',
-      icon: 'warning',
+  logOut(): void {
+    Swal.fire({
+      title: '¿Cerrar la sesión?',
+      text: 'Tus álbumes se quedan guardados.',
       showCancelButton: true,
-      confirmButtonText: 'Abandonar',
-      cancelButtonText: 'Cancelar',
+      confirmButtonText: 'Cerrar sesión',
+      cancelButtonText: 'Seguir aquí',
       reverseButtons: true
     }).then((result) => {
       if (result.isConfirmed) {
         this.usuarioService.logout();
         this.router.navigate(['/login']);
-        swalWithBootstrapButtons.fire(
-          'Log out',
-          'Sessión Cerrada',
-          'success'
-        )
-      } else if (result.dismiss === Swal.DismissReason.cancel) {}
-    })
+      }
+    });
   }
-
 
 }

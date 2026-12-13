@@ -1,73 +1,52 @@
-<div class="container">
-    <div class="row">
-
-        <div class="col-12">
-            <!-- [ngClass]="tam_fila <= 3 ? 'col-8' : 'col-12'" -->
-
-            <!-- Menú -->
-            <div class="row d-flex align-items-center">
-                <div class="pl-5 col-9 d-flex flex-nowrap align-items-center">
-                    <!---Título Album-->
-                    <img class="album-icon" width="32" height="32" class="mr-3" src="./assets/images/icons/album-icon.svg">
-                    <h1 class="mb-0">
-                        {{album?.nombre}}
-                    </h1>
-                </div>
-
-                <!---Enlace a opciones Album-->
-                <div class="col-1 d-flex justify-content-end">
-                    <img [routerLink]="['/album', album?.id, 'config']" class="text-center" id="ajustes" src="./assets/images/icons/fat-config-icon.svg" width="26" height="26">
-                </div>
-
-                <!-- Selector nº cartas por fila -->
-                <div class="col-2 d-flex justify-content-center">
-                    <div class="number-input align-items-center">
-                        <button class="btn" (click)="recargar(-1)" [disabled]="tam_fila <= 3 || cartas?.length == 0"></button>
-                        <div class="txt-select"><b>{{tam_fila}}</b></div>
-                        <button class="btn btn-secondary" class="btn plus" [disabled]="tam_fila >= 4 || cartas?.length == 0" (click)="recargar(1)"></button>
-                    </div>
-                </div>
-            </div>
-
-            <!---Buscador-->
-            <form *ngIf="false && cartas?.length" class="form-inline d-flex justify-content-between md-form form-sm mb-4 row">
-                <input class="form-control form-control-sm ml-3 col-9" type="text" placeholder="Busca entre las cartas del album" aria-label="Search" mdbInput>
-                <button type="submit" class="btn btn-primary col-2 py-1 mr-3">
-                            Buscar
-                        </button>
-            </form>
-
-            <!---Cartas del album-->
-            <div class="container mt-4">
-                <div class="row">
-                    <div class="col-12 d-flex justify-content-center">
-                        <div class="alert alert-info mt-3" *ngIf="cartas?.length==0 && paginador!=null">
-                            <img class="album-icon" width="32" height="32" class="mr-3" src="./assets/images/emojis/guino.png"> Busca cartas para añadirlas a tu colección
-                            <button type="submit" class="btn btn-primary ml-3" routerLink="/buscar">Añadir cartas</button>
-                        </div>
-
-                        <div class="spinner-border text-primary loading" role="status" *ngIf="cargando && cartas?.length!=0">
-                            <span class="sr-only">Loading...</span>
-                        </div>
-                    </div>
-
-                    <ul class="listaCartas" *ngIf="!cargando">
-                        <div class="container">
-                            <div class="row">
-                                <div [ngClass]="tam_fila <= 3 ? 'col-4' : 'col-3'" *ngFor="let carta of cartas">
-                                    <li routerLinkActive="active">
-                                        <app-carta-mini [carta]="carta"></app-carta-mini>
-                                    </li>
-                                </div>
-                            </div>
-                        </div>
-                    </ul>
-
-                </div>
-            </div>
-            <!---PAGINADOR-->
-            <app-paginador-album *ngIf="paginador" [paginador]="paginador" [album]="album"></app-paginador-album>
-        </div>
-
+<section class="pagina">
+  <header class="cabecera">
+    <div>
+      <a class="miga" routerLink="/coleccion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        Tus álbumes
+      </a>
+      <h1 class="cabecera__titulo">{{ album?.nombre || ' ' }}</h1>
+      <p class="cabecera__sub" *ngIf="paginador">
+        {{ paginador.totalElements }} {{ paginador.totalElements === 1 ? 'carta' : 'cartas' }}
+      </p>
     </div>
-</div>
+    <div class="acciones">
+      <div class="segmentos" role="radiogroup" aria-label="Tamaño de las cartas" *ngIf="cartas?.length">
+        <input type="radio" id="a-comoda" name="densidad" value="comoda" [(ngModel)]="densidad" (change)="cambiarDensidad()"><label for="a-comoda">Grandes</label>
+        <input type="radio" id="a-compacta" name="densidad" value="compacta" [(ngModel)]="densidad" (change)="cambiarDensidad()"><label for="a-compacta">Pequeñas</label>
+      </div>
+      <a class="boton boton--fantasma" [routerLink]="['/album', album?.id, 'config']">Opciones</a>
+      <a class="boton" routerLink="/buscar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Añadir cartas
+      </a>
+    </div>
+  </header>
+
+  <ul class="rejilla" *ngIf="cargando" [class.rejilla--compacta]="densidad === 'compacta'" aria-hidden="true">
+    <li *ngFor="let e of esqueletos; let i = index" [style.--i]="i"><div class="reverso"></div></li>
+  </ul>
+
+  <ul class="rejilla" *ngIf="!cargando && cartas?.length" [class.rejilla--compacta]="densidad === 'compacta'">
+    <li *ngFor="let carta of cartas; let i = index" [style.--i]="i">
+      <app-carta-mini [carta]="carta"></app-carta-mini>
+    </li>
+  </ul>
+
+  <div class="vacio" *ngIf="!cargando && cartas?.length === 0">
+    <h2>Este álbum está vacío</h2>
+    <p>Busca una carta, ábrela y pulsa «Guardar en un álbum» para traerla aquí.</p>
+    <a class="boton" routerLink="/buscar">Buscar cartas</a>
+  </div>
+
+  <nav *ngIf="paginador?.totalPages > 1" aria-label="Páginas del álbum">
+    <ul class="paginas">
+      <li><a [class.inactivo]="paginador.first" [routerLink]="['/album', album?.id, 'page', paginador.number - 1]" aria-label="Página anterior">‹</a></li>
+      <li *ngFor="let p of paginasLista">
+        <span *ngIf="p === paginador.number" aria-current="page">{{ p + 1 }}</span>
+        <a *ngIf="p !== paginador.number" [routerLink]="['/album', album?.id, 'page', p]">{{ p + 1 }}</a>
+      </li>
+      <li><a [class.inactivo]="paginador.last" [routerLink]="['/album', album?.id, 'page', paginador.number + 1]" aria-label="Página siguiente">›</a></li>
+    </ul>
+  </nav>
+</section>

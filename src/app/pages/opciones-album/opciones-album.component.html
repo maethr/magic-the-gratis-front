@@ -1,57 +1,38 @@
-<ul class="alert alert-danger" *ngIf="errores?.length>0">
-    <li *ngFor="let error of errores">{{error}}</li>
-</ul>
-<div class="row d-flex justify-content-center col-12 text-center">
-    <div class="card col-6 card1">
-
-        <!---Título-->
-        <div class="card-header row">
-            <div class="titulofiltros mt-2">Opciones Album: {{album?.nombre}}</div>
-        </div>
-        <div class="cad-body row col-12 text-center mx-0 alturaminima">
-            <div class="col-12">
-
-                <!---Editar nombre-->
-                <form class="row mt-3" #formularioOpciones="ngForm" method="post">
-
-                    <div class="form-group col-9">
-                        <div class="row">
-                            <label for="nombre" class="form-label text-left m-2">Nombre</label>
-                            <div class="inputFormulario p 0">
-                                <input type="text" class="form-control" name="nombre" placeholder="Nuevo nombre">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-group col-2">
-                        <button class="btn btn-primary" role="button" (click)='editar()'>
-                              <i class="bi bi-search"></i>
-                              Editar
-                          </button>
-                    </div>
-                </form>
-                <hr>
-
-                <!---Insertar en masa-->
-                <div class="row">
-
-                </div>
-
-
-                <!---Exportar album a zip-->
-                <div class="row">
-                    <a class="btn btn-primary" href="/collector/album/zip/{{album?.id}}">Exportar</a>
-
-                </div>
-
-                <!---Eliminar Album-->
-                <div class="row">
-
-                </div>
-
-
-
-            </div>
-        </div>
+<section class="pagina pagina--estrecha">
+  <header class="cabecera">
+    <div>
+      <a class="miga" [routerLink]="['/album', album?.id]">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        {{ album?.nombre || 'Álbum' }}
+      </a>
+      <h1 class="cabecera__titulo">Opciones del álbum</h1>
     </div>
-</div>
+  </header>
+
+  <div class="ajustes">
+    <form class="ajuste" (ngSubmit)="editar()">
+      <div>
+        <h2>Nombre</h2>
+        <p>Así aparece el álbum en tu colección.</p>
+      </div>
+      <div class="ajuste__control">
+        <label class="solo-lector" for="nombre">Nombre del álbum</label>
+        <input id="nombre" class="entrada" type="text" name="nombre" [(ngModel)]="nuevoNombre" [placeholder]="album?.nombre || ''">
+        <button class="boton" type="submit" [disabled]="!nuevoNombre?.trim() || nuevoNombre.trim() === album?.nombre">Cambiar nombre</button>
+      </div>
+    </form>
+
+    <div class="ajuste">
+      <div>
+        <h2>Exportar</h2>
+        <p>Descarga un archivo ZIP con la imagen de cada carta del álbum.</p>
+      </div>
+      <div class="ajuste__control">
+        <a class="boton boton--fantasma" [href]="'/collector/album/zip/' + album?.id" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>
+          Descargar ZIP
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

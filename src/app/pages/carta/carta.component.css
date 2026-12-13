@@ -1,34 +1,198 @@
-ul {
-    list-style: none;
-    padding: 0;
-    width: 100%;
+.ficha {
+  max-width: 82rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
 }
 
-.carta {
-    filter: drop-shadow(1px 1px 3px rgba(0, 0, 0, 0.75));
-    margin-bottom: 20px;
-    border-radius: 17px;
+.ficha__carta {
+  position: sticky;
+  top: clamp(1.5rem, 4vw, 3.5rem);
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
 }
 
-.carta:hover {
-    transform: scale(1.02);
-    transition: transform .2s;
+.ficha__ampliar {
+  all: unset;
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+  border-radius: var(--radio-carta);
+}
+.ficha__ampliar:focus-visible { outline: 2px solid var(--tinte); outline-offset: 6px; }
+
+.ficha__lamina {
+  view-transition-name: carta-activa;
+  box-shadow:
+    0 50px 90px -40px rgb(0 0 0 / .95),
+    0 0 120px -30px color-mix(in oklab, var(--t1) 70%, transparent);
 }
 
-.link-carta {
-    color: royalblue;
-    text-decoration: none;
+.ficha__escena {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 1s var(--curva);
+}
+.ficha__escena--vuelta { transform: rotateY(180deg); }
+
+.ficha__cara {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.ficha__cara--dorso { transform: rotateY(180deg); }
+
+.ficha__reverso { width: 100%; view-transition-name: carta-activa; }
+
+.ficha__voltear svg { transition: transform .8s var(--curva); }
+.ficha__voltear:hover svg { transform: rotate(180deg); }
+
+/* Aura: la ilustración, enorme y desenfocada, como luz de la escena */
+.ficha__aura {
+  position: fixed;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+  filter: blur(70px) saturate(1.5);
+  opacity: .5;
+  mask-image: radial-gradient(70% 70% at 30% 45%, #000 30%, transparent 85%);
+  animation: aura 2.2s var(--curva) backwards;
+  transition: background-image .8s;
+}
+@keyframes aura { from { transform: scale(1.25); } }
+
+/* Texto */
+.ficha__texto { padding-top: .5rem; max-width: 40rem; }
+
+.ficha__titular {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem 1.5rem;
 }
 
-.loading {
-    width: 3rem;
-    height: 3rem;
-    margin-top: 35px;
-    margin-bottom: 200px;
+.ficha__nombre {
+  font-size: clamp(2.6rem, 5.4vw, 4.8rem);
+  line-height: .98;
+  letter-spacing: -0.025em;
+  animation: aparecer .9s var(--curva) .1s backwards;
 }
 
-.texto-carta {
-    white-space: pre-line;
-    width: 100%;
-    max-width: 100%;
+.ficha__coste { display: inline-flex; gap: 3px; flex: none; animation: aparecer .9s var(--curva) .2s backwards; }
+.ficha__coste ::ng-deep img { filter: drop-shadow(0 2px 6px rgb(0 0 0 / .5)); }
+
+.ficha__bloque { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--linea); }
+.ficha__bloque h2 { font-size: var(--s3); }
+
+.ficha__tipo {
+  margin-top: 1.1rem;
+  font-size: var(--s1);
+  font-weight: 600;
+  color: color-mix(in oklab, var(--pergamino) 70%, var(--t1));
+}
+
+.ficha__reglas {
+  margin-top: 1.25rem;
+  font-size: var(--s1);
+  line-height: 1.6;
+  display: grid;
+  gap: .7rem;
+  max-width: 62ch;
+}
+.ficha__reglas ::ng-deep i { color: var(--ceniza); }
+.ficha__reglas ::ng-deep img { display: inline-block; vertical-align: -0.18em; margin: 0 1px; }
+
+.ficha__fuerza {
+  margin-top: 1rem;
+  font: 400 var(--s3)/1 var(--f-titulo);
+  font-variant-numeric: lining-nums;
+}
+
+.ficha__ambiente {
+  margin: 1.6rem 0 0;
+  padding-left: 1.1rem;
+  border-left: 2px solid color-mix(in oklab, var(--t1) 70%, transparent);
+  font-style: italic;
+  font-size: var(--s1);
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--pergamino) 80%, var(--ceniza));
+  max-width: 58ch;
+}
+
+.ficha__datos {
+  margin: 2.5rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1.1rem 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--linea);
+}
+.ficha__datos > div:first-child { grid-column: span 2; }
+.ficha__datos dt { font-size: var(--s-1); color: var(--ceniza); }
+.ficha__datos dd { margin: .2rem 0 0; display: flex; align-items: center; gap: .5rem; font-variant-numeric: lining-nums; }
+.ficha__set { display: inline-flex; }
+
+.rareza { width: .7rem; height: .7rem; border-radius: 50%; background: var(--pergamino); flex: none; }
+.rareza[data-r='uncommon'] { background: linear-gradient(135deg, #e3eef6, #7f98ab); }
+.rareza[data-r='rare'] { background: linear-gradient(135deg, #f6e3a1, #b48b2e); }
+.rareza[data-r='mythic'] { background: linear-gradient(135deg, #ffb27a, #d2401e); box-shadow: 0 0 10px #f0642e; }
+
+.ficha__acciones { margin-top: 2.5rem; }
+
+/* Menú para guardar */
+.guardar { position: relative; }
+.guardar__menu {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  bottom: calc(100% + .6rem);
+  min-width: 16rem;
+  max-height: 18rem;
+  overflow: auto;
+  display: grid;
+  padding: .4rem;
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--bruma) 94%, var(--tinte));
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / .8), inset 0 0 0 1px var(--linea);
+  transform-origin: 20% 100%;
+  animation: desplegar .35s var(--curva);
+}
+@keyframes desplegar { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+.guardar__menu button {
+  all: unset;
+  padding: .7rem .9rem;
+  border-radius: .7rem;
+  cursor: pointer;
+  font-family: var(--f-titulo);
+  font-size: var(--s1);
+}
+.guardar__menu button:hover, .guardar__menu button:focus-visible { background: rgb(238 231 215 / .08); }
+.guardar__menu button[disabled] { opacity: .5; cursor: wait; }
+.guardar__vacio { padding: .7rem .9rem; color: var(--ceniza); font-size: var(--s-1); }
+
+/* Zoom */
+.zoom {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: min(92vw, 34rem);
+  max-height: 92vh;
+  cursor: zoom-out;
+  overflow: visible;
+}
+.zoom[open] { animation: aparecer .45s var(--curva); }
+.zoom::backdrop { background: rgb(10 8 22 / .82); backdrop-filter: blur(10px); }
+.zoom img { width: 100%; height: auto; max-height: 92vh; object-fit: contain; border-radius: 4.75% / 3.5%; }
+
+@keyframes aparecer { from { opacity: 0; transform: translateY(14px); } }
+
+@media (max-width: 880px) {
+  .ficha { grid-template-columns: 1fr; }
+  .ficha__carta { position: static; max-width: 22rem; margin: 0 auto; width: 100%; }
 }

@@ -39,9 +39,10 @@ import { ScryfallService } from './core/services/scryfall/scryfall.service';
 import { EdicionPipe } from './core/pipes/edicion.pipe';
 import { SimbolosPipe } from './core/pipes/simbolos.pipe';
 import { SimbolosService } from './core/services/scryfall/simbolos.service';
-import { GalleryModule } from 'ng-gallery';
-import { LightboxModule } from 'ng-gallery/lightbox';
 import { CartaMiniComponent } from './layout/components/carta-mini/carta-mini.component';
+import { LaminaDirective } from './core/directives/lamina.directive';
+import { EmblemaComponent } from './layout/components/emblema/emblema.component';
+import { AbanicoComponent } from './layout/components/abanico/abanico.component';
 
 
 registerLocaleData(localeES, 'es');
@@ -107,19 +108,19 @@ export function initializeApp(simbolosService: SimbolosService): Function {
     CartaComponent,
     EdicionPipe,
     SimbolosPipe,
-    CartaMiniComponent
+    CartaMiniComponent,
+    LaminaDirective,
+    EmblemaComponent,
+    AbanicoComponent
   ],
   imports: [
     BrowserModule,
-    RouterModule.forRoot(routes),
+    RouterModule.forRoot(routes, { enableViewTransitions: true, scrollPositionRestoration: 'top' }),
     FormsModule,
     BrowserAnimationsModule,
     MatDatepickerModule,
     MatMomentDateModule,
-    MatProgressBarModule,
-
-    GalleryModule,
-    LightboxModule
+    MatProgressBarModule
   ],
   providers: [
     provideHttpClient(),

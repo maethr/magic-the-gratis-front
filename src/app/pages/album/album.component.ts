@@ -2,12 +2,8 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Album } from './album';
 import { ColeccionService } from '../../core/services/data/coleccion.service';
-
 import { Carta } from 'src/app/core/models/carta';
-
-import { ChangeDetectorRef } from '@angular/core';
 import { AlbumService } from 'src/app/core/services/data/album.service';
-import { EdicionService } from '../../core/services/scryfall/edicion.service';
 
 @Component({
   standalone: false,
@@ -17,63 +13,59 @@ import { EdicionService } from '../../core/services/scryfall/edicion.service';
   styleUrls: ['./album.component.css']
 })
 export class AlbumComponent implements OnInit {
-  
-  album: Album;
-  tam_fila: number = 3;
 
+  album: Album;
   id_album: number;
   cartas: Carta[];
   paginador: any;
-  pagina: number;
-  cargando: boolean = true;
+  paginasLista: number[] = [];
+  pagina = 0;
+  cargando = true;
+  densidad: 'comoda' | 'compacta' = 'comoda';
+  esqueletos = Array.from({ length: 8 });
 
   constructor(
     private albumService: AlbumService,
     private albumesService: ColeccionService,
     private activatedRoute: ActivatedRoute,
-    private ref: ChangeDetectorRef,
-    private router: Router,
-    private simboloService: EdicionService
+    private router: Router
   ) { }
 
-  ngOnInit(): void {
-    this.activatedRoute.paramMap.subscribe(params => {
-      this.pagina = +params.get('page');
-      if (!this.pagina) {
-        this.pagina = 0;
-      }
-
-      if (localStorage.getItem('tam_fila') != null) {
-        this.tam_fila = +localStorage.getItem('tam_fila');
-      }
-
-      this.id_album = +params.get('id');
-      this.albumesService.getAlbum(this.id_album).subscribe(response => {
-        this.album = response as Album;
-      });
-
-      this.obtenerCartas(this.pagina);
-      
-    })
+  get tamPagina(): number {
+    return this.densidad === 'compacta' ? 30 : 16;
   }
 
-  recargar (num: number) {
-    this.tam_fila = this.tam_fila + num;
-    this.pagina = 0;
-    localStorage.setItem('tam_fila', this.tam_fila.toString());
-    this.ref.detectChanges();
-    if (num > 0 && this.paginador.last) {
-      this.router.navigate(['/album', this.album.id, 'page', this.pagina])
+  ngOnInit(): void {
+    const guardada = localStorage.getItem('densidad');
+    if (guardada === 'compacta' || guardada === 'comoda') { this.densidad = guardada; }
+
+    this.activatedRoute.paramMap.subscribe(params => {
+      this.pagina = +params.get('page') || 0;
+      const id = +params.get('id');
+      if (id !== this.id_album) {
+        this.id_album = id;
+        this.albumesService.getAlbum(id).subscribe(response => this.album = response as Album);
+      }
+      this.obtenerCartas(this.pagina);
+    });
+  }
+
+  cambiarDensidad(): void {
+    localStorage.setItem('densidad', this.densidad);
+    if (this.pagina !== 0) {
+      this.router.navigate(['/album', this.id_album]);
+    } else {
+      this.obtenerCartas(0);
     }
-    this.obtenerCartas(this.pagina);
   }
 
   obtenerCartas(pagina: number): void {
-    this.albumService.getPaginaAlbum(this.id_album, pagina, this.tam_fila ** 2).subscribe(response => {
+    this.cargando = true;
+    this.albumService.getPaginaAlbum(this.id_album, pagina, this.tamPagina).subscribe(response => {
       this.cartas = response.content as Carta[];
       this.paginador = response;
+      this.paginasLista = Array.from({ length: response.totalPages ?? 0 }, (_, i) => i);
       this.cargando = false;
-    })
+    });
   }
-
 }

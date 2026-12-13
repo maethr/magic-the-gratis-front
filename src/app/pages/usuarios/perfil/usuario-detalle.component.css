@@ -1,31 +1,26 @@
-.card {
-    margin-top: 2em;
-    border: solid 2px #0066A1;
-    border-radius: 7px;
-    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.2);
-}
+.perfil { display: grid; justify-items: start; gap: .5rem; padding-top: clamp(1rem, 5vw, 4rem); }
 
-.card-header {
-    border-width: 2px solid #0066A1;
+.perfil__sello { position: relative; display: grid; place-items: center; margin-bottom: 1.5rem; }
+.perfil__sello app-emblema { animation: rotar 60s linear infinite; }
+.perfil__sello ::ng-deep .emblema__nucleo { display: none; }
+.perfil__sello span {
+  position: absolute;
+  font: 400 3.6rem/1 var(--f-titulo);
+  text-transform: uppercase;
+  text-shadow: 0 0 24px var(--t1);
+  translate: 0 -.05em;
 }
+@keyframes rotar { to { transform: rotate(360deg); } }
 
-span,
-h3 {
-    color: #0066A1;
+.perfil__datos {
+  margin: 2.5rem 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1.5rem 2rem;
+  padding: 1.5rem 0;
+  border-block: 1px solid var(--linea);
 }
-
-.list-group-item {
-    padding-left: 5.5em;
-    padding-right: 6.5em;
-    color: gray !important;
-}
-
-.list-group-item span {
-    margin-left: 5em;
-    float: right;
-    font-size: 12pt;
-}
-
-.botonEditar {
-    padding: 3px 12px;
-}
+.perfil__datos dt { color: var(--ceniza); font-size: var(--s-1); }
+.perfil__datos dd { margin: .25rem 0 0; overflow-wrap: anywhere; }
+.perfil__cifra { font: 400 var(--s4)/1 var(--f-titulo); font-variant-numeric: lining-nums; }

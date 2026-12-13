@@ -1,9 +1,7 @@
-import { ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
 import { Carta } from 'src/app/core/models/carta';
-import { SearchParams } from 'src/app/core/services/scryfall/search-params';
 
 @Component({
   standalone: false,
@@ -14,119 +12,106 @@ import { SearchParams } from 'src/app/core/services/scryfall/search-params';
 })
 export class BuscadorComponent implements OnInit {
 
-  cartasBusqueda: Carta[] = [];
-  textoBuscado: string;
-  tipoBusqueda: string;
-  paginador: any;
-  pagina: number;
+  cartas: Carta[] = [];
+  textoBuscado = '';
+  consulta = '';
+  tipoBusqueda = 'cards';
+  densidad: 'comoda' | 'compacta' = 'comoda';
 
-  tam_fila: number = 3;
+  total = 0;
+  pagina = 1;
+  hayMas = false;
+  desde = 0;
 
-  cargando: boolean = false;
+  cargando = false;
+  cargandoMas = false;
+  sinResultados = false;
+  fallo = false;
+
+  esqueletos = Array.from({ length: 12 });
+
+  ejemplos = [
+    { q: 'Lightning Bolt', texto: 'Una carta por su nombre' },
+    { q: 't:dragon r:mythic', texto: 'Dragones míticos' },
+    { q: 'c:u o:"draw a card" cmc<=2', texto: 'Robo azul barato' },
+    { q: 't:land is:fullart', texto: 'Tierras de arte completo' },
+  ];
 
   constructor(
     private activatedRoute: ActivatedRoute,
     private router: Router,
-    private ref: ChangeDetectorRef,
     private scryfallService: ScryfallService,
   ) { }
 
   ngOnInit(): void {
+    const guardada = localStorage.getItem('densidad');
+    if (guardada === 'compacta' || guardada === 'comoda') { this.densidad = guardada; }
+
     this.activatedRoute.paramMap.subscribe(params => {
-      this.pagina = +params.get('page');
-      if (!this.pagina) {
-        this.pagina = 0;
-      }
-
-      this.tipoBusqueda = params.get('tipo')
-      if (!this.tipoBusqueda) {
-        this.tipoBusqueda = "cards";
-      }
-
-      this.textoBuscado = params.get('txt');
+      const tipo = params.get('tipo');
+      this.tipoBusqueda = ['cards', 'art', 'prints'].includes(tipo) ? tipo : 'cards';
+      this.textoBuscado = params.get('txt') ?? '';
       if (this.textoBuscado) {
-        this.getCartasS();
+        this.consultar();
+      } else {
+        this.cartas = [];
+        this.consulta = '';
+        this.sinResultados = false;
       }
     });
-    if (localStorage.getItem('tam_fila') != null) {
-      this.tam_fila = +localStorage.getItem('tam_fila');
+  }
+
+  buscar(): void {
+    const texto = this.textoBuscado?.trim();
+    if (texto) {
+      this.router.navigate(['buscar', this.tipoBusqueda, texto]);
     }
   }
 
-  buscar() {
-    if (this.textoBuscado) {
-      this.router.navigate(['buscar', this.tipoBusqueda, this.textoBuscado]);
-    }
+  probar(q: string): void {
+    this.textoBuscado = q;
+    this.buscar();
   }
 
-  recargar (num: number) {
-    this.tam_fila = this.tam_fila + num;
-    this.pagina = 0;
-    localStorage.setItem('tam_fila', this.tam_fila.toString());
-    this.ref.detectChanges();
-    if (num > 0 && this.paginador.last) {
-      this.router.navigate(['buscar', this.tipoBusqueda, this.textoBuscado, this.pagina])
-    }
-    this.getCartasS();
+  cambiarDensidad(): void {
+    localStorage.setItem('densidad', this.densidad);
   }
 
- /* getCartas() {
+  private consultar(): void {
     this.cargando = true;
-    if (this.tipoBusqueda == "oracle") {
-      this.getByNombreGroupByOracle();
-    } else if (this.tipoBusqueda == "ilust") {
-      this.getByNombreGroupByIlust();
-    } else if (this.tipoBusqueda == "all") {
-      this.getByNombreGroupById();
-    }
-  }*/
-
-  getCartasS () {
-    let params: SearchParams = {
-      unique: this.tipoBusqueda
-    }
-    this.scryfallService.search(this.textoBuscado, params).subscribe(
-      response => {
-        this.cartasBusqueda = response.data as Carta[];
-        //this.getImagenes();
-      });
-  }
-
-/*   getImagenes () {
-    this.cartasBusqueda.forEach(carta => {
-      this.cartaService.getImagenesCarta(carta).subscribe( () => {
+    this.sinResultados = false;
+    this.fallo = false;
+    this.pagina = 1;
+    this.desde = 0;
+    this.consulta = this.textoBuscado;
+    this.scryfallService.search(this.textoBuscado, { unique: this.tipoBusqueda, page: 1 }).subscribe({
+      next: r => {
+        this.cartas = r.data as Carta[];
+        this.total = r.total_cards ?? this.cartas.length;
+        this.hayMas = !!r.has_more;
         this.cargando = false;
-      });
+      },
+      error: err => {
+        this.cartas = [];
+        this.total = 0;
+        this.hayMas = false;
+        this.cargando = false;
+        if (err.status === 404) { this.sinResultados = true; } else { this.fallo = true; }
+      }
     });
-  } */
-
- /* getByNombreGroupByOracle () {
-    this.cartaService.getByNombreGroupByOracle(this.textoBuscado, this.pagina, this.tam_fila ** 2).subscribe(
-      response => {
-        this.cartasBusqueda = response.content as Carta[];
-        this.paginador = response;
-        this.getImagenes();
-      }
-    );
   }
 
-  getByNombreGroupByIlust () {
-    this.cartaService.getByNombreGroupByIlust(this.textoBuscado, this.pagina, this.tam_fila ** 2).subscribe(
-      response => {
-        this.cartasBusqueda = response.content as Carta[];
-        this.paginador = response;
-        this.getImagenes();
-      }
-    );
+  cargarMas(): void {
+    this.cargandoMas = true;
+    this.scryfallService.search(this.consulta, { unique: this.tipoBusqueda, page: this.pagina + 1 }).subscribe({
+      next: r => {
+        this.pagina++;
+        this.desde = this.cartas.length;
+        this.cartas = this.cartas.concat(r.data as Carta[]);
+        this.hayMas = !!r.has_more;
+        this.cargandoMas = false;
+      },
+      error: () => { this.cargandoMas = false; this.hayMas = false; }
+    });
   }
-
-  getByNombreGroupById () {
-    this.cartaService.getByNombreGroupById(this.textoBuscado, this.pagina, this.tam_fila ** 2).subscribe(
-      response => {
-        this.cartasBusqueda = response.content as Carta[];
-        this.paginador = response;
-        this.getImagenes();
-      }
-    );
-  }*/
 }

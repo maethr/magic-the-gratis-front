@@ -1,24 +1,32 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { SimbolosService } from './core/services/scryfall/simbolos.service';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs/operators';
+import { TinteService } from './core/services/local/tinte.service';
+import { AvisoService } from './core/services/local/aviso.service';
 
 @Component({
   standalone: false,
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-root',
   template: `
-    <app-header></app-header>
-    <div class="container-fluid mt-4 my-3 wrap">
+    <div class="app">
+      <div class="eter" aria-hidden="true"></div>
+      <a class="solo-lector" href="#contenido">Saltar al contenido</a>
+      <app-header></app-header>
+      <main class="lienzo" id="contenido">
         <router-outlet></router-outlet>
-    </div>
-    <app-footer></app-footer>`
+      </main>
+      <div class="aviso" *ngIf="aviso.mensaje" role="status">{{ aviso.mensaje }}</div>
+    </div>`
 })
-export class AppComponent implements OnInit {
+export class AppComponent {
 
-  constructor(
-    private simbolosService: SimbolosService
-  ) { }
-
-  ngOnInit() {
-    //this.simbolosService.getSimbolosAsync();
+  constructor(router: Router, tinte: TinteService, public aviso: AvisoService) {
+    // Fuera de la ficha de una carta, el éter vuelve al tinte neutro.
+    router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe((e: NavigationEnd) => {
+      if (!e.urlAfterRedirects.startsWith('/carta')) {
+        tinte.reset();
+      }
+    });
   }
 }

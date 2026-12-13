@@ -47,7 +47,6 @@ export class AlbumService {
 
   deleteCarta (id: number): Observable<any> {
     let url = this.url +  "/album";
-    alert("A");
     let params = new HttpParams().set("carta", id.toString());
     return this.http.delete(`${url}`, { params });
   }

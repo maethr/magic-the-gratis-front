@@ -1,73 +1,45 @@
-<div class="container">
-    <div class="row">
-
-        <div class="col-2">
-        </div>
-
-        <div class="col-8">
-
-            <!---LISTADOR-->
-            <div class="row">
-                <div class="col-4">
-                    <h1>Mis &Aacute;lbumes</h1>
-                </div>
-                <div class="col-5"></div>
-                <div class="col-3">
-
-                    <button class="btn btn-primary" type="button" name="button" (click)="crearAlbum()">
-                        <i class="bi bi-search"></i>
-                        Nuevo Album
-                    </button>
-                </div>
-            </div>
-
-            <!---BUSCADOR-->
-            <form class="form-inline md-form form-sm my-3" *ngIf="albums?.length > 8">
-                <input class="form-control form-control-sm mr-3 w-75" type="text" placeholder="Busca tu album" aria-label="Search" mdbInput>
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-search"></i>
-                    <span class="fa fa-search"></span>
-                    Buscar
-              </button>
-            </form>
-
-            <!-- hr class="hr-shadow" -->
-
-            <div class="container mt-5">
-                <div class="row">
-                    <div class="col-12 row mt-3 text-center d-flex justify-content-center" *ngIf="albums?.length==0 ">
-                        <div class="alert alert-info col-7">
-                            No hay ningún album aún, ¿a qué esperas?
-                        </div>
-
-                    </div>
-
-                    <ul class="listaAlbumes" *ngIf="albums?.length>0">
-                        <div class="container">
-                            <div class="row">
-                                <div class="col-4" *ngFor="let album of albums">
-                                    <li routerLinkActive="active">
-                                        <a class="link-album" routerLink="/album/{{album.id}}">
-                                            <img src="./assets/images/album/ultra-pro-1.png" class="rounded album" width="100%" height="100%">
-                                            <div class="datos-album text-center">{{album.nombre}}</div>
-                                            <br>
-                                        </a>
-                                    </li>
-                                </div>
-                            </div>
-                        </div>
-
-                    </ul>
-
-                </div>
-            </div>
-
-            <!---PAGINADOR-->
-            <app-paginador-albumes *ngIf="paginador" [paginador]="paginador"></app-paginador-albumes>
-        </div>
-
-        <div class="col-2">
-        </div>
-
+<section class="pagina">
+  <header class="cabecera">
+    <div>
+      <h1 class="cabecera__titulo">Tus álbumes</h1>
+      <p class="cabecera__sub" *ngIf="paginador">
+        {{ paginador.totalElements }} {{ paginador.totalElements === 1 ? 'álbum' : 'álbumes' }}
+      </p>
     </div>
-</div>
+    <button class="boton" type="button" (click)="crearAlbum()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Nuevo álbum
+    </button>
+  </header>
+
+  <ul class="estanteria" *ngIf="albums">
+    <li *ngFor="let album of albums; let i = index" [style.--i]="i">
+      <a class="carpeta" [routerLink]="['/album', album.id]" (pointerenter)="tinte.set(colores[album.id])" (pointerleave)="tinte.reset()">
+        <div class="carpeta__tapa">
+          <img *ngIf="portadas[album.id]" [src]="portadas[album.id]" alt="" loading="lazy">
+          <app-emblema *ngIf="portadas[album.id] === null" [tam]="72" class="carpeta__vacia"></app-emblema>
+        </div>
+        <div class="carpeta__lomo" aria-hidden="true"></div>
+        <div class="carpeta__placa">
+          <h2>{{ album.nombre }}</h2>
+          <span>{{ cuantas(album.id) }}</span>
+        </div>
+      </a>
+    </li>
+    <li [style.--i]="albums.length">
+      <button type="button" class="carpeta carpeta--nueva" (click)="crearAlbum()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Empieza un álbum nuevo</span>
+      </button>
+    </li>
+  </ul>
+
+  <nav *ngIf="paginador?.totalPages > 1" aria-label="Páginas">
+    <ul class="paginas">
+      <li *ngFor="let p of paginasLista">
+        <span *ngIf="p === paginador.number" aria-current="page">{{ p + 1 }}</span>
+        <a *ngIf="p !== paginador.number" [routerLink]="['/coleccion', p]">{{ p + 1 }}</a>
+      </li>
+    </ul>
+  </nav>
+</section>

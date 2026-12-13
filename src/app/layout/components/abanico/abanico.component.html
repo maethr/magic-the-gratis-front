@@ -1,0 +1,8 @@
+<div class="abanico" (pointermove)="mover($event)" (pointerleave)="soltar()">
+  <figure *ngFor="let c of cartas; let i = index" class="abanico__carta" [style.--i]="i"
+          (pointerenter)="tinte.set([c.color])">
+    <div appLamina>
+      <img [src]="imagen(c.nombre)" [alt]="c.nombre" width="488" height="680" decoding="async">
+    </div>
+  </figure>
+</div>

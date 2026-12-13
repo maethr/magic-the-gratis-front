@@ -1,0 +1,28 @@
+.inicio {
+  max-width: 82rem;
+  margin: 0 auto;
+  min-height: calc(100vh - 9rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 22rem);
+  align-items: center;
+  gap: clamp(2rem, 7vw, 7rem);
+}
+
+.inicio__texto { display: grid; gap: 1.6rem; }
+.inicio__saludo { font-size: var(--s1); color: var(--ceniza); }
+.inicio__titulo { font-size: var(--s6); line-height: .95; letter-spacing: -0.025em; max-width: 12ch; }
+
+.inicio__form { display: flex; gap: .75rem; max-width: 36rem; }
+.inicio__form .entrada { flex: 1; min-width: 0; }
+
+.inicio__azar { margin: 0; display: grid; gap: 1rem; }
+.inicio__azar figcaption { display: flex; align-items: center; justify-content: space-between; color: var(--ceniza); font-size: var(--s-1); }
+.inicio__mini { display: block; animation: robar .9s var(--curva) backwards; }
+.inicio__mini--sale { opacity: .4; filter: blur(4px); transition: opacity .3s, filter .3s; }
+
+@keyframes robar { from { opacity: 0; transform: translateY(40px) rotate(-6deg) scale(.94); } }
+
+@media (max-width: 860px) {
+  .inicio { grid-template-columns: 1fr; min-height: 0; }
+  .inicio__azar { max-width: 18rem; }
+}

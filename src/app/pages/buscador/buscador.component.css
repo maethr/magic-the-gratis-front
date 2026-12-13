@@ -1,112 +1,68 @@
-ul {
-    list-style: none;
-    padding: 0;
-    width: 100%;
+.busqueda { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+
+.busqueda__form {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--linea);
+  transition: border-color .4s;
 }
+.busqueda__form:focus-within { border-color: color-mix(in oklab, var(--tinte) 80%, transparent); }
 
-select {
-    padding-top: 5px;
-    padding-bottom: 5px;
+.busqueda__entrada {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--pergamino);
+  font: 400 var(--s6)/1.15 var(--f-titulo);
+  letter-spacing: -0.02em;
+  padding: .1em 0 .2em;
+  caret-color: var(--tinte);
 }
+.busqueda__entrada::placeholder { color: color-mix(in oklab, var(--ceniza) 45%, transparent); }
 
-.btn {
-    padding-top: 4px;
-    padding-bottom: 4px;
+.busqueda__ir { flex: none; width: 3.6rem; min-height: 3.6rem; }
+.busqueda__ir svg { width: 1.5rem; height: 1.5rem; }
+
+.busqueda__opciones { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; }
+
+.resultado { color: var(--ceniza); margin-bottom: 1.5rem; font-variant-numeric: lining-nums; }
+
+.mas { display: flex; justify-content: center; margin-top: 3rem; }
+
+.ejemplos {
+  list-style: none;
+  padding: 0;
+  margin: .5rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: .6rem;
+  width: min(100%, 44rem);
 }
-
-.loading {
-    width: 3rem;
-    height: 3rem;
-    margin-top: 35px;
-    margin-bottom: 35px;
+.ejemplos button {
+  width: 100%;
+  display: grid;
+  gap: .2rem;
+  text-align: left;
+  padding: .85rem 1rem;
+  border-radius: .9rem;
+  border: 0;
+  background: rgb(238 231 215 / .04);
+  box-shadow: inset 0 0 0 1px var(--linea);
+  color: var(--ceniza);
+  font: inherit;
+  font-size: var(--s-1);
+  cursor: pointer;
+  transition: background .25s, box-shadow .25s, color .25s;
 }
+.ejemplos button:hover { background: rgb(238 231 215 / .07); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tinte) 60%, transparent); color: var(--pergamino); }
+.ejemplos code { font-family: var(--f-texto); font-size: var(--s0); font-weight: 600; color: var(--pergamino); }
 
+.busqueda__opciones .segmentos { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 
-/* CARTAS POR PÁGINA */
-
-input[type="number"] {
-    -webkit-appearance: textfield;
-    -moz-appearance: textfield;
-    appearance: textfield;
-}
-
-input[type=number]::-webkit-inner-spin-button,
-input[type=number]::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-}
-
-.number-input {
-    border: 2px solid #ddd;
-    border-radius: 5px;
-    display: inline-flex;
-    background-color: whitesmoke;
-    padding: 2px;
-}
-
-.number-input,
-.number-input * {
-    box-sizing: border-box;
-}
-
-.number-input button {
-    outline: none;
-    -webkit-appearance: none;
-    background-color: transparent;
-    border: none;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    cursor: pointer;
-    margin: 0;
-    position: relative;
-    color: darkgray;
-}
-
-.number-input button:hover {
-    color: gray;
-}
-
-.number-input button:disabled {
-    color: lightgray;
-}
-
-.number-input button:after {
-    display: inline-block;
-    position: absolute;
-    font-family: "Roboto", "Helvetica Neue", sans-serif;
-    font-size: 20pt;
-    content: '˄';
-    transform: translate(-50%, -50%) rotate(180deg);
-    ;
-}
-
-.number-input button.plus:after {
-    transform: translate(-50%, -50%) rotate(0deg);
-}
-
-.number-input input[type=number] {
-    font-family: sans-serif;
-    max-width: 5rem;
-    padding: .5rem;
-    border: solid #ddd;
-    color: dimgray;
-    font-weight: lighter;
-    border-width: 0 2px;
-    font-size: 20pt;
-    height: 2rem;
-    width: 3rem;
-    font-weight: bold;
-    text-align: center;
-}
-
-.txt-select {
-    color: dimgray;
-    font-size: 12pt;
-}
-
-.deck {
-    margin-top: 2em;
-    opacity: 10%;
-    transform: rotate(12.5deg);
+@media (max-width: 760px) {
+  .busqueda__entrada { font-size: 2.3rem; }
+  .busqueda__ir { width: 3rem; min-height: 3rem; }
 }

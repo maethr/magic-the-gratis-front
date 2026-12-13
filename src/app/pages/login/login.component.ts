@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Usuario } from "../../core/models/usuario";
 import { UsuarioService } from '../../core/services/data/usuario.service';
 import { Router, ActivatedRoute } from '@angular/router';
-import Swal from 'sweetalert2';
+import { AvisoService } from '../../core/services/local/aviso.service';
 import { Md5 } from 'ts-md5';
 
 @Component({
@@ -16,11 +16,13 @@ export class LoginComponent implements OnInit {
 
   usuario: Usuario;
 
-  errores: string[];
+  error: string | null = null;
+  entrando = false;
 
   constructor(
     private usuarioService: UsuarioService,
-    private router: Router
+    private router: Router,
+    private aviso: AvisoService
   ) {
     this.usuario = new Usuario();
   }
@@ -33,25 +35,23 @@ export class LoginComponent implements OnInit {
   }
 
   loguear(): void {
-    if (this.usuario.username == null || this.usuario.password == null) {
-      Swal.fire('Error Login', '¡username o password vacías!', 'error');
+    this.error = null;
+    if (!this.usuario.username || !this.usuario.password) {
+      this.error = 'Escribe tu usuario y tu contraseña.';
       return;
     }
-
-    this.usuarioService.getUsuarioLogin(this.usuario).subscribe(
-      response => {
+    this.entrando = true;
+    this.usuarioService.getUsuarioLogin(this.usuario).subscribe({
+      next: response => {
         this.usuarioService.guardarUsuario(response.usuario);
-
-        let usuario = this.usuarioService.usuario;
         this.router.navigate(['/coleccion']);
-        Swal.fire('Login', `Bienvenido ${usuario.username}, has iniciado sesión con éxito`, 'success');
+        this.aviso.mostrar(`Hola, ${response.usuario.username}`);
       },
-      err => {
-        if (err.status == 400 || err.status == 401 || err.status == 404) {
-          Swal.fire('Error de login', 'Nombre de usuario o clave incorrectos', 'error');
-        }
+      error: () => {
+        this.entrando = false;
+        this.error = 'Ese usuario y esa contraseña no coinciden. Revísalos e inténtalo de nuevo.';
       }
-    );
+    });
   }
 
   getThisUsuarioLogueado() {

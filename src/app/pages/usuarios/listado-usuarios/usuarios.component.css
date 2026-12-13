@@ -1,0 +1,9 @@
+.tabla { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums; }
+th { text-align: left; font-weight: 400; color: var(--ceniza); font-size: var(--s-1); padding: .6rem 1rem; border-bottom: 1px solid var(--linea); }
+td { padding: .9rem 1rem; border-bottom: 1px solid var(--linea); }
+tbody tr { transition: background .2s; }
+tbody tr:hover { background: rgb(238 231 215 / .04); }
+.tabla__usuario { font: 400 var(--s1)/1.2 var(--f-titulo); }
+.tabla__accion { text-align: right; }
+.tabla__accion .boton { min-height: 2.3rem; padding: .4rem 1rem; }

@@ -1,45 +1,28 @@
-<div class="row ">
-    <div class="col-3"></div>
-    <div class="col-6 mb-2"><img class="img_logo" src="./assets/images/album/mtg-logo.png"></div>
-    <div class="col-3"></div>
+<section class="umbral">
+  <div class="umbral__texto">
+    <app-emblema [tam]="56" class="umbral__emblema"></app-emblema>
+    <h1 class="marca">Magic<br>the Gratis</h1>
+    <p class="umbral__lema">Guarda tus cartas de Magic en álbumes. Busca entre todas las impresiones que existen y ordénalas a tu manera.</p>
 
-    <div class="col-4"></div>
+    <form class="formulario umbral__form" (ngSubmit)="loguear()" novalidate>
+      <div class="campo">
+        <label for="usuario">Usuario</label>
+        <input id="usuario" type="text" name="username" autocomplete="username" [(ngModel)]="usuario.username" required autofocus>
+      </div>
+      <div class="campo">
+        <label for="clave">Contraseña</label>
+        <input id="clave" type="password" name="password" autocomplete="current-password" [(ngModel)]="usuario.password" required>
+      </div>
+      <p class="campo__error" *ngIf="error" role="alert">{{ error }}</p>
+      <div class="acciones">
+        <button class="boton" type="submit" [disabled]="entrando">{{ entrando ? 'Entrando…' : 'Entrar' }}</button>
+        <a class="boton boton--fantasma" routerLink="/crearCuenta">Crear una cuenta</a>
+      </div>
+    </form>
+  </div>
 
-    <div class="card col-4 text-center sinMargenes">
-        <div class="card-header text-center">Bienvenido a <strong id="resaltarAzul"> Album Collector</strong></div>
-        <div class="box cad-body">
-            <form (ngSubmit)="loguear()" action="index.html" method="post">
-
-                <div class="inputBox">
-                    <input type="text" [(ngModel)]="usuario.username" required="" name="username" autofocus>
-                    <label><strong id="resaltarAzul">Username</strong></label>
-                </div>
-
-                <div class="inputBox">
-                    <input type="password" [(ngModel)]="usuario.password" required="" name="origen">
-                    <label><strong id="resaltarAzul">Password</strong></label>
-                </div>
-                <div>
-                    <button class="btn margenAbajo" role="button" style="border: solid 2px;">Entrar</button>
-                </div>
-
-            </form>
-        </div>
-    </div>
-
-    <div class="col-1"></div>
-    <div class="col-3">
-        <div class="row">
-            <div class="card text-center sinMargenes">
-
-                <div class="card-header text-center"><strong>¿Aún no tienes cuenta?</strong></div>
-                <div class="box cad-body">
-                    <div class="my-2 text-center">
-                        <button class="btn btn-rounden btn-info" type="button" name="button"
-                            [routerLink]="['/crearCuenta']">Crear Usuario</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+  <div class="umbral__mano">
+    <app-abanico></app-abanico>
+    <p class="umbral__pista">Pasa el puntero por la mano: cada carta tiñe la página de su color.</p>
+  </div>
+</section>

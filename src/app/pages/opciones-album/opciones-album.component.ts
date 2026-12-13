@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import Swal from 'sweetalert2';
+import { AvisoService } from '../../core/services/local/aviso.service';
 import { Md5 } from 'ts-md5';
 
 import { Album } from '../album/album';
@@ -19,7 +19,7 @@ import { AlbumService } from 'src/app/core/services/data/album.service';
 export class OpcionesAlbumComponent implements OnInit {
 
   id_album: number;
-  errores: string[];
+  nuevoNombre = '';
 
   album: Album;
   albumEditado: Album;
@@ -28,7 +28,8 @@ export class OpcionesAlbumComponent implements OnInit {
     private albumService: AlbumService,
     private albumesService: ColeccionService,
     private router: Router,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private aviso: AvisoService
   ) {
     this.albumEditado = new Album;
   }
@@ -45,15 +46,13 @@ export class OpcionesAlbumComponent implements OnInit {
   }
 
   editar(): void {
-    this.albumService.update(this.album.id, this.album.nombre).subscribe(
-      response => {
-        this.album = response;
-        this.router.navigate(['/album', this.album.id]);
-      }
-    )
+    const nombre = this.nuevoNombre?.trim();
+    if (!nombre) { return; }
+    this.albumService.update(this.album.id, nombre).subscribe(response => {
+      this.album = response;
+      this.aviso.mostrar(`Ahora se llama «${nombre}»`);
+      this.router.navigate(['/album', this.album.id]);
+    });
   }
 
-  descargarZip() {
-    window.location.assign(`aaaaaaaaaaaaaaa`); 
-  }
 }

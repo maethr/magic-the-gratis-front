@@ -9,7 +9,7 @@ import { SearchParams } from './search-params';
 })
 export class ScryfallService {
 
-  private url: string = "http://api.scryfall.com/";
+  private url: string = "https://api.scryfall.com/";
   constructor(
     private http: HttpClient
   ) { }

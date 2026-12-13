@@ -1,38 +1,26 @@
-<div class="row">
-    <div class="col">
-        <div class="container">
-            <div class="row">
-                <div class="col-2">
-                    <img src="">
-                </div>
-
-                <div class="col-8">
-                    <h1>Inicio</h1>
-                    <hr>
-                    <form class="form-inline md-form form-sm">
-                        <input class="form-control form-control-sm mr-3 w-75" type="text" placeholder="Cartas" aria-label="Search" [(ngModel)]="busquedaCartas" mdbInput>
-                        <button type="submit" class="btn btn-primary" routerLink="/buscar/oracle/{{busquedaCartas}}">
-              <i class="bi bi-search"></i>
-              <span class="fa fa-search"></span>
-              Buscar
-            </button>
-                    </form>
-                    <hr>
-                    <form class="form-inline md-form form-sm">
-                        <input class="form-control form-control-sm mr-3 w-75" type="text" placeholder="Usuarios" aria-label="Search" mdbInput>
-                        <button type="submit" class="btn btn-primary" routerLink="/buscarUsuarios">
-              <i class="bi bi-search"></i>
-              <span class="fa fa-search"></span>
-              Buscar
-            </button>
-                    </form>
-
-                </div>
-
-                <div class="col-2">
-                    <img src="">
-                </div>
-            </div>
-        </div>
+<section class="inicio">
+  <div class="inicio__texto">
+    <p class="inicio__saludo" *ngIf="nombre">Hola, {{ nombre }}.</p>
+    <h1 class="inicio__titulo">¿Qué carta buscas hoy?</h1>
+    <form class="inicio__form" (ngSubmit)="buscar()" role="search">
+      <label class="solo-lector" for="q-inicio">Nombre de la carta</label>
+      <input id="q-inicio" class="entrada" name="q" [(ngModel)]="busquedaCartas" placeholder="Por ejemplo, Black Lotus" autocomplete="off">
+      <button class="boton" type="submit">Buscar</button>
+    </form>
+    <div class="acciones">
+      <a class="boton boton--fantasma" routerLink="/coleccion">Ver tus álbumes</a>
     </div>
-</div>
+  </div>
+
+  <figure class="inicio__azar">
+    <app-carta-mini *ngIf="azar; else reverso" [carta]="azar" class="inicio__mini" [class.inicio__mini--sale]="barajando"></app-carta-mini>
+    <ng-template #reverso><div class="reverso"></div></ng-template>
+    <figcaption>
+      <span>Carta al azar</span>
+      <button type="button" class="boton boton--fantasma" (click)="otra()" [disabled]="barajando">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c2.5 0 4 1.5 5.5 5s3 5 5.5 5H21m0 0-3-3m3 3-3 3M3 17h3.5c1.2 0 2.2-.4 3-1.1M21 7h-3.5c-1.2 0-2.2.4-3 1.1M21 7l-3-3m3 3-3 3"/></svg>
+        Otra
+      </button>
+    </figcaption>
+  </figure>
+</section>

@@ -1,18 +1,18 @@
-import { ActivatedRoute } from '@angular/router';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Carta } from 'src/app/core/models/carta';
-
+import { ActivatedRoute, Router } from '@angular/router';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Location } from '@angular/common';
 import Swal from 'sweetalert2';
+import { CardFace, Carta } from 'src/app/core/models/carta';
 import { ColeccionService } from 'src/app/core/services/data/coleccion.service';
 import { UsuarioService } from 'src/app/core/services/data/usuario.service';
-
-import { EdicionService } from '../../core/services/scryfall/edicion.service';
-import { Edicion } from '../../core/models/edicion';
 import { AlbumService } from 'src/app/core/services/data/album.service';
 import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
-import { Gallery, GalleryItem, ImageItem } from 'ng-gallery';
-import { Lightbox } from 'ng-gallery/lightbox';
-import { CartaService } from 'src/app/core/services/local/carta.service';
+import { TinteService } from 'src/app/core/services/local/tinte.service';
+import { AvisoService } from 'src/app/core/services/local/aviso.service';
+
+const RAREZAS: Record<string, string> = {
+  common: 'Común', uncommon: 'Infrecuente', rare: 'Rara', mythic: 'Mítica', special: 'Especial', bonus: 'Extra',
+};
 
 @Component({
   standalone: false,
@@ -21,137 +21,179 @@ import { CartaService } from 'src/app/core/services/local/carta.service';
   templateUrl: './carta.component.html',
   styleUrls: ['./carta.component.css']
 })
-export class CartaComponent implements OnInit {
+export class CartaComponent implements OnInit, OnDestroy {
 
   id_carta: number;
   scryfall_id: string;
-  carta_en_album: boolean;
+  carta_en_album = false;
 
-  nombre_carta: string;
-  carta: Carta;
-  simbolo_carta: Edicion;
-  albumes: Map<string, string> = new Map<string, string>();
+  carta: any;
+  cara = 0;
+  albumes: { id: string; nombre: string }[] = [];
+  menuAbierto = false;
+  guardando = false;
+  fallo = false;
 
-  cargando: boolean = true;
-  galeria: GalleryItem[] = [];
+  @ViewChild('zoom') zoom: ElementRef<HTMLDialogElement>;
+  @ViewChild('guardar') guardar: ElementRef<HTMLElement>;
 
   constructor(
     private albumesService: ColeccionService,
     private albumService: AlbumService,
     private usuarioService: UsuarioService,
-    private simboloService: EdicionService,
     private activatedRoute: ActivatedRoute,
     private scryfallService: ScryfallService,
-    private cartaService: CartaService,
-    public _gallery: Gallery,
-    public _lightbox: Lightbox
-  ) { }
+    private tinte: TinteService,
+    private aviso: AvisoService,
+    private location: Location,
+    router: Router
+  ) {
+    // La carta llega en el estado de la navegación desde la rejilla: así se pinta al instante
+    // y la transición la hace volar desde su sitio.
+    const nav = (router as any).currentNavigation?.() ?? (router as any).getCurrentNavigation?.();
+    this.previa = nav?.extras?.state?.carta ?? history.state?.carta;
+  }
+
+  private previa: any;
 
   ngOnInit(): void {
     this.activatedRoute.paramMap.subscribe(params => {
       this.id_carta = parseInt(params.get('id'));
       this.scryfall_id = params.get('scid');
-      this.carta_en_album = this.id_carta ? true : false;
+      this.carta_en_album = !!this.id_carta;
+      this.cara = 0;
       this.obtenerCarta();
-      this.obtenerAlbumes();
     });
-    this._lightbox.setConfig({
-      panelClass: 'fullscreen',
-      keyboardShortcuts: false
-    });
-    this._gallery.ref().setConfig({
-      thumbs: false
-    });
-    this._gallery.ref().load(this.galeria);
+    this.obtenerAlbumes();
+  }
+
+  ngOnDestroy(): void {
+    this.tinte.reset();
+  }
+
+  /** Cartas transformables: cada cara tiene su propia imagen. */
+  get dobleCara(): boolean {
+    return !!this.carta?.card_faces?.[1]?.image_uris && !this.carta?.image_uris;
+  }
+
+  get caraActual(): any {
+    return this.dobleCara ? this.carta.card_faces[this.cara] : this.carta;
+  }
+
+  /** Bloques de texto: uno por cara en cartas partidas o aventuras, uno solo en el resto. */
+  get bloques(): CardFace[] {
+    if (!this.carta) { return []; }
+    if (this.dobleCara) { return [this.carta.card_faces[this.cara]]; }
+    return this.carta.card_faces?.length ? this.carta.card_faces : [this.carta];
+  }
+
+  imagen(indice: number, tam: 'large' | 'png' = 'large'): string {
+    if (this.dobleCara) { return this.carta.card_faces[indice].image_uris[tam]; }
+    return this.carta?.image_uris?.[tam] ?? this.carta?.card_faces?.[0]?.image_uris?.[tam];
+  }
+
+  /** Ilustración sin marco de la cara visible, para el aura del fondo. */
+  get arte(): string | undefined {
+    const caras = this.carta?.card_faces;
+    return (this.dobleCara ? caras[this.cara]?.image_uris?.art_crop : null)
+      ?? this.carta?.image_uris?.art_crop ?? caras?.[0]?.image_uris?.art_crop;
+  }
+
+  get rareza(): string {
+    return RAREZAS[this.carta?.rarity] ?? this.carta?.rarity;
+  }
+
+  /** Texto de reglas en párrafos, con el texto recordatorio en cursiva como en la carta impresa. */
+  reglas(texto?: string): string {
+    if (!texto) { return ''; }
+    return texto
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .split('\n')
+      .map(p => `<p>${p.replace(/\(([^)]*)\)/g, '<i>($1)</i>')}</p>`)
+      .join('');
+  }
+
+  voltear(): void {
+    this.cara = this.cara ? 0 : 1;
+    this.tinte.set(this.tinte.deCarta(this.caraActual.colors?.length ? this.caraActual : this.carta));
+  }
+
+  ampliar(): void {
+    this.zoom?.nativeElement.showModal();
+  }
+
+  volver(): void {
+    this.location.back();
   }
 
   obtenerCarta(): void {
-    this.scryfallService.getCard(this.scryfall_id).subscribe(response => {
-      this.carta = response as Carta;
-      // this.carta.oracle_text = this.carta.oracle_text.replace(/\n/g, '<br>');
-      console.log("carta", this.carta);
-      this.obtenerSimbolo();
-      // this.cargando = false;
-      this.rellenarArrayGaleria(this.carta);
+    this.fallo = false;
+    const previa = this.previa;
+    this.previa = null;
+    if (previa?.id === this.scryfall_id && (previa.image_uris || previa.card_faces) && previa.rarity) {
+      this.carta = previa;
+      this.tinte.set(this.tinte.deCarta(previa));
+      return;
+    }
+    this.scryfallService.getCard(this.scryfall_id).subscribe({
+      next: response => {
+        this.carta = response as Carta;
+        this.tinte.set(this.tinte.deCarta(this.carta));
+      },
+      error: () => this.fallo = true
     });
   }
 
-  rellenarArrayGaleria(carta: Carta) {
-    let image_uri_arr = this.cartaService.getAllImageUris(carta);
-    for (let image_uri of image_uri_arr) {
-      this.galeria.push(new ImageItem({
-        src: this.cartaService.getBestImage(image_uri),
-        thumb: this.cartaService.getWorstImage(image_uri),
-      }));
-    }
-    if (this.galeria.length > 1) {
-      this._gallery.ref().setConfig({
-        thumbs: true
-      });
-    }
-  }
-
-  obtenerSimbolo(): void {
-    this.simboloService.getEdicion(this.carta.set).subscribe(response => {
-      this.simbolo_carta = response as Edicion;
-      this.cargando = false;
-    }, error => {
-      this.cargando = false;
+  obtenerAlbumes(): void {
+    const usuario = this.usuarioService.usuario;
+    if (!usuario?.username) { return; }
+    this.albumesService.getAllAlbumes(usuario.username).subscribe(response => {
+      this.albumes = (response as any[]).map(a => ({ id: a.id, nombre: a.nombre }));
     });
   }
 
-  obtenerAlbumes() {
-    this.albumesService.getAllAlbumes(this.usuarioService.usuario.username).subscribe(
-      response => {
-        for (let element of response) {
-          console.log(element);
-          this.albumes.set(element.id, element.nombre);
-        }
-      });
-  }
-
-  guardarCarta(): void {
-    Swal.fire({
-      title: 'Elige el album en el que guardarla',
-      input: 'select',
-      inputOptions: this.albumes,
-      inputPlaceholder: this.albumes.values[0],
-      showCancelButton: true,
-      inputValidator: function (value) {
-        return new Promise(function (resolve, reject) {
-          if (value !== '') {
-            resolve(null);
-          } else {
-            resolve('Debes seleccionar un album');
-          }
-        });
-      }
-    }).then((result) => {
-      if (result.isConfirmed) {
-        this.albumService.putCartaInAlbum(this.carta.id, result.value).subscribe(() => {
-          Swal.fire('Carta añadida', `La carta ${this.carta.name} ha sido añadida al album seleccionado correctamente`, 'success');
-        });
+  guardarEn(album: { id: string; nombre: string }): void {
+    this.guardando = true;
+    this.albumService.putCartaInAlbum(this.carta.id, +album.id).subscribe({
+      next: () => {
+        this.guardando = false;
+        this.menuAbierto = false;
+        this.aviso.mostrar(`Guardada en «${album.nombre}»`);
+      },
+      error: () => {
+        this.guardando = false;
+        this.aviso.mostrar('No se ha podido guardar. Inténtalo de nuevo.');
       }
     });
   }
 
   borrarCarta(): void {
     Swal.fire({
-      title: '¿Está seguro?',
-      text: 'Realmente quieres borrar a ' + this.carta.name,
-      icon: 'warning',
+      title: '¿Quitar esta carta del álbum?',
+      text: `${this.carta.name} saldrá del álbum. Puedes volver a guardarla cuando quieras.`,
       showCancelButton: true,
-      confirmButtonText: 'Borrar',
+      confirmButtonText: 'Quitar del álbum',
       cancelButtonText: 'Cancelar',
       reverseButtons: true
-    }).then((result) => {
-      alert("s")
+    }).then(result => {
       if (result.isConfirmed) {
-        alert("b")
-        this.albumService.deleteCarta(this.carta.local_id).subscribe(() => {
-          Swal.fire('Carta añadida', `La carta ${this.carta.name} ha sido añadida al album seleccionado correctamente`, 'success');
+        this.albumService.deleteCarta(this.id_carta).subscribe(() => {
+          this.aviso.mostrar(`${this.carta.name} ya no está en el álbum`);
+          this.location.back();
         });
       }
     });
+  }
+
+  @HostListener('document:click', ['$event'])
+  cerrarMenu(e: MouseEvent): void {
+    if (this.menuAbierto && !this.guardar?.nativeElement.contains(e.target as Node)) {
+      this.menuAbierto = false;
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  escape(): void {
+    this.menuAbierto = false;
   }
 }

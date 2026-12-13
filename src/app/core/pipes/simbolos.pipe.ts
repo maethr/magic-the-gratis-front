@@ -20,6 +20,7 @@ export class SimbolosPipe implements PipeTransform {
    */
 
   transform(value: string, ...args: unknown[]): string {
+    if (!value) { return ''; }
 
     let ocurrencias = value.match(/\{(.*?)\}/g);
     // Array con todas las ocurrencias de x carácteres entre {}
@@ -31,7 +32,7 @@ export class SimbolosPipe implements PipeTransform {
     // Tamaño por defecto 20px, si se pasa un argumento se usa ese
 
     if (ocurrencias) {
-      value = value.replace(' // ', '<span class="mx-1">|</span>');
+      value = value.replace(' // ', '<span class="separador-caras">/</span>');
       // Reemplaza los separadores de coste de maná
 
       for (let i = 0; i < ocurrencias.length; i++) {
@@ -51,7 +52,7 @@ export class SimbolosPipe implements PipeTransform {
                         src="${simbolo_enc.svg_uri}"
                         alt="${simbolo_enc.english}"
                         title="${simbolo_text}"
-                        class="" />`);
+                        class="simbolo-mana" />`);
           // Se reemplaza el simbolo por una imagen en el texto original
         }
       }
