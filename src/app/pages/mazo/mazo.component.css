@@ -208,3 +208,23 @@
 .ayuda-lista dd { margin: 0; color: var(--ceniza); }
 .ayuda-lista p { margin: .8rem 0 0; color: var(--ceniza); }
 @media (max-width: 640px) { .ayuda-lista dl > div { grid-template-columns: 1fr; gap: .2rem; } }
+
+.exportar { position: relative; }
+.exportar__menu {
+  position: absolute; z-index: 20; top: calc(100% + .4rem); right: 0; min-width: 16rem; display: grid; padding: .4rem;
+  border-radius: .9rem; background: var(--eter-hondo); box-shadow: 0 0 0 1px var(--linea), 0 1.2rem 2.5rem -1rem rgb(0 0 0 / .8);
+}
+.exportar__menu button { all: unset; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .6rem .8rem; border-radius: .6rem; }
+.exportar__menu button:hover, .exportar__menu button:focus-visible { background: rgb(238 231 215 / .07); }
+.exportar__menu small { color: var(--ceniza); }
+
+.tipos-mazo { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .3rem; font-size: var(--s-1); }
+.tipos-mazo li { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px dotted var(--linea); padding-bottom: .25rem; }
+.tipos-mazo span { color: var(--bruma); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tipos-mazo strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.mano-prueba { width: min(64rem, 96vw); }
+.mano-prueba__cartas { list-style: none; margin: 0; padding: .5rem 0 1rem; display: flex; flex-wrap: wrap; gap: .6rem; }
+.mano-prueba__cartas li { width: clamp(6.5rem, 12vw, 9rem); animation: robar .45s var(--curva) both; animation-delay: calc(var(--i) * 40ms); }
+.mano-prueba__cartas img { width: 100%; height: auto; border-radius: 4.5% / 3.2%; display: block; box-shadow: 0 .6rem 1.2rem -.6rem rgb(0 0 0 / .8); }
+@keyframes robar { from { transform: translateY(1.5rem) rotate(-3deg); opacity: 0; } }

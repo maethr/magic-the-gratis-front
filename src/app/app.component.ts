@@ -15,9 +15,14 @@ import { AvisoService } from './core/services/local/aviso.service';
       <app-header></app-header>
       <main class="lienzo" id="contenido">
         <router-outlet></router-outlet>
+        <app-pie></app-pie>
       </main>
       <app-puerta></app-puerta>
-      <div class="aviso" *ngIf="aviso.mensaje" role="status">{{ aviso.mensaje }}</div>
+      <div class="aviso" *ngIf="aviso.mensaje" role="status">
+        <span>{{ aviso.mensaje }}</span>
+        <button *ngIf="aviso.accion" type="button" class="aviso__accion" (click)="aviso.pulsar()">{{ aviso.accion.texto }}</button>
+      </div>
+
     </div>`
 })
 export class AppComponent {

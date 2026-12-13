@@ -1,0 +1,93 @@
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ArchidektService, CartaPopular, FORMATOS_ARCHIDEKT, MazoPopularDetalle, imagenScryfall } from 'src/app/core/services/data/archidekt.service';
+import { CopiasService } from 'src/app/core/services/data/copias.service';
+import { UsuarioService } from 'src/app/core/services/data/usuario.service';
+import { AvisoService } from 'src/app/core/services/local/aviso.service';
+import { Zona } from 'src/app/core/models/copia';
+
+interface Grupo { titulo: string; cartas: CartaPopular[]; total: number; }
+
+/** Orden y nombre en español de los tipos, como se agrupan en un mazo. */
+const TIPOS: [string, string][] = [
+  ['Creature', 'Criaturas'], ['Planeswalker', 'Planeswalkers'], ['Battle', 'Batallas'], ['Instant', 'Instantáneos'],
+  ['Sorcery', 'Conjuros'], ['Artifact', 'Artefactos'], ['Enchantment', 'Encantamientos'], ['Land', 'Tierras'],
+];
+
+@Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'app-mazo-popular',
+  templateUrl: './mazo-popular.component.html',
+  styleUrls: ['./mazo-popular.component.css']
+})
+export class MazoPopularComponent implements OnInit {
+  mazo: MazoPopularDetalle | null = null;
+  comandantes: CartaPopular[] = [];
+  grupos: Grupo[] = [];
+  banquillo: CartaPopular[] = [];
+  curva: { coste: string; n: number }[] = [];
+  maxCurva = 1;
+  total = 0;
+  error = false;
+  copiando = false;
+  img = imagenScryfall;
+
+  constructor(
+    private ruta: ActivatedRoute, private router: Router, private archidekt: ArchidektService,
+    private copias: CopiasService, public usuarios: UsuarioService, private aviso: AvisoService
+  ) { }
+
+  get formatoNombre(): string { return FORMATOS_ARCHIDEKT.find(f => f.id === this.mazo?.formato)?.nombre ?? 'Otro formato'; }
+
+  ngOnInit(): void {
+    this.archidekt.mazo(this.ruta.snapshot.paramMap.get('id')!).subscribe({
+      next: m => { this.mazo = m; this.ordenar(m); document.title = `${m.nombre} · Mazos populares`; },
+      error: () => this.error = true
+    });
+  }
+
+  private ordenar(m: MazoPopularDetalle): void {
+    this.comandantes = m.cartas.filter(c => c.zona === 'comandante');
+    this.banquillo = m.cartas.filter(c => c.zona === 'banquillo');
+    const principal = m.cartas.filter(c => c.zona === 'principal');
+    const usados = new Set<CartaPopular>();
+    this.grupos = TIPOS.map(([en, es]) => {
+      // Una carta va al primer grupo que le corresponde (una criatura artefacto va con las criaturas)
+      const cartas = principal.filter(c => !usados.has(c) && (c.tipos ?? []).includes(en)).sort((a, b) => a.coste - b.coste || a.nombre.localeCompare(b.nombre));
+      cartas.forEach(c => usados.add(c));
+      return { titulo: es, cartas, total: cartas.reduce((n, c) => n + c.cantidad, 0) };
+    }).filter(g => g.cartas.length);
+    const resto = principal.filter(c => !usados.has(c));
+    if (resto.length) { this.grupos.push({ titulo: 'Otras', cartas: resto, total: resto.reduce((n, c) => n + c.cantidad, 0) }); }
+    this.total = m.cartas.filter(c => c.zona !== 'banquillo').reduce((n, c) => n + c.cantidad, 0);
+    const cuenta = new Map<number, number>();
+    for (const c of [...principal, ...this.comandantes]) {
+      if ((c.tipos ?? []).includes('Land')) { continue; }
+      const k = Math.min(7, Math.floor(c.coste ?? 0));
+      cuenta.set(k, (cuenta.get(k) ?? 0) + c.cantidad);
+    }
+    this.curva = Array.from({ length: 8 }, (_, k) => ({ coste: k === 7 ? '7+' : String(k), n: cuenta.get(k) ?? 0 }));
+    this.maxCurva = Math.max(1, ...this.curva.map(c => c.n));
+  }
+
+  copiar(): void {
+    const m = this.mazo; if (!m || this.copiando) { return; }
+    if (!this.usuarios.logueado) { this.router.navigate(['/login'], { queryParams: { volver: this.router.url } }); return; }
+    this.copiando = true;
+    const clave = FORMATOS_ARCHIDEKT.find(f => f.id === m.formato)?.clave ?? 'libre';
+    const copias = m.cartas.map(c => ({
+      scryfallId: c.scryfallId, nombre: c.nombre, oracleId: c.oracleId, cantidad: c.cantidad,
+      acabado: c.foil ? 'foil' : 'normal', zona: c.zona as Zona
+    }));
+    this.copias.crearAlbum({ nombre: m.nombre.slice(0, 80), tipo: 'mazo', formato: clave, descripcion: `Copiado de Archidekt (${m.autor ?? 'anónimo'}): ${m.enlace}` }).subscribe({
+      next: nuevo => this.copias.lote(nuevo.id, copias as any).subscribe({
+        next: () => { this.aviso.mostrar(`«${m.nombre}» está en tus mazos`); this.router.navigate(['/mazo', nuevo.id]); },
+        error: () => { this.copiando = false; this.aviso.mostrar('El mazo se creó, pero no se pudieron añadir las cartas.'); }
+      }),
+      error: () => { this.copiando = false; this.aviso.mostrar('No se ha podido copiar el mazo.'); }
+    });
+  }
+
+  porId = (_: number, c: CartaPopular) => c.scryfallId + c.zona;
+}

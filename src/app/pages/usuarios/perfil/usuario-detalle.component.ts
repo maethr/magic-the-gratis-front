@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { Component, OnInit, ChangeDetectionStrategy, ElementRef, ViewChild } from '@angular/core';
 import { Subject, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
@@ -44,7 +45,8 @@ export class UsuarioDetalleComponent implements OnInit {
     private copias: CopiasService,
     private scryfall: ScryfallService,
     private aviso: AvisoService,
-    public prefs: PreferenciasService
+    public prefs: PreferenciasService,
+    private router: Router
   ) { }
 
   get avatar(): string | null { return urlAvatar(this.usuario?.avatar); }
@@ -90,6 +92,10 @@ export class UsuarioDetalleComponent implements OnInit {
   cambiar<K extends keyof Preferencias>(k: K, v: Preferencias[K]): void {
     this.prefs.cambiar({ [k]: v } as Partial<Preferencias>);
     this.aviso.mostrar('Guardado');
+  }
+
+  salir(): void {
+    this.usuarioService.logout().subscribe({ complete: () => { this.router.navigate(['/']); this.aviso.mostrar('Sesión cerrada. Hasta pronto.'); }, error: () => this.router.navigate(['/']) });
   }
 
   restablecer(): void { this.prefs.restablecer(); this.aviso.mostrar('Ajustes restablecidos'); }

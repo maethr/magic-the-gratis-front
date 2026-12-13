@@ -36,6 +36,7 @@
 .perfil__cifra { font: 400 var(--s4)/1 var(--f-titulo); font-variant-numeric: lining-nums; }
 .perfil__cifra a { color: inherit; text-decoration: none; }
 .perfil__cifra a:hover, .perfil__cifra a:focus-visible { color: var(--tinte); }
+button.enlace-sutil { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .enlace-sutil { align-self: center; color: var(--bruma); text-decoration: underline; text-underline-offset: .2em; }
 .enlace-sutil:hover { color: var(--pergamino); }
 

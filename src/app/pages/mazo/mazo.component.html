@@ -20,7 +20,18 @@
     </div>
     <div class="acciones">
       <a class="boton boton--fantasma" [routerLink]="['/album', id, 'config']">Opciones</a>
-      <button class="boton boton--fantasma" type="button" (click)="copiarLista()" [disabled]="!lineas.length">Copiar lista</button>
+      <button class="boton boton--fantasma" type="button" (click)="abrirMano()" [disabled]="!en('principal').length">Mano de prueba</button>
+      <div class="exportar">
+        <button class="boton boton--fantasma" type="button" (click)="verExportar = !verExportar" [attr.aria-expanded]="verExportar" [disabled]="!lineas.length">Exportar</button>
+        <div class="exportar__menu" *ngIf="verExportar" role="menu">
+          <button type="button" role="menuitem" (click)="copiarLista(); verExportar = false">Copiar lista <small>Arena, Moxfield, Archidekt</small></button>
+          <button type="button" role="menuitem" (click)="exportar('arena')">Descargar .txt <small>con edición y número</small></button>
+          <button type="button" role="menuitem" (click)="exportar('mtgo')">MTGO <small>.txt</small></button>
+          <button type="button" role="menuitem" (click)="exportar('cockatrice')">Cockatrice <small>.cod</small></button>
+          <button type="button" role="menuitem" (click)="exportar('xmage')">XMage <small>.dck</small></button>
+          <button type="button" role="menuitem" (click)="exportar('csv')">Hoja de cálculo <small>.csv</small></button>
+        </div>
+      </div>
       <a class="boton boton--fantasma" [routerLink]="['/imprimir', id]" [class.desactivado]="!lineas.length">Imprimir</a>
       <button class="boton boton--fantasma" type="button" (click)="abrirDuplicar()" [disabled]="!lineas.length">Duplicar</button>
       <button class="boton" type="button" (click)="abrirPegar()">Pegar lista</button>
@@ -69,6 +80,14 @@
             <span class="curva__cmc">{{ c.cmc }}</span>
           </li>
         </ol>
+        <h2 *ngIf="tipos.length">Tipos</h2>
+        <ul class="tipos-mazo" *ngIf="tipos.length">
+          <li *ngFor="let t of tipos"><span>{{ t.grupo }}</span><strong>{{ t.n }}</strong></li>
+        </ul>
+        <h2 *ngIf="masCaras.length">Las más caras</h2>
+        <ul class="tipos-mazo" *ngIf="masCaras.length">
+          <li *ngFor="let c of masCaras"><span>{{ c.nombre }}</span><strong>{{ c.precio | number:'1.2-2':'es' }} €</strong></li>
+        </ul>
         <h2 *ngIf="colores.length">Colores</h2>
         <div class="reparto" *ngIf="colores.length">
           <span *ngFor="let c of colores" [style.flex]="c.n" [attr.data-c]="c.c" [attr.title]="(c.n * 100 | number:'1.0-0') + ' %'"></span>
@@ -123,8 +142,14 @@
                   <span class="fila__mandos">
                     <button type="button" (click)="sumar(fila, -1)" [attr.aria-label]="'Una ' + fila.nombre + ' menos'">−</button>
                     <button type="button" (click)="sumar(fila, 1)" [attr.aria-label]="'Una ' + fila.nombre + ' más'">+</button>
-                    <select [ngModel]="z.valor" (ngModelChange)="mover(fila, $event)" [attr.aria-label]="'Zona de ' + fila.nombre">
-                      <option *ngFor="let o of zonasDelFormato" [value]="o.valor">{{ o.nombre }}</option>
+                    <select #sel (change)="moverDesde(fila, sel.value); sel.value = 'aqui'" [attr.aria-label]="'Mover ' + fila.nombre">
+                      <option value="aqui" selected>{{ z.nombre }}</option>
+                      <ng-container *ngFor="let o of zonasDelFormato">
+                        <ng-container *ngIf="o.valor !== z.valor">
+                          <option *ngIf="fila.cantidad > 1" [value]="'una:' + o.valor">Una a {{ o.nombre.toLowerCase() }}</option>
+                          <option [value]="'todas:' + o.valor">{{ fila.cantidad > 1 ? 'Todas' : 'Pasar' }} a {{ o.nombre.toLowerCase() }}</option>
+                        </ng-container>
+                      </ng-container>
                     </select>
                   </span>
                 </li>
@@ -241,4 +266,23 @@
       <button type="submit" class="boton" [disabled]="duplicando || !copiaNombre.trim()">{{ duplicando ? 'Duplicando…' : 'Crear la copia' }}</button>
     </div>
   </form>
+</dialog>
+
+<dialog #manoD class="crear mano-prueba" aria-labelledby="t-mano" (click)="$event.target === manoD ? manoD.close() : null">
+  <div class="crear__caja">
+    <h2 id="t-mano">Mano de prueba</h2>
+    <p class="crear__ayuda">
+      {{ mulligans ? 'Mulligan ' + mulligans + ': ' : '' }}{{ mano.length }} cartas, {{ tierrasEnMano }} {{ tierrasEnMano === 1 ? 'tierra' : 'tierras' }}.
+      Quedan {{ biblioteca.length }} en la biblioteca{{ turno ? '; has robado ' + turno : '' }}.
+    </p>
+    <ul class="mano-prueba__cartas">
+      <li *ngFor="let c of mano; let i = index" [style.--i]="i"><img [src]="imagen(c)" [alt]="c.name" width="146" height="204"></li>
+    </ul>
+    <div class="acciones">
+      <button type="button" class="boton" (click)="robar()" [disabled]="!biblioteca.length">Robar una</button>
+      <button type="button" class="boton boton--fantasma" (click)="nuevaMano()">Mulligan</button>
+      <button type="button" class="boton boton--fantasma" (click)="nuevaMano(true)">Barajar de nuevo</button>
+      <button type="button" class="boton boton--fantasma" (click)="manoD.close()">Cerrar</button>
+    </div>
+  </div>
 </dialog>

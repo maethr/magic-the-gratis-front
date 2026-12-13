@@ -68,6 +68,27 @@
     </ul>
   </section>
 
+  <section class="franja" aria-labelledby="t-populares" *ngIf="populares.length">
+    <header class="franja__cabeza">
+      <div>
+        <h2 id="t-populares">Mazos populares de Commander</h2>
+        <p>Los más vistos en Archidekt. Cópialos a tu colección y móntalos en proxies.</p>
+      </div>
+      <div class="franja__nav">
+        <button type="button" class="flecha" (click)="desplazar(rielP, -1)" aria-label="Anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+        <button type="button" class="flecha" (click)="desplazar(rielP, 1)" aria-label="Siguientes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+        <a class="boton boton--fantasma" routerLink="/mazos-populares">Ver todos</a>
+      </div>
+    </header>
+    <div class="riel riel--mazos" #rielP>
+      <a *ngFor="let m of populares" class="mazo-riel" [routerLink]="['/mazos-populares', m.id]">
+        <img [src]="m.imagen" alt="" loading="lazy" width="320" height="234">
+        <strong>{{ m.nombre }}</strong>
+        <span>{{ m.autor }}</span>
+      </a>
+    </div>
+  </section>
+
   <section class="franja" aria-labelledby="t-novedades" *ngIf="edicion">
     <header class="franja__cabeza">
       <img class="franja__icono simbolo-edicion" [src]="edicion.icon_svg_uri" alt="" width="40" height="40">

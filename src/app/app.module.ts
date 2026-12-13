@@ -42,6 +42,8 @@ import { EdicionPipe } from './core/pipes/edicion.pipe';
 import { SimbolosPipe } from './core/pipes/simbolos.pipe';
 import { SimbolosService } from './core/services/scryfall/simbolos.service';
 import { BotonGoogleComponent } from './layout/components/boton-google/boton-google.component';
+import { PopularesComponent } from './pages/populares/populares.component';
+import { MazoPopularComponent } from './pages/populares/mazo-popular.component';
 import { EdicionesComponent } from './pages/ediciones/ediciones.component';
 import { ImprimirComponent } from './pages/imprimir/imprimir.component';
 import { CartaMiniComponent } from './layout/components/carta-mini/carta-mini.component';
@@ -63,6 +65,8 @@ const routes: Routes = [
   { path: 'home', redirectTo: '', pathMatch: 'full' },
   { path: 'login', component: LoginComponent, title: 'Entrar · Magic the Gratis' },
   { path: 'crearCuenta', component: CrearPerfilComponent, title: 'Crear cuenta · Magic the Gratis' },
+  { path: 'mazos-populares', component: PopularesComponent, title: 'Mazos populares · Magic the Gratis' },
+  { path: 'mazos-populares/:id', component: MazoPopularComponent },
   { path: 'ediciones', component: EdicionesComponent, title: 'Ediciones · Magic the Gratis' },
   { path: 'buscar', component: BuscadorComponent },
   { path: 'buscar/:tipo/:txt', component: BuscadorComponent },
@@ -130,6 +134,8 @@ export function initializeApp(simbolosService: SimbolosService, usuarios: Usuari
     CartaMiniComponent,
     ImprimirComponent,
     EdicionesComponent,
+    PopularesComponent,
+    MazoPopularComponent,
     BotonGoogleComponent,
     BuscadorAvanzadoComponent,
     LaminaDirective,

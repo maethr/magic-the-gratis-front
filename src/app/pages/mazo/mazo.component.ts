@@ -24,6 +24,7 @@ interface Hueco { linea: LineaMazo; i: number; }
 })
 export class MazoComponent implements OnInit {
 
+  @ViewChild('manoD') manoDlg!: ElementRef<HTMLDialogElement>;
   @ViewChild('pegar') pegar!: ElementRef<HTMLDialogElement>;
   @ViewChild('artes') artesDlg!: ElementRef<HTMLDialogElement>;
   @ViewChild('duplicar') duplicarDlg!: ElementRef<HTMLDialogElement>;
@@ -130,6 +131,7 @@ export class MazoComponent implements OnInit {
   total = 0;
 
   private recalcular(): void {
+    this.calcularEstadisticas();
     this.avisos = validar(this.lineas, this.f);
     this.total = this.suma(this.en('principal')) + (this.f.comandante ? this.suma(this.en('comandante')) : 0);
     this.vista = this.zonas.map(zona => ({ zona, n: this.suma(this.en(zona.valor)), grupos: this.filas(zona.valor) })).filter(v => v.n > 0);
@@ -222,16 +224,57 @@ export class MazoComponent implements OnInit {
     l.copia.cantidad = Math.max(0, nueva);
     if (nueva <= 0) { this.lineas = this.lineas.filter(x => x !== l); }
     this.recalcular();
-    this.copias.editar(l.copia.id, { cantidad: Math.max(0, nueva) }).subscribe({ error: () => { this.aviso.mostrar('No se ha podido guardar.'); this.cargar(); } });
+    this.copias.editar(l.copia.id, { cantidad: Math.max(0, nueva) }).subscribe({
+      next: () => {
+        if (nueva > 0) { return; }
+        // Al quitar la última copia de una impresión, se puede deshacer
+        const c = l.copia;
+        this.aviso.conDeshacer(`${f.nombre} fuera del mazo`, () => this.copias.lote(this.id, [{
+          scryfallId: c.scryfallId, nombre: c.nombre ?? l.carta.name, oracleId: c.oracleId, cantidad: 1, zona: c.zona, acabado: c.acabado
+        } as Partial<Copia>]).subscribe(() => this.cargar(() => this.aviso.mostrar(`${f.nombre} ha vuelto`))));
+      },
+      error: () => { this.aviso.mostrar('No se ha podido guardar.'); this.cargar(); }
+    });
   }
 
-  mover(f: Fila, zona: Zona): void {
-    for (const l of f.lineas) {
-      l.copia.zona = zona;
-      this.copias.editar(l.copia.id, { zona }).subscribe();
-    }
+  /** El desplegable de zona de cada fila: «todas a X» o «una a X». */
+  moverDesde(f: Fila, valor: string): void {
+    const [cuantas, zona] = valor.split(':') as ['todas' | 'una', Zona];
+    if (zona === f.zona) { return; }
+    if (cuantas === 'una' && f.cantidad > 1) { this.moverUna(f, zona); } else { this.mover(f, zona); }
+  }
+
+  mover(f: Fila, zona: Zona, deshacible = true): void {
+    const antes = f.zona;
+    const ops = f.lineas.map(l => { l.copia.zona = zona; return this.copias.editar(l.copia.id, { zona }); });
     this.recalcular();
-    this.aviso.mostrar(`${f.nombre} en ${this.zonas.find(z => z.valor === zona)?.nombre.toLowerCase()}`);
+    concat(...ops).pipe(toArray()).subscribe({
+      next: () => {
+        const nombre = this.zonas.find(z => z.valor === zona)?.nombre.toLowerCase();
+        if (deshacible) {
+          this.aviso.conDeshacer(`${f.nombre} en ${nombre}`, () => { const g = this.filaDe(f.nombre, zona); if (g) { this.mover(g, antes, false); } });
+        }
+      },
+      error: () => { this.aviso.mostrar('No se ha podido mover.'); this.cargar(); }
+    });
+  }
+
+  /** Pasa una sola copia a otra zona (p. ej. 1 de 4 al banquillo). */
+  moverUna(f: Fila, zona: Zona): void {
+    const l = f.lineas[f.lineas.length - 1];
+    const op = l.copia.cantidad > 1 ? this.copias.editar(l.copia.id, { zona, separar: 1 } as any) : this.copias.editar(l.copia.id, { zona });
+    op.subscribe({
+      next: () => this.cargar(() => {
+        const nombre = this.zonas.find(z => z.valor === zona)?.nombre.toLowerCase();
+        this.aviso.conDeshacer(`Una ${f.nombre} en ${nombre}`, () => { const g = this.filaDe(f.nombre, zona); if (g) { this.moverUna(g, f.zona); } });
+      }),
+      error: () => this.aviso.mostrar('No se ha podido mover.')
+    });
+  }
+
+  private filaDe(nombre: string, zona: Zona): Fila | null {
+    for (const v of this.vista) { if (v.zona.valor !== zona) { continue; } for (const g of v.grupos) { const f = g.filas.find(x => x.nombre === nombre); if (f) { return f; } } }
+    return null;
   }
 
   buscarCarta(): void { this.escribir.next(this.busqueda); }
@@ -307,17 +350,103 @@ export class MazoComponent implements OnInit {
     });
   }
 
-  copiarLista(): void {
-    // Una línea por impresión: así se conservan las ilustraciones al pegarla en Moxfield, Archidekt o aquí
-    const bloque = (z: string) => this.en(z)
-      .map(l => `${l.copia.cantidad} ${l.carta.name} (${(l.carta.set ?? '').toUpperCase()}) ${l.carta.collector_number}${l.copia.acabado === 'foil' ? ' *F*' : ''}`)
-      .join('\n');
+  private bloque(z: string, linea: (l: LineaMazo) => string): string { return this.en(z).map(linea).join('\n'); }
+  private arena = (l: LineaMazo) => `${l.copia.cantidad} ${l.carta.name} (${(l.carta.set ?? '').toUpperCase()}) ${l.carta.collector_number}${l.copia.acabado === 'foil' ? ' *F*' : ''}`;
+
+  /** Texto con edición y número: lo leen Arena, Moxfield, Archidekt y esta misma web. */
+  textoArena(): string {
     const partes: string[] = [];
-    if (this.en('comandante').length) { partes.push('Commander\n' + bloque('comandante')); }
-    if (this.en('companero').length) { partes.push('Companion\n' + bloque('companero')); }
-    partes.push((partes.length ? 'Deck\n' : '') + bloque('principal'));
-    if (this.en('banquillo').length) { partes.push('Sideboard\n' + bloque('banquillo')); }
-    navigator.clipboard.writeText(partes.join('\n\n')).then(() => this.aviso.mostrar('Lista copiada. Pégala en Arena, Moxfield o donde quieras.'));
+    if (this.en('comandante').length) { partes.push('Commander\n' + this.bloque('comandante', this.arena)); }
+    if (this.en('companero').length) { partes.push('Companion\n' + this.bloque('companero', this.arena)); }
+    partes.push((partes.length ? 'Deck\n' : '') + this.bloque('principal', this.arena));
+    if (this.en('banquillo').length) { partes.push('Sideboard\n' + this.bloque('banquillo', this.arena)); }
+    return partes.join('\n\n');
+  }
+
+  copiarLista(): void {
+    navigator.clipboard.writeText(this.textoArena()).then(() => this.aviso.mostrar('Lista copiada. Pégala en Arena, Moxfield o donde quieras.'));
+  }
+
+  verExportar = false;
+  /** Descarga la lista en el formato de cada programa. */
+  exportar(tipo: 'arena' | 'mtgo' | 'cockatrice' | 'xmage' | 'csv'): void {
+    this.verExportar = false;
+    const nombre = (this.mazo?.nombre ?? 'mazo').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'mazo';
+    const principal = [...this.en('comandante'), ...this.en('companero'), ...this.en('principal')];
+    const sumados = (ls: LineaMazo[]) => {
+      const m = new Map<string, number>();
+      for (const l of ls) { m.set(l.carta.name, (m.get(l.carta.name) ?? 0) + l.copia.cantidad); }
+      return [...m];
+    };
+    const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    let texto = '', ext = 'txt', mime = 'text/plain';
+    if (tipo === 'arena') { texto = this.textoArena(); }
+    if (tipo === 'mtgo') {
+      // MTGO: principal, línea en blanco y banquillo; solo nombres
+      texto = sumados(principal).map(([n, c]) => `${c} ${n}`).join('\r\n');
+      const sb = sumados(this.en('banquillo'));
+      if (sb.length) { texto += '\r\n\r\n' + sb.map(([n, c]) => `${c} ${n}`).join('\r\n'); }
+    }
+    if (tipo === 'cockatrice') {
+      ext = 'cod'; mime = 'application/xml';
+      const zona = (n: string, ls: LineaMazo[]) => `  <zone name="${n}">\n${sumados(ls).map(([x, c]) => `    <card number="${c}" name="${esc(x)}"/>`).join('\n')}\n  </zone>`;
+      texto = `<?xml version="1.0" encoding="UTF-8"?>\n<cockatrice_deck version="1">\n  <deckname>${esc(nombre)}</deckname>\n${zona('main', principal)}\n${zona('side', this.en('banquillo'))}\n</cockatrice_deck>\n`;
+    }
+    if (tipo === 'xmage') {
+      ext = 'dck';
+      const linea = (pre: string) => (l: LineaMazo) => `${pre}${l.copia.cantidad} [${(l.carta.set ?? '').toUpperCase()}:${l.carta.collector_number}] ${l.carta.name}`;
+      texto = [`NAME:${nombre}`, ...principal.map(linea('')), ...this.en('banquillo').map(linea('SB: '))].join('\n');
+    }
+    if (tipo === 'csv') {
+      ext = 'csv'; mime = 'text/csv';
+      const q = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      texto = ['Cantidad,Nombre,Edicion,Numero,Acabado,Zona', ...this.lineas.map(l =>
+        [l.copia.cantidad, q(l.carta.name), (l.carta.set ?? '').toUpperCase(), q(l.carta.collector_number), l.copia.acabado, l.copia.zona].join(','))].join('\n');
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([texto], { type: mime + ';charset=utf-8' }));
+    a.download = `${nombre}.${ext}`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  // ---------- Mano de prueba ----------
+  biblioteca: any[] = [];
+  mano: any[] = [];
+  mulligans = 0;
+  turno = 0;
+
+  abrirMano(): void { this.nuevaMano(true); this.manoDlg.nativeElement.showModal(); }
+
+  /** Baraja el principal (sin comandante) y roba siete. */
+  nuevaMano(reiniciar = false): void {
+    if (reiniciar) { this.mulligans = 0; } else { this.mulligans++; }
+    this.turno = 0;
+    this.biblioteca = this.en('principal').flatMap(l => Array.from({ length: l.copia.cantidad }, () => l.carta));
+    for (let i = this.biblioteca.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [this.biblioteca[i], this.biblioteca[j]] = [this.biblioteca[j], this.biblioteca[i]];
+    }
+    this.mano = this.biblioteca.splice(0, 7);
+  }
+
+  robar(): void { const c = this.biblioteca.shift(); if (c) { this.mano = [...this.mano, c]; this.turno++; } }
+
+  get tierrasEnMano(): number { return this.mano.filter(c => grupoDe(c) === 'Tierras').length; }
+
+  // ---------- Estadísticas ----------
+  tipos: { grupo: string; n: number }[] = [];
+  masCaras: { nombre: string; precio: number }[] = [];
+
+  private calcularEstadisticas(): void {
+    const m = new Map<string, number>();
+    for (const l of [...this.en('principal'), ...this.en('comandante')]) { const g = grupoDe(l.carta); m.set(g, (m.get(g) ?? 0) + l.copia.cantidad); }
+    this.tipos = GRUPOS.filter(g => m.get(g)).map(g => ({ grupo: g, n: m.get(g)! }));
+    const porNombre = new Map<string, number>();
+    for (const l of this.lineas) {
+      const p = precio(l.carta, l.copia.acabado);
+      if (p != null) { porNombre.set(l.carta.name, Math.max(porNombre.get(l.carta.name) ?? 0, p)); }
+    }
+    this.masCaras = [...porNombre].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([nombre, precio]) => ({ nombre, precio }));
   }
 
   // ---------- Formato y copias del mazo ----------

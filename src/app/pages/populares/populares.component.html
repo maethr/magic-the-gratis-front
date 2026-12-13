@@ -1,0 +1,48 @@
+<section class="pagina populares">
+  <header class="cabecera">
+    <div>
+      <h1 class="cabecera__titulo">Mazos populares</h1>
+      <p class="cabecera__sub">Los mazos más vistos de la comunidad de Archidekt. Ábrelos, mira sus cartas y cópialos a tu colección para cambiar artes o imprimir proxies.</p>
+    </div>
+  </header>
+
+  <div class="populares__mandos">
+    <div class="segmentos" role="radiogroup" aria-label="Formato">
+      <ng-container *ngFor="let f of formatos">
+        <input type="radio" name="formato" [id]="'pf-' + f.id" [checked]="formato === f.id" (change)="ir({ formato: f.id })">
+        <label [for]="'pf-' + f.id">{{ f.nombre }}</label>
+      </ng-container>
+    </div>
+    <form class="populares__buscar" (submit)="$event.preventDefault(); ir({})">
+      <label class="solo-lector" for="pq">Buscar mazos por nombre</label>
+      <input id="pq" class="entrada" type="search" name="q" [(ngModel)]="texto" placeholder="Comandante o arquetipo: Atraxa, elfos…">
+      <select class="selector" [ngModel]="orden" name="orden" (ngModelChange)="ir({ orden: $event })" aria-label="Orden">
+        <option value="-viewCount">Más vistos</option>
+        <option value="-updatedAt">Actualizados hace poco</option>
+      </select>
+    </form>
+  </div>
+
+  <p class="populares__estado" *ngIf="error">Archidekt no responde ahora mismo. Vuelve a intentarlo en un rato.</p>
+  <p class="populares__estado" *ngIf="!cargando && !error && !mazos.length">Ningún mazo público con «{{ texto }}» en {{ nombreFormato(formato) }}. Prueba con otro nombre o formato.</p>
+
+  <ul class="rejilla-mazos" [class.rejilla-mazos--cargando]="cargando">
+    <li *ngFor="let m of mazos; trackBy: porId">
+      <a class="mazo-pop" [routerLink]="['/mazos-populares', m.id]">
+        <span class="mazo-pop__arte"><img *ngIf="m.imagen" [src]="m.imagen" alt="" loading="lazy" width="320" height="234"></span>
+        <span class="mazo-pop__pips" [innerHTML]="pips(m) | simbolos:'18px'"></span>
+        <strong class="mazo-pop__nombre">{{ m.nombre }}</strong>
+        <span class="mazo-pop__meta">{{ m.cartas }} cartas<ng-container *ngIf="m.autor"> · de {{ m.autor }}</ng-container></span>
+        <span class="mazo-pop__etiquetas" *ngIf="m.etiquetas.length"><em class="etiqueta" *ngFor="let e of m.etiquetas">{{ e }}</em></span>
+      </a>
+    </li>
+  </ul>
+
+  <nav class="paginas" *ngIf="pagina > 1 || hayMas" aria-label="Páginas">
+    <button type="button" class="boton boton--fantasma" [disabled]="pagina <= 1" (click)="ir({ p: pagina - 1 })">Anteriores</button>
+    <span>Página {{ pagina }}</span>
+    <button type="button" class="boton boton--fantasma" [disabled]="!hayMas || pagina >= 15" (click)="ir({ p: pagina + 1 })">Siguientes</button>
+  </nav>
+
+  <p class="populares__fuente">Datos públicos de <a href="https://archidekt.com" rel="noopener" target="_blank">Archidekt</a>, que no tiene relación con esta web. Cada mazo es obra de su autor.</p>
+</section>

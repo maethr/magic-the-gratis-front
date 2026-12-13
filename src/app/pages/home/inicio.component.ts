@@ -1,3 +1,4 @@
+import { ArchidektService, MazoPopular } from 'src/app/core/services/data/archidekt.service';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -70,7 +71,8 @@ export class InicioComponent implements OnInit, OnDestroy {
     private router: Router,
     private http: HttpClient,
     public usuarios: UsuarioService,
-    public tinte: TinteService
+    public tinte: TinteService,
+    private archidekt: ArchidektService
   ) { }
 
   get nombre(): string {
@@ -78,7 +80,10 @@ export class InicioComponent implements OnInit, OnDestroy {
     return u?.nombre || u?.username || '';
   }
 
+  populares: MazoPopular[] = [];
+
   ngOnInit(): void {
+    this.archidekt.mazos(3).subscribe({ next: r => this.populares = r.mazos.filter(m => m.imagen).slice(0, 12), error: () => { /* sin franja */ } });
     this.cargarDelDia();
     this.cargarNovedades();
     this.buscarCartas(`f:standard ${SIN_RAREZAS}`, 'eur').subscribe(c => this.cotizadas = c.filter(x => x.prices?.eur).slice(0, 12));

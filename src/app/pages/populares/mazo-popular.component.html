@@ -1,0 +1,72 @@
+<section class="pagina detalle-pop" *ngIf="mazo; else cargandoTpl">
+  <header class="detalle-pop__cabeza">
+    <img *ngIf="mazo.imagen" class="detalle-pop__fondo" [src]="mazo.imagen" alt="" aria-hidden="true">
+    <div class="detalle-pop__texto">
+      <a class="detalle-pop__volver" routerLink="/mazos-populares">Mazos populares</a>
+      <h1 class="cabecera__titulo">{{ mazo.nombre }}</h1>
+      <p class="cabecera__sub">{{ formatoNombre }} · {{ total }} cartas<ng-container *ngIf="mazo.autor"> · de {{ mazo.autor }}</ng-container> · {{ mazo.vistas | number:'1.0-0':'es' }} visitas en Archidekt</p>
+      <div class="acciones">
+        <button type="button" class="boton" (click)="copiar()" [disabled]="copiando">{{ copiando ? 'Copiando…' : (usuarios.logueado ? 'Copiar a mis mazos' : 'Entra para copiarlo') }}</button>
+        <a class="boton boton--fantasma" [href]="mazo.enlace" target="_blank" rel="noopener">Ver en Archidekt</a>
+      </div>
+      <p class="detalle-pop__nota">Al copiarlo tendrás tu propia versión: podrás cambiar artes, ver qué cartas te faltan e imprimirlo en proxies.</p>
+    </div>
+  </header>
+
+  <div class="detalle-pop__cuerpo">
+    <aside class="detalle-pop__lado">
+      <section *ngIf="comandantes.length">
+        <h2 class="detalle-pop__h2">{{ comandantes.length > 1 ? 'Comandantes' : 'Comandante' }}</h2>
+        <a *ngFor="let c of comandantes" class="detalle-pop__comandante" [routerLink]="['/carta', c.scryfallId]">
+          <img appLamina [src]="img(c.scryfallId)" [alt]="c.nombre" width="488" height="680" loading="lazy">
+        </a>
+      </section>
+      <section aria-labelledby="t-curva">
+        <h2 class="detalle-pop__h2" id="t-curva">Coste de las cartas</h2>
+        <ol class="curva" aria-label="Cartas por coste de maná, sin tierras">
+          <li *ngFor="let k of curva" [attr.aria-label]="k.n + ' de coste ' + k.coste">
+            <span class="curva__barra" [style.height.%]="k.n / maxCurva * 100"><span>{{ k.n || '' }}</span></span>
+            <span class="curva__coste">{{ k.coste }}</span>
+          </li>
+        </ol>
+      </section>
+      <section *ngIf="mazo.descripcion">
+        <h2 class="detalle-pop__h2">Lo que cuenta su autor</h2>
+        <p class="detalle-pop__descripcion">{{ mazo.descripcion }}</p>
+      </section>
+    </aside>
+
+    <div class="detalle-pop__lista">
+      <section *ngFor="let g of grupos" class="grupo">
+        <h2 class="detalle-pop__h2">{{ g.titulo }} <span>{{ g.total }}</span></h2>
+        <ul class="grupo__cartas">
+          <li *ngFor="let c of g.cartas; trackBy: porId">
+            <a [routerLink]="['/carta', c.scryfallId]" [title]="c.nombre">
+              <img [src]="img(c.scryfallId, 'small')" [alt]="c.nombre" width="146" height="204" loading="lazy">
+              <span class="grupo__n" *ngIf="c.cantidad > 1">×{{ c.cantidad }}</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+      <section *ngIf="banquillo.length" class="grupo">
+        <h2 class="detalle-pop__h2">Banquillo <span>{{ banquillo.length }}</span></h2>
+        <ul class="grupo__cartas">
+          <li *ngFor="let c of banquillo; trackBy: porId">
+            <a [routerLink]="['/carta', c.scryfallId]" [title]="c.nombre"><img [src]="img(c.scryfallId, 'small')" [alt]="c.nombre" width="146" height="204" loading="lazy"><span class="grupo__n" *ngIf="c.cantidad > 1">×{{ c.cantidad }}</span></a>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+
+<ng-template #cargandoTpl>
+  <section class="pagina">
+    <p *ngIf="!error" class="detalle-pop__nota">Abriendo el mazo…</p>
+    <ng-container *ngIf="error">
+      <h1 class="cabecera__titulo">Este mazo no está disponible</h1>
+      <p class="cabecera__sub">Puede que su autor lo haya hecho privado o que Archidekt no responda ahora mismo.</p>
+      <a class="boton boton--fantasma" routerLink="/mazos-populares">Ver otros mazos</a>
+    </ng-container>
+  </section>
+</ng-template>

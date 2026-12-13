@@ -40,6 +40,16 @@
       </div>
 
       <div class="ajuste">
+        <span>Borde negro de corte</span>
+        <div class="segmentos" role="radiogroup" aria-label="Borde negro de corte">
+          <ng-container *ngFor="let b of sangrados">
+            <input type="radio" [id]="'b-' + b.v" name="sangre" [value]="b.v" [(ngModel)]="sangrado" (ngModelChange)="componer()"><label [for]="'b-' + b.v">{{ b.es }}</label>
+          </ng-container>
+        </div>
+        <small class="ajuste__ayuda">Si el corte se desvía un poco, queda negro en vez de un filo blanco.</small>
+      </div>
+
+      <div class="ajuste">
         <span>Calidad de imagen</span>
         <div class="segmentos" role="radiogroup" aria-label="Calidad">
           <input type="radio" id="c-l" name="cal" value="large" [(ngModel)]="calidad" (ngModelChange)="cambiarCalidad()"><label for="c-l">Buena, más rápida</label>
@@ -50,23 +60,27 @@
       <label class="casilla"><input type="checkbox" [(ngModel)]="marcas" (ngModelChange)="componer()"> Marcas de corte</label>
       <label class="casilla" *ngIf="hayBanquillo"><input type="checkbox" [(ngModel)]="banquillo" (ngModelChange)="componer()"> Incluir el banquillo</label>
       <label class="casilla" *ngIf="hayBasicas"><input type="checkbox" [(ngModel)]="basicas" (ngModelChange)="componer()"> Incluir tierras básicas</label>
-      <label class="casilla" *ngIf="hayTraseras"><input type="checkbox" [(ngModel)]="traseras" (ngModelChange)="componer()"> Reverso de las cartas de doble cara</label>
+      <label class="casilla"><input type="checkbox" [(ngModel)]="dorsos" (ngModelChange)="componer()"> Hojas de dorsos para imprimir a doble cara</label>
+      <small class="ajuste__ayuda" *ngIf="dorsos">Tras cada hoja va la de sus dorsos, en espejo. En la impresora elige «doble cara, giro por el lado largo». Las cartas de doble cara llevan detrás su otra cara.</small>
+      <label class="casilla" *ngIf="hayFichas"><input type="checkbox" [(ngModel)]="fichas" (ngModelChange)="cambiarFichas()"> Incluir las fichas que crean tus cartas</label>
+      <label class="casilla" *ngIf="hayTraseras && !dorsos"><input type="checkbox" [(ngModel)]="traseras" (ngModelChange)="componer()"> La otra cara de las cartas de doble cara, como carta aparte</label>
 
       <button class="boton ajustes__imprimir" type="button" (click)="imprimir()" [disabled]="!total || cargando || preparando">{{ preparando ? 'Preparando imágenes…' : 'Imprimir ' + hojas.length + (hojas.length === 1 ? ' hoja' : ' hojas') }}</button>
+      <button class="boton boton--fantasma ajustes__imprimir" type="button" (click)="descargarPdf()" [disabled]="!total || cargando || !!generandoPdf">{{ generandoPdf ? 'Creando PDF… ' + generandoPdf + ' %' : 'Descargar PDF' }}</button>
       <p class="ajustes__nota">Para jugar en casa o probar un mazo. Imprime en papel de 120 g o más y enfúndalas delante de una carta común.</p>
     </aside>
 
     <div class="hojas" [attr.data-papel]="papel">
       <p class="cargando no-imprimir" *ngIf="cargando">Preparando las hojas…</p>
-      <div class="hoja" *ngFor="let h of hojas; let n = index; trackBy: porIndice" [class.hoja--marcas]="marcas" [style.--sep.mm]="separacion">
+      <div class="hoja" *ngFor="let h of hojas; let n = index; trackBy: porIndice" [class.hoja--marcas]="marcas && !esDorso[n]" [class.hoja--dorsos]="esDorso[n]" [style.--sep.mm]="separacion" [style.--sangre.mm]="sangrado">
         <div class="hoja__rejilla">
-          <ng-container *ngIf="marcas">
+          <ng-container *ngIf="marcas && !esDorso[n]">
             <i class="corte corte--v" *ngFor="let x of cortes(3)" [style.left.mm]="x"></i>
             <i class="corte corte--h" *ngFor="let y of cortes(filas(h), 88)" [style.top.mm]="y"></i>
           </ng-container>
-          <div class="hoja__carta" *ngFor="let p of h"><img [src]="p.src" [alt]="p.nombre"></div>
+          <div class="hoja__carta" *ngFor="let p of h" [class.hoja__carta--vacia]="!p"><img *ngIf="p" [src]="p.src" [alt]="p.nombre" crossorigin="anonymous"></div>
         </div>
-        <span class="hoja__n no-imprimir">{{ n + 1 }} / {{ hojas.length }}</span>
+        <span class="hoja__n no-imprimir">{{ esDorso[n] ? 'Dorsos de la hoja anterior · ' : '' }}{{ n + 1 }} / {{ hojas.length }}</span>
       </div>
     </div>
   </div>

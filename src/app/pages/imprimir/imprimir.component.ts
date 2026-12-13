@@ -4,8 +4,12 @@ import { ActivatedRoute } from '@angular/router';
 import { CopiasService } from 'src/app/core/services/data/copias.service';
 import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
 import { esBasica } from 'src/app/core/models/validador';
+import { AvisoService } from 'src/app/core/services/local/aviso.service';
 
-interface Pieza { src: string; nombre: string; zona: string; basica: boolean; trasera: boolean; }
+interface Pieza { src: string; nombre: string; zona: string; basica: boolean; trasera: boolean; dorso: string; ficha?: boolean; }
+
+/** Dorso estándar de Magic que publica Scryfall. */
+const DORSO = 'https://backs.scryfall.io/large/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg';
 
 /**
  * Hojas para imprimir cartas a tamaño real (63 × 88 mm), nueve por hoja.
@@ -37,18 +41,31 @@ export class ImprimirComponent implements OnInit {
   marcas = true;
   papel: 'A4' | 'letter' = 'A4';
   calidad: 'large' | 'png' = 'large';
+  /** Borde negro extra alrededor de cada carta: si el corte se desvía, no queda filo blanco. */
+  sangrado = 0;
+  readonly sangrados = [{ v: 0, es: 'Sin borde' }, { v: 1, es: '1 mm' }, { v: 2, es: '2 mm' }];
+  /** Tras cada hoja, otra con los dorsos colocados en espejo para imprimir a doble cara. */
+  dorsos = false;
+  /** Añade las fichas (tokens) que crean las cartas del mazo. */
+  fichas = false;
+  private piezasFichas: Pieza[] = [];
+  private idsFichas = new Set<string>();
+  generandoPdf = 0;
+
   readonly separaciones = [{ v: 0, es: 'Juntas' }, { v: 0.2, es: '0,2 mm' }, { v: 1, es: '1 mm' }, { v: 3, es: '3 mm' }];
 
   hojas: Pieza[][] = [];
+  /** Para cada hoja, si es de dorsos (se pinta en espejo). */
+  esDorso: boolean[] = [];
   preparando = false;
   total = 0;
 
-  constructor(private preferencias: PreferenciasService, private ruta: ActivatedRoute, private copias: CopiasService, private scryfall: ScryfallService) { }
+  constructor(private aviso: AvisoService, private preferencias: PreferenciasService, private ruta: ActivatedRoute, private copias: CopiasService, private scryfall: ScryfallService) { }
 
   ngOnInit(): void {
     this.papel = this.preferencias.valor.papel;
     const prefs = JSON.parse(localStorage.getItem('magic.imprimir') ?? '{}');
-    Object.assign(this, { ...['separacion', 'marcas', 'papel', 'calidad', 'traseras'].reduce((o, k) => (k in prefs ? { ...o, [k]: prefs[k] } : o), {}) });
+    Object.assign(this, { ...['separacion', 'marcas', 'papel', 'calidad', 'traseras', 'sangrado', 'dorsos'].reduce((o, k) => (k in prefs ? { ...o, [k]: prefs[k] } : o), {}) });
 
     const sid = this.ruta.snapshot.paramMap.get('sid');
     if (sid) {
@@ -66,32 +83,73 @@ export class ImprimirComponent implements OnInit {
         const orden = ['comandante', 'companero', 'principal', 'banquillo'];
         this.todas = ls.sort((x, y) => orden.indexOf(x.copia.zona ?? 'principal') - orden.indexOf(y.copia.zona ?? 'principal'))
           .flatMap(l => Array.from({ length: l.copia.cantidad }, () => this.piezas(l.carta, l.copia.zona ?? 'principal')).flat());
+        this.idsFichas = new Set(ls.flatMap(l => (l.carta.all_parts ?? []).filter((x: any) => x.component === 'token').map((x: any) => x.id)));
         this.banquillo = false;
         this.cargando = false; this.componer();
       }));
     });
   }
 
-  /** Una o dos piezas por carta: la cara y, si es de doble cara, el reverso. */
+  /**
+   * Una o dos piezas por carta: la cara y, si es de doble cara, el reverso.
+   * Cada pieza sabe su dorso: la otra cara en las de doble cara, el dorso de Magic en el resto.
+   */
   private piezas(c: any, zona: string): Pieza[] {
     const img = (u: any) => u?.[this.calidad] ?? u?.large ?? u?.normal ?? '';
     const basica = esBasica(c);
-    if (c.image_uris) { return [{ src: img(c.image_uris), nombre: c.name, zona, basica, trasera: false }]; }
-    return (c.card_faces ?? []).map((f: any, i: number) => ({ src: img(f.image_uris), nombre: f.name, zona, basica, trasera: i > 0 }));
+    if (c.image_uris) { return [{ src: img(c.image_uris), nombre: c.name, zona, basica, trasera: false, dorso: DORSO }]; }
+    const caras = c.card_faces ?? [];
+    return caras.map((f: any, i: number) => ({
+      src: img(f.image_uris), nombre: f.name, zona, basica, trasera: i > 0,
+      dorso: i === 0 && caras[1]?.image_uris ? img(caras[1].image_uris) : DORSO
+    }));
   }
 
+  /** Pide las fichas a Scryfall la primera vez que se marcan. */
+  cambiarFichas(): void {
+    if (this.fichas && !this.piezasFichas.length && this.idsFichas.size) {
+      this.scryfall.porNombres([...this.idsFichas].map(id => ({ id })) as any).subscribe(r => {
+        this.piezasFichas = r.data.flatMap((c: any) => this.piezas(c, 'fichas').map(p => ({ ...p, ficha: true })));
+        this.componer();
+      });
+    }
+    this.componer();
+  }
+  get hayFichas(): boolean { return !this.unaCarta && this.idsFichas.size > 0; }
+
   componer(): void {
-    localStorage.setItem('magic.imprimir', JSON.stringify({ separacion: this.separacion, marcas: this.marcas, papel: this.papel, calidad: this.calidad, traseras: this.traseras }));
+    localStorage.setItem('magic.imprimir', JSON.stringify({ separacion: this.separacion, marcas: this.marcas, papel: this.papel, calidad: this.calidad, traseras: this.traseras, sangrado: this.sangrado, dorsos: this.dorsos }));
     let lista: Pieza[];
     if (this.unaCarta) {
       lista = this.cartaSuelta ? Array.from({ length: this.copiasDeUna }, () => this.piezas(this.cartaSuelta, 'principal')).flat() : [];
     } else {
       lista = this.todas;
     }
-    lista = lista.filter(p => (this.banquillo || p.zona !== 'banquillo') && (this.basicas || !p.basica) && (this.traseras || !p.trasera));
+    if (this.fichas) { lista = [...lista, ...this.piezasFichas]; }
+    // Con dorsos, la cara trasera de una carta de doble cara va en el dorso, no como carta aparte
+    const sinTraseras = this.dorsos || !this.traseras;
+    lista = lista.filter(p => (this.banquillo || p.zona !== 'banquillo') && (this.basicas || !p.basica) && (!sinTraseras || !p.trasera));
     this.total = lista.length;
-    this.hojas = [];
-    for (let i = 0; i < lista.length; i += 9) { this.hojas.push(lista.slice(i, i + 9)); }
+    this.hojas = []; this.esDorso = [];
+    for (let i = 0; i < lista.length; i += 9) {
+      const h = lista.slice(i, i + 9);
+      this.hojas.push(h); this.esDorso.push(false);
+      if (this.dorsos) { this.hojas.push(this.espejo(h)); this.esDorso.push(true); }
+    }
+  }
+
+  /**
+   * Hoja de dorsos: misma rejilla con cada fila al revés, para que al dar la vuelta
+   * al papel por el lado largo cada dorso caiga detrás de su carta.
+   */
+  private espejo(h: Pieza[]): Pieza[] {
+    const out: Pieza[] = [];
+    for (let f = 0; f < h.length; f += 3) {
+      const fila = h.slice(f, f + 3).map(p => ({ ...p, src: p.dorso }));
+      while (fila.length < 3) { fila.push(null as any); }
+      out.push(...fila.reverse());
+    }
+    return out;
   }
 
   /** Recalcula las imágenes cuando cambia la calidad. */
@@ -128,10 +186,64 @@ export class ImprimirComponent implements OnInit {
   /** Posiciones en mm de los bordes de cada columna o fila, con la separación elegida. */
   cortes(n: number, tam = 63): number[] {
     const out: number[] = [];
-    for (let k = 0; k < n; k++) { const ini = k * (tam + this.separacion); out.push(ini, ini + tam); }
+    const celda = tam + 2 * this.sangrado + this.separacion;
+    for (let k = 0; k < n; k++) { const ini = k * celda + this.sangrado; out.push(ini, ini + tam); }
     return [...new Set(out.map(v => +v.toFixed(2)))];
   }
   filas(h: Pieza[]): number { return Math.ceil(h.length / 3); }
+
+  /**
+   * PDF listo para imprimir: cada hoja a su tamaño real en milímetros. Las imágenes se
+   * leen de Scryfall (permite leerlas desde otra web), así que no depende del diálogo del navegador.
+   */
+  async descargarPdf(): Promise<void> {
+    if (!this.hojas.length) { return; }
+    this.generandoPdf = 1;
+    try {
+      const { jsPDF } = await import('jspdf');
+      const carta = this.papel === 'letter';
+      const W = carta ? 215.9 : 210, H = carta ? 279.4 : 297;
+      const pdf = new jsPDF({ unit: 'mm', format: carta ? 'letter' : 'a4', orientation: 'portrait', compress: true });
+      const cache = new Map<string, Promise<string>>();
+      const leer = (u: string) => {
+        if (!cache.has(u)) {
+          cache.set(u, fetch(u).then(r => r.blob()).then(b => new Promise<string>((ok, mal) => {
+            const fr = new FileReader(); fr.onload = () => ok(fr.result as string); fr.onerror = mal; fr.readAsDataURL(b);
+          })));
+        }
+        return cache.get(u)!;
+      };
+      const s = this.sangrado, sep = this.separacion;
+      const cw = 63 + 2 * s, ch = 88 + 2 * s;
+      for (let n = 0; n < this.hojas.length; n++) {
+        this.generandoPdf = Math.round((n / this.hojas.length) * 100) || 1;
+        if (n) { pdf.addPage(); }
+        const h = this.hojas[n];
+        const filas = Math.ceil(h.length / 3);
+        const x0 = (W - (3 * cw + 2 * sep)) / 2, y0 = (H - (filas * ch + (filas - 1) * sep)) / 2;
+        for (let i = 0; i < h.length; i++) {
+          const p = h[i]; if (!p) { continue; }
+          const x = x0 + (i % 3) * (cw + sep), y = y0 + Math.floor(i / 3) * (ch + sep);
+          if (s) { pdf.setFillColor(17, 17, 17); pdf.rect(x, y, cw, ch, 'F'); }
+          const datos = await leer(p.src);
+          pdf.addImage(datos, datos.startsWith('data:image/png') ? 'PNG' : 'JPEG', x + s, y + s, 63, 88, p.src, 'FAST');
+        }
+        if (this.marcas && !this.esDorso[n]) {
+          pdf.setDrawColor(90); pdf.setLineWidth(0.1);
+          const xs = this.cortes(3).map(v => x0 + v), ys = this.cortes(filas, 88).map(v => y0 + v);
+          const ancho = 3 * cw + 2 * sep, alto = filas * ch + (filas - 1) * sep;
+          for (const x of xs) { pdf.line(x, y0 - 6, x, y0 - 1); pdf.line(x, y0 + alto + 1, x, y0 + alto + 6); }
+          for (const y of ys) { pdf.line(x0 - 6, y, x0 - 1, y); pdf.line(x0 + ancho + 1, y, x0 + ancho + 6, y); }
+        }
+      }
+      pdf.save(`${(this.titulo || 'proxies').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'proxies'}.pdf`);
+      this.aviso.mostrar('PDF descargado. Imprímelo al 100 %, sin ajustar a la página.');
+    } catch {
+      this.aviso.mostrar('No se ha podido crear el PDF. Prueba con «Imprimir» o con calidad «Buena».');
+    } finally {
+      this.generandoPdf = 0;
+    }
+  }
 
   porIndice = (i: number) => i;
 }
