@@ -1,0 +1,146 @@
+<section class="pagina mazo">
+  <header class="cabecera">
+    <div>
+      <a class="miga" routerLink="/coleccion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        Tu colección
+      </a>
+      <h1 class="cabecera__titulo">{{ mazo?.nombre || ' ' }}</h1>
+      <p class="mazo__sub">
+        <span class="formato">{{ f.nombre }}</span>
+        <span *ngIf="valor > 0">{{ valor | number:'1.2-2':'es' }} € en Cardmarket</span>
+        <span *ngIf="lineas.length && faltanTotal > 0">Te faltan {{ faltanTotal }} {{ faltanTotal === 1 ? 'carta' : 'cartas' }}</span>
+        <span *ngIf="lineas.length && faltanTotal === 0" class="mazo__completo">Tienes todas las cartas</span>
+      </p>
+    </div>
+    <div class="acciones">
+      <a class="boton boton--fantasma" [routerLink]="['/album', id, 'config']">Opciones</a>
+      <button class="boton boton--fantasma" type="button" (click)="copiarLista()" [disabled]="!lineas.length">Copiar lista</button>
+      <button class="boton" type="button" (click)="abrirPegar()">Pegar lista</button>
+    </div>
+  </header>
+
+  <!-- Contador: siempre a la vista, nunca bloquea -->
+  <div class="contador" [attr.data-estado]="estado">
+    <div class="contador__fila">
+      <svg class="anillo" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="19" class="anillo__fondo"/>
+        <circle cx="22" cy="22" r="19" class="anillo__valor" [style.stroke-dashoffset]="119.4 * (1 - progreso)"/>
+      </svg>
+      <p class="contador__cifra"><strong>{{ total }}</strong><span *ngIf="objetivo"> / {{ objetivo }}</span></p>
+      <p class="contador__estado">
+        <ng-container [ngSwitch]="estado">
+          <span *ngSwitchCase="'vacio'">Añade la primera carta para empezar.</span>
+          <span *ngSwitchCase="'legal'">Listo para jugar en {{ f.nombre }}.</span>
+          <span *ngSwitchCase="'incompleto'">{{ avisos[0].texto }}</span>
+          <span *ngSwitchCase="'ilegal'">{{ errores }} {{ errores === 1 ? 'problema' : 'problemas' }} para {{ f.nombre }}. Puedes seguir añadiendo.</span>
+        </ng-container>
+      </p>
+      <button *ngIf="avisos.length > (estado === 'incompleto' ? 1 : 0)" type="button" class="contador__ver" (click)="verAvisos = !verAvisos" [attr.aria-expanded]="verAvisos">
+        {{ verAvisos ? 'Ocultar' : 'Ver detalles' }}
+      </button>
+    </div>
+    <ul class="contador__avisos" *ngIf="verAvisos">
+      <li *ngFor="let a of avisos" [attr.data-g]="a.gravedad">{{ a.texto }}</li>
+    </ul>
+  </div>
+
+  <div class="mazo__cuerpo">
+    <aside class="visor" aria-label="Carta y estadísticas">
+      <div class="visor__carta" appLamina *ngIf="visor; else sinVisor">
+        <img [src]="imagen(visor)" [alt]="visor.name" width="488" height="680">
+      </div>
+      <ng-template #sinVisor><div class="reverso visor__carta"></div></ng-template>
+      <a class="visor__enlace" *ngIf="visor" [routerLink]="['/carta', visor.id]">Ver ficha de {{ visor.name }}</a>
+
+      <div class="estad" *ngIf="lineas.length">
+        <h2>Curva de maná</h2>
+        <ol class="curva">
+          <li *ngFor="let c of curva; trackBy: porCmc">
+            <span class="curva__n">{{ c.n || '' }}</span>
+            <span class="curva__barra" [style.--h]="c.n / curvaMax"></span>
+            <span class="curva__cmc">{{ c.cmc }}</span>
+          </li>
+        </ol>
+        <h2 *ngIf="colores.length">Colores</h2>
+        <div class="reparto" *ngIf="colores.length">
+          <span *ngFor="let c of colores" [style.flex]="c.n" [attr.data-c]="c.c" [attr.title]="(c.n * 100 | number:'1.0-0') + ' %'"></span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="lista">
+      <form class="anadir" (ngSubmit)="anadirBuscada()" autocomplete="off">
+        <div class="anadir__campo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <label class="solo-lector" for="anadir">Añadir una carta por su nombre</label>
+          <input id="anadir" name="busqueda" [(ngModel)]="busqueda" (ngModelChange)="buscarCarta()" (keydown)="teclaBusqueda($event)"
+                 placeholder="Añade una carta por su nombre" role="combobox" [attr.aria-expanded]="sugerencias.length > 0" aria-controls="sugerencias">
+          <select class="anadir__zona" name="zona" [(ngModel)]="zonaNueva" aria-label="Zona">
+            <option *ngFor="let z of zonasDelFormato" [value]="z.valor">{{ z.nombre }}</option>
+          </select>
+        </div>
+        <ul id="sugerencias" class="sugerencias" *ngIf="sugerencias.length" role="listbox">
+          <li *ngFor="let s of sugerencias; let i = index" role="option" [attr.aria-selected]="i === marcada"
+              [class.marcada]="i === marcada" (pointerdown)="$event.preventDefault(); anadirNombre(s)">{{ s }}</li>
+        </ul>
+      </form>
+
+      <p class="cargando" *ngIf="cargando">Barajando…</p>
+
+      <div class="vacio vacio--mazo" *ngIf="!cargando && !lineas.length">
+        <h2>Un mazo vacío, todo por delante</h2>
+        <p>Escribe arriba el nombre de una carta o pega una lista entera de Arena, Moxfield o MTGO.</p>
+        <button class="boton" type="button" (click)="abrirPegar()">Pegar lista</button>
+      </div>
+
+      <ng-container *ngFor="let v of vista; trackBy: porZona">
+        <section class="zona" *ngIf="v.zona as z">
+          <h2 class="zona__titulo">{{ z.valor === 'principal' ? 'Mazo' : z.nombre }} <span>{{ v.n }}</span></h2>
+          <div class="grupos" [class.grupos--columnas]="z.valor === 'principal'">
+            <div class="grupo" *ngFor="let g of v.grupos; trackBy: porGrupo">
+              <h3 *ngIf="g.grupo">{{ g.grupo }} <span>{{ g.n }}</span></h3>
+              <ul>
+                <li *ngFor="let fila of g.filas; trackBy: porNombre" class="fila" [class.fila--problema]="fila.problema"
+                    (pointerenter)="ver(fila.carta)" (focusin)="ver(fila.carta)">
+                  <span class="fila__n">{{ fila.cantidad }}</span>
+                  <a class="fila__nombre" [routerLink]="['/carta', fila.carta.id, fila.lineas[0].copia.id]">{{ fila.nombre }}</a>
+                  <span class="fila__tengo" *ngIf="fila.tienes >= fila.cantidad" title="La tienes en tu colección" aria-label="La tienes"></span>
+                  <span class="fila__falta" *ngIf="fila.tienes < fila.cantidad" [title]="fila.tienes ? 'Tienes ' + fila.tienes + ', faltan ' + (fila.cantidad - fila.tienes) : 'No la tienes en tu colección'" [attr.aria-label]="fila.tienes ? 'Faltan ' + (fila.cantidad - fila.tienes) : 'No la tienes'"></span>
+                  <span class="fila__coste" *ngIf="fila.carta.mana_cost" [innerHTML]="fila.carta.mana_cost | simbolos:'14px'"></span>
+                  <span class="fila__mandos">
+                    <button type="button" (click)="sumar(fila, -1)" [attr.aria-label]="'Una ' + fila.nombre + ' menos'">−</button>
+                    <button type="button" (click)="sumar(fila, 1)" [attr.aria-label]="'Una ' + fila.nombre + ' más'">+</button>
+                    <select [ngModel]="z.valor" (ngModelChange)="mover(fila, $event)" [attr.aria-label]="'Zona de ' + fila.nombre">
+                      <option *ngFor="let o of zonasDelFormato" [value]="o.valor">{{ o.nombre }}</option>
+                    </select>
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </ng-container>
+
+      <div class="mazo__pie" *ngIf="lineas.length && faltanTotal > 0">
+        <p>Te faltan {{ faltanTotal }} {{ faltanTotal === 1 ? 'carta' : 'cartas' }} para montarlo en papel.</p>
+        <button class="boton boton--fantasma" type="button" (click)="enviarADeseos()">Apuntarlas en una lista de deseos</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<dialog #pegar class="crear" aria-labelledby="t-pegar" (click)="$event.target === pegar ? pegar.close() : null">
+  <form class="crear__caja" (ngSubmit)="importarLista()">
+    <h2 id="t-pegar">Pegar una lista</h2>
+    <p class="crear__ayuda">Una carta por línea, como «4 Lightning Bolt» o «1 Sol Ring (CMM) 400». Las secciones Commander, Deck y Sideboard se respetan.</p>
+    <label class="solo-lector" for="lista">Lista de cartas</label>
+    <textarea id="lista" name="lista" class="entrada area" rows="12" [(ngModel)]="textoLista" spellcheck="false"
+              placeholder="Commander&#10;1 Atraxa, Praetors' Voice&#10;&#10;Deck&#10;1 Sol Ring&#10;1 Command Tower&#10;..."></textarea>
+    <p class="crear__fallos" *ngIf="noEncontradas.length">No encontramos {{ noEncontradas.length === 1 ? 'esta carta' : 'estas cartas' }}: {{ noEncontradas.join(', ') }}. Revisa el nombre en inglés.</p>
+    <div class="acciones">
+      <button type="button" class="boton boton--fantasma" (click)="pegar.close()">Cerrar</button>
+      <button type="submit" class="boton" [disabled]="leyendo || !textoLista.trim()">{{ leyendo ? 'Buscando cartas…' : 'Añadir al mazo' }}</button>
+    </div>
+  </form>
+</dialog>

@@ -63,7 +63,10 @@ export class AlbumComponent implements OnInit {
 
   cargar(): void {
     this.cargando = true;
-    this.copias.album(this.id).subscribe(a => this.album = a);
+    this.copias.album(this.id).subscribe(a => {
+      if (a.tipo === 'mazo') { this.router.navigate(['/mazo', a.id], { replaceUrl: true }); return; }
+      this.album = a;
+    });
     this.copias.copiasDeAlbum(this.id).subscribe(cs => {
       this.copias.conCartas(cs).subscribe(ls => {
         this.lineas = ls;

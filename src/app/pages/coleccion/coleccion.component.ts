@@ -24,6 +24,8 @@ export class ColeccionComponent implements OnInit {
   portadas: Record<number, string | null> = {};
   colores: Record<number, string[]> = {};
   copiasPor: Record<number, number> = {};
+  /** Identidad de color de cada mazo, en orden WUBRG, como símbolos de maná. */
+  identidad: Record<number, string> = {};
   valorPor: Record<number, number> = {};
 
   cartasTotales = 0;
@@ -60,6 +62,8 @@ export class ColeccionComponent implements OnInit {
       this.copiasPor[c.albumId] = (this.copiasPor[c.albumId] ?? 0) + c.cantidad;
       if (!primeras.has(c.albumId)) { primeras.set(c.albumId, c.scryfallId); }
     }
+    // En un mazo la portada es el comandante si lo hay
+    for (const c of cs) { if (c.zona === 'comandante') { primeras.set(c.albumId, c.scryfallId); } }
     const portadaDe = (a: AlbumInfo) => a.portada || primeras.get(a.id);
     this.copias.conCartas(cs).subscribe(lineas => {
       const deColeccion = new Set(this.albumes.map(a => a.id));
@@ -67,6 +71,11 @@ export class ColeccionComponent implements OnInit {
       for (const a of this.todos) {
         const suyas = lineas.filter(l => l.copia.albumId === a.id);
         this.valorPor[a.id] = this.copias.valor(suyas).total;
+        if (a.tipo === 'mazo') {
+          const cols = new Set(suyas.flatMap(l => l.carta.color_identity ?? []));
+          const orden = ['W', 'U', 'B', 'R', 'G'].filter(c => cols.has(c));
+          this.identidad[a.id] = suyas.length ? (orden.length ? orden : ['C']).map(c => `{${c}}`).join('') : '';
+        }
         if (deColeccion.has(a.id)) {
           this.valorTotal += this.valorPor[a.id];
           this.cartasTotales += suyas.reduce((n, l) => n + l.copia.cantidad, 0);

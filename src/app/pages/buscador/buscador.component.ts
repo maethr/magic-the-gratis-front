@@ -63,7 +63,7 @@ export class BuscadorComponent implements OnInit {
     if (!this.usuarios.logueado) { return; }
     this.copias.albumes().subscribe(as => {
       this.todasAlbumes = as;
-      this.destinos = as.filter(a => a.tipo !== 'mazo');
+      this.destinos = as;
       const pedido = +(this.activatedRoute.snapshot.queryParamMap.get('en') ?? 0);
       const guardado = +(localStorage.getItem('magic.destino') ?? 0);
       const elegido = [pedido, guardado].find(id => id && as.some(a => a.id === id));
@@ -75,6 +75,8 @@ export class BuscadorComponent implements OnInit {
   cambiarDestino(): void {
     if (this.destino) { localStorage.setItem('magic.destino', String(this.destino)); }
   }
+
+  get tipoDestino(): string { return this.todasAlbumes.find(a => a.id === this.destino)?.tipo ?? 'album'; }
 
   get nombreDestino(): string { return this.todasAlbumes.find(a => a.id === this.destino)?.nombre ?? ''; }
 

@@ -29,7 +29,23 @@
       </button>
       <ul class="estanteria" *ngIf="lista.length">
         <li *ngFor="let a of lista; let i = index" [style.--i]="i">
-          <a class="carpeta" [ngClass]="'carpeta--' + a.tipo" [routerLink]="enlace(a)"
+          <a *ngIf="a.tipo === 'mazo'" class="pila" [routerLink]="enlace(a)"
+             (pointerenter)="tinte.set(colores[a.id])" (pointerleave)="tinte.reset()">
+            <span class="pila__capa pila__capa--3" aria-hidden="true"></span>
+            <span class="pila__capa pila__capa--2" aria-hidden="true"></span>
+            <span class="pila__carta">
+              <img *ngIf="portadas[a.id]" [src]="portadas[a.id]" alt="" loading="lazy">
+              <app-emblema *ngIf="portadas[a.id] === null" [tam]="64" class="carpeta__vacia"></app-emblema>
+            </span>
+            <span class="pila__pie">
+              <span class="pila__nombre">{{ a.nombre }}</span>
+              <span class="pila__datos">
+                <span>{{ nombreFormato(a.formato) }}, {{ cuantas(a).toLowerCase() }}</span>
+                <span class="pila__colores" *ngIf="identidad[a.id]" [innerHTML]="identidad[a.id] | simbolos:'15px'"></span>
+              </span>
+            </span>
+          </a>
+          <a *ngIf="a.tipo !== 'mazo'" class="carpeta" [ngClass]="'carpeta--' + a.tipo" [routerLink]="enlace(a)"
              (pointerenter)="tinte.set(colores[a.id])" (pointerleave)="tinte.reset()">
             <div class="carpeta__tapa">
               <img *ngIf="portadas[a.id]" [src]="portadas[a.id]" alt="" loading="lazy">
@@ -55,7 +71,7 @@
   </ng-template>
 </section>
 
-<dialog #nuevo class="crear" aria-labelledby="t-crear" (click)="$event.target === nuevo && nuevo.close()">
+<dialog #nuevo class="crear" aria-labelledby="t-crear" (click)="$event.target === nuevo ? nuevo.close() : null">
   <form class="crear__caja" (ngSubmit)="crear()">
     <h2 id="t-crear">¿Qué quieres crear?</h2>
     <div class="crear__tipos" role="radiogroup">

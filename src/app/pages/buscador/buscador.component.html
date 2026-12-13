@@ -71,9 +71,9 @@
     <label>
       <span>El botón + guarda en</span>
       <select [(ngModel)]="destino" (ngModelChange)="cambiarDestino()">
-        <option *ngFor="let a of destinos" [ngValue]="a.id">{{ a.nombre }}{{ a.tipo === 'deseos' ? ' (deseos)' : '' }}</option>
+        <option *ngFor="let a of destinos" [ngValue]="a.id">{{ a.nombre }}{{ a.tipo === 'deseos' ? ' (deseos)' : a.tipo === 'mazo' ? ' (mazo)' : '' }}</option>
       </select>
     </label>
-    <a class="destino__ver" *ngIf="destino" [routerLink]="['/album', destino]">Ver</a>
+    <a class="destino__ver" *ngIf="destino" [routerLink]="[tipoDestino === 'mazo' ? '/mazo' : '/album', destino]">Ver</a>
   </div>
 </section>
