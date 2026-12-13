@@ -77,7 +77,7 @@
 
   <ul class="rejilla" *ngIf="!cargando && visibles.length" [class.rejilla--compacta]="densidad === 'compacta'">
     <li *ngFor="let carta of visibles; let i = index" [style.--i]="i" [class.hueco]="carpeta && carpeta.tengo !== null && marcarHuecos && !tengo(carta)">
-      <app-carta-mini [carta]="carta" [rapido]="true" [tengo]="tengo(carta)" (anadir)="anadir($event)"></app-carta-mini>
+      <app-carta-mini [prioridad]="i < 2" [carta]="carta" [rapido]="true" [tengo]="tengo(carta)" (anadir)="anadir($event)"></app-carta-mini>
     </li>
   </ul>
 

@@ -19,6 +19,8 @@ export class CartaMiniComponent {
   @Input() localId?: number;
   /** Copias que ya tienes de esta impresión (en el buscador). */
   @Input() tengo = 0;
+  /** Las primeras de la página se piden enseguida: son lo primero que se ve. */
+  @Input() prioridad = false;
   /** Muestra el botón de añadir rápido. */
   @Input() rapido = false;
   @Output() anadir = new EventEmitter<{ carta: any; origen: HTMLElement }>();

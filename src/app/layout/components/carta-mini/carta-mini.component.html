@@ -3,7 +3,7 @@
    (pointerenter)="tinte.set(tinte.deCarta(carta))" (pointerleave)="tinte.reset()">
   <div class="mini__marco">
     <div [appLamina]="0.55" class="mini__carta" #cuerpo [class.mini__carta--foil]="acabado === 'foil' || acabado === 'etched'">
-      <img *ngIf="imagen; else reverso" [src]="imagen" [alt]="carta.name" loading="lazy" decoding="async" width="488" height="680">
+      <img *ngIf="imagen; else reverso" [src]="imagen" [alt]="carta.name" [attr.loading]="prioridad ? 'eager' : 'lazy'" [attr.fetchpriority]="prioridad ? 'high' : null" decoding="async" width="488" height="680">
       <ng-template #reverso><div class="reverso"></div></ng-template>
       <span class="mini__sello mini__sello--cantidad" *ngIf="cantidad && cantidad > 1">&times;{{ cantidad }}</span>
       <span class="mini__sello mini__sello--foil" *ngIf="acabado === 'foil' || acabado === 'etched'">{{ acabado === 'foil' ? 'Foil' : 'Etched' }}</span>
