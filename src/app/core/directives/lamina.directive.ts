@@ -1,4 +1,4 @@
-import { Directive, ElementRef, HostListener, NgZone, OnDestroy } from '@angular/core';
+import { Directive, ElementRef, HostListener, Input, NgZone, OnDestroy } from '@angular/core';
 
 /**
  * Trata una carta como un objeto físico: se inclina hacia el puntero y su
@@ -11,6 +11,10 @@ import { Directive, ElementRef, HostListener, NgZone, OnDestroy } from '@angular
   host: { class: 'lamina' }
 })
 export class LaminaDirective implements OnDestroy {
+
+  /** Cuánto se inclina: 1 es el giro completo; las miniaturas usan menos. */
+  @Input('appLamina') set intensidad(v: number | string | null | undefined) { this.fuerza = v === '' || v == null ? 1 : +v; }
+  private fuerza = 1;
 
   private marco = 0;
   private readonly quieto = matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches;
@@ -27,8 +31,8 @@ export class LaminaDirective implements OnDestroy {
     this.zone.runOutsideAngular(() => {
       this.marco = requestAnimationFrame(() => {
         const s = this.el.nativeElement.style;
-        s.setProperty('--rx', `${(0.5 - y) * 16}deg`);
-        s.setProperty('--ry', `${(x - 0.5) * 18}deg`);
+        s.setProperty('--rx', `${(0.5 - y) * 16 * this.fuerza}deg`);
+        s.setProperty('--ry', `${(x - 0.5) * 18 * this.fuerza}deg`);
         s.setProperty('--mx', `${x * 100}%`);
         s.setProperty('--my', `${y * 100}%`);
         s.setProperty('--brillo', '1');
