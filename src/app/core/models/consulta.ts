@@ -155,7 +155,7 @@ export function aConsulta(f: Filtro): string {
   const n = f.nombre.trim();
   // Palabras sueltas: Scryfall busca cada una en el nombre, en cualquier orden
   if (n) { p.push(...n.split(/\s+/).map(w => esPalabraSuelta(w) ? w : `name:${conComillas(w)}`)); }
-  for (const frase of f.texto.split(/[,;]/).map(s => s.trim()).filter(Boolean)) { p.push(`o:${conComillas(frase)}`); }
+  for (const frase of f.texto.split(/;/).map(s => s.trim()).filter(Boolean)) { p.push(`o:${conComillas(frase)}`); }
   for (const [t, e] of Object.entries(f.tipos)) { p.push(`${e === 'no' ? '-' : ''}t:${conComillas(t)}`); }
   if (f.colores.length) {
     const cs = f.colores.join('').toLowerCase();
@@ -217,7 +217,7 @@ export function aFiltro(q: string): Filtro {
     else { f.otros.push(t); }
   }
   if (nombreSuelto.length) { f.nombre = [f.nombre, ...nombreSuelto].filter(Boolean).join(' '); }
-  f.texto = texto.join(', ');
+  f.texto = texto.join('; ');
   return f;
 }
 

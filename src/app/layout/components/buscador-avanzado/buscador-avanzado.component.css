@@ -123,6 +123,7 @@
 .avanzado__consulta { margin: 0; display: flex; gap: .7rem; align-items: baseline; font-size: .82rem; color: var(--ceniza); min-width: 0; }
 .avanzado__consulta code { color: var(--plata); overflow-x: auto; white-space: nowrap; scrollbar-width: none; font-size: .85rem; }
 .avanzado__acciones { display: flex; justify-content: space-between; gap: .8rem; }
+.avanzado__ver:not([disabled]) { background: var(--pergamino); color: var(--eter-hondo); box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .4); }
 .avanzado__ver { flex: 1; max-width: 22rem; justify-content: center; font-variant-numeric: lining-nums tabular-nums; }
 
 @media (max-width: 640px) {

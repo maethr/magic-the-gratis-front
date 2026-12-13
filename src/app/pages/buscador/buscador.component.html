@@ -42,7 +42,7 @@
   </div>
 
   <p class="resultado" *ngIf="!cargando && total > 0" aria-live="polite">
-    <ng-container *ngIf="totalPaginas > 1">{{ primera | number:'1.0-0':'es' }}–{{ ultima | number:'1.0-0':'es' }} de </ng-container>{{ total | number:'1.0-0':'es' }} {{ total === 1 ? 'carta' : 'cartas' }}<ng-container *ngIf="textoBuscado"> con «{{ textoBuscado }}» en el nombre</ng-container>
+    <ng-container *ngIf="totalPaginas > 1">{{ primera | number:'1.0-0':'es' }}–{{ ultima | number:'1.0-0':'es' }} de </ng-container>{{ total | number:'1.0-0':'es' }} {{ total === 1 ? 'carta' : 'cartas' }}<ng-container *ngIf="textoBuscado"> con «{{ textoBuscado }}» en el nombre</ng-container><ng-container *ngIf="enEspanol">, en sus ediciones en español</ng-container>
   </p>
 
   <ul class="rejilla" *ngIf="cargando" [class.rejilla--compacta]="densidad === 'compacta'" aria-hidden="true">
@@ -66,7 +66,7 @@
 
   <div class="vacio" *ngIf="!cargando && !consulta">
     <h2>Todas las cartas impresas, a un paso</h2>
-    <p>Escribe el nombre en inglés, o abre la búsqueda avanzada y elige color, tipo, coste o lo que hace la carta. Algunas ideas:</p>
+    <p>Escribe el nombre en inglés o en español, o abre la búsqueda avanzada y elige color, tipo, coste o lo que hace la carta. Algunas ideas:</p>
     <ul class="ejemplos">
       <li *ngFor="let e of ejemplos">
         <button type="button" (click)="probar(e.q)"><span class="ejemplo__titulo">{{ e.texto }}</span><code>{{ e.q }}</code></button>
@@ -76,13 +76,13 @@
 
   <div class="vacio" *ngIf="!cargando && sinResultados">
     <h2>Ninguna carta {{ conFiltros ? 'cumple todo eso' : 'coincide con «' + consulta + '»' }}</h2>
-    <p>Prueba con el nombre en inglés, quita algún filtro de arriba o cambia la forma de agrupar.</p>
+    <p>Revisa el nombre, quita algún filtro de arriba o cambia la forma de agrupar.</p>
     <button class="boton boton--fantasma" type="button" (click)="abrirAvanzado()">Ajustar filtros</button>
   </div>
 
   <div class="vacio" *ngIf="!cargando && fallo">
-    <h2>Scryfall no responde</h2>
-    <p>La búsqueda no ha llegado a Scryfall. Comprueba la conexión y vuelve a buscar.</p>
+    <h2>{{ saturado ? 'Demasiadas búsquedas seguidas' : 'Scryfall no responde' }}</h2>
+    <p>{{ saturado ? 'Scryfall nos pide un respiro. Espera unos segundos y vuelve a buscar.' : 'La búsqueda no ha llegado a Scryfall. Comprueba la conexión y vuelve a buscar.' }}</p>
     <button class="boton" type="button" (click)="buscar()">Volver a buscar</button>
   </div>
 

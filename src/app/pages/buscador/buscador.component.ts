@@ -40,6 +40,9 @@ export class BuscadorComponent implements OnInit {
   cargando = false;
   sinResultados = false;
   fallo = false;
+  saturado = false;
+  /** La búsqueda se repitió con nombres en español. */
+  enEspanol = false;
 
   esqueletos = Array.from({ length: 12 });
 
@@ -229,22 +232,39 @@ export class BuscadorComponent implements OnInit {
     this.sinResultados = false;
     this.fallo = false;
     this.consulta = q;
+    this.enEspanol = false;
+    this.saturado = false;
     this.textoBuscado = partirConsulta(q).nombre;
     this.piezas = this.explicar(q).filter(p => !(p.que === 'Nombre' && !p.trozo));
     this.scryfallService.search(q, { unique: this.tipoBusqueda, page: this.pagina }).subscribe({
-      next: r => {
-        this.cartas = r.data as Carta[];
-        this.total = r.total_cards ?? this.cartas.length;
-        this.hayMas = !!r.has_more;
-        this.cargando = false;
-      },
+      next: r => this.mostrar(r),
       error: err => {
-        this.cartas = [];
-        this.total = 0;
-        this.hayMas = false;
-        this.cargando = false;
-        if (err.status === 404) { this.sinResultados = true; } else { this.fallo = true; }
+        // Sin resultados con un nombre suelto: quizá está en español
+        const nombre = partirConsulta(q).nombre;
+        if (err.status === 404 && nombre && !/lang:/i.test(q)) {
+          this.scryfallService.search(q + ' lang:es', { unique: 'cards', page: this.pagina }).subscribe({
+            next: r => { this.enEspanol = true; this.mostrar(r); },
+            error: () => this.vacio(404)
+          });
+          return;
+        }
+        this.vacio(err.status);
       }
     });
+  }
+
+  private mostrar(r: any): void {
+    this.cartas = r.data as Carta[];
+    this.total = r.total_cards ?? this.cartas.length;
+    this.hayMas = !!r.has_more;
+    this.cargando = false;
+  }
+
+  private vacio(status: number): void {
+    this.cartas = [];
+    this.total = 0;
+    this.hayMas = false;
+    this.cargando = false;
+    if (status === 404) { this.sinResultados = true; } else if (status === 429) { this.saturado = true; this.fallo = true; } else { this.fallo = true; }
   }
 }
