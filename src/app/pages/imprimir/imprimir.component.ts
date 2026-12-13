@@ -37,7 +37,8 @@ export class ImprimirComponent implements OnInit {
 
   // Opciones
   banquillo = false;
-  basicas = true;
+  /** Las básicas casi todo el mundo las tiene: fuera por defecto (30 Montañas son 4 hojas) */
+  basicas = false;
   traseras = true;
   separacion = 0.2;
   marcas = true;
@@ -68,6 +69,7 @@ export class ImprimirComponent implements OnInit {
 
   ngOnInit(): void {
     this.papel = this.preferencias.valor.papel;
+    this.espanol = this.preferencias.valor.espanol;
     const prefs = JSON.parse(localStorage.getItem('magic.imprimir') ?? '{}');
     Object.assign(this, { ...['separacion', 'marcas', 'papel', 'calidad', 'traseras', 'sangrado', 'dorsos'].reduce((o, k) => (k in prefs ? { ...o, [k]: prefs[k] } : o), {}) });
 
@@ -76,7 +78,7 @@ export class ImprimirComponent implements OnInit {
       this.unaCarta = true;
       this.scryfall.getCard(sid).subscribe(c => {
         this.cartaSuelta = c; this.titulo = c.printed_name || c.name; this.volver = ['/carta', c.id];
-        this.cargando = false; this.componer();
+        this.cargando = false; this.listo();
       });
       return;
     }
@@ -91,7 +93,7 @@ export class ImprimirComponent implements OnInit {
           .flatMap(l => Array.from({ length: l.copia.cantidad }, () => this.piezas(l.carta, l.copia.zona ?? 'principal')).flat());
         this.idsFichas = new Set(ls.flatMap(l => (l.carta.all_parts ?? []).filter((x: any) => x.component === 'token').map((x: any) => x.id)));
         this.banquillo = false;
-        this.cargando = false; this.componer();
+        this.cargando = false; this.listo();
       }));
     });
   }
@@ -112,7 +114,7 @@ export class ImprimirComponent implements OnInit {
             .flatMap(x => Array.from({ length: x.n }, () => this.piezas(porId.get(x.c.scryfallId), x.c.zona)).flat());
           this.idsFichas = new Set(r.data.flatMap((c: any) => (c.all_parts ?? []).filter((x: any) => x.component === 'token').map((x: any) => x.id)));
           this.banquillo = false;
-          this.cargando = false; this.componer();
+          this.cargando = false; this.listo();
         });
       },
       error: () => { this.cargando = false; this.aviso.mostrar('No se ha podido cargar el mazo de Archidekt.'); }
@@ -139,6 +141,9 @@ export class ImprimirComponent implements OnInit {
   private versionesEs = new Map<string, any>();
   buscandoEs = false;
   enEspanolN = 0;
+
+  /** Primera composición: si prefieres español, busca antes sus versiones. */
+  private listo(): void { if (this.espanol) { this.cambiarEspanol(); } else { this.componer(); } }
 
   cambiarEspanol(): void {
     if (!this.espanol) { this.componer(); return; }
@@ -219,7 +224,7 @@ export class ImprimirComponent implements OnInit {
         const orden = ['comandante', 'companero', 'principal', 'banquillo'];
         this.todas = ls.sort((x, y) => orden.indexOf(x.copia.zona ?? 'principal') - orden.indexOf(y.copia.zona ?? 'principal'))
           .flatMap(l => Array.from({ length: l.copia.cantidad }, () => this.piezas(l.carta, l.copia.zona ?? 'principal')).flat());
-        this.cargando = false; this.componer();
+        this.cargando = false; this.listo();
       }));
     } else { this.componer(); }
   }

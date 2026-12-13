@@ -52,7 +52,10 @@
   .lados .pieza { max-width: 5rem; }
   .pieza { width: 4.4rem; }
   .fila--tierras .pieza { width: 3.6rem; }
-  .mano { flex-wrap: wrap; gap: .4rem; }
+  /* La mano, siempre a mano: fija abajo del diálogo */
+  .zona--mano { position: sticky; bottom: calc(-1 * clamp(1rem, 2.5vw, 1.8rem)); z-index: 3; margin-inline: -1rem; padding: .6rem 1rem 1rem; background: linear-gradient(transparent, var(--eter) 1.2rem); }
+  .mano { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: .4rem; padding-top: .8rem; }
+  .mano li { flex: none; }
   .mano li { width: 4.8rem; margin: 0; transform: none; }
   .acciones { margin-left: 0; }
   .acciones .boton { padding: .55rem .9rem; font-size: .9rem; }

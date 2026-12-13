@@ -15,8 +15,9 @@
     </div>
     <div class="campo">
       <label for="cmp-b">Con</label>
-      <select id="cmp-b" class="entrada" [ngModel]="origenB.startsWith('album:') || origenB === 'coleccion' ? origenB : ''" name="b" (ngModelChange)="$event && ir(origenA, $event)">
+      <select id="cmp-b" class="entrada" [ngModel]="origenB" name="b" (ngModelChange)="$event && ir(origenA, $event)">
         <option value="">Elige uno tuyo, o pega un enlace abajo</option>
+        <option *ngIf="b && origenB && !origenB.startsWith('album:') && origenB !== 'coleccion'" [value]="origenB">{{ b.titulo }}</option>
         <option *ngFor="let p of propios" [value]="'album:' + p.id">{{ p.nombre }}</option>
       </select>
       <div class="enlace">
