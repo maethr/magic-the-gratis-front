@@ -1,7 +1,7 @@
 import { forkJoin, of } from 'rxjs';
 import { ArchidektService } from 'src/app/core/services/data/archidekt.service';
 import { PreferenciasService } from 'src/app/core/services/local/preferencias.service';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CopiasService } from 'src/app/core/services/data/copias.service';
 import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
@@ -57,6 +57,45 @@ export class ImprimirComponent implements OnInit {
 
   readonly separaciones = [{ v: 0, es: 'Juntas' }, { v: 0.2, es: '0,2 mm' }, { v: 1, es: '1 mm' }, { v: 3, es: '3 mm' }];
 
+  /** Arte elegido en la vista previa, por carta (oracle): solo para esta impresión. */
+  private artes = new Map<string, any>();
+  @ViewChild('arteDlg') arteDlg?: ElementRef<HTMLDialogElement>;
+  arteDe: Pieza | null = null;
+  impresiones: any[] = [];
+  buscandoArtes = false;
+  /** La primera vez que aparecen las hojas, las cartas se van posando una a una. */
+  montando = false;
+  private montada = false;
+
+  /** Abre el selector de arte de una carta de la hoja. */
+  elegirArte(p: Pieza): void {
+    if (!p.oracle) { return; }
+    this.arteDe = p; this.impresiones = []; this.buscandoArtes = true;
+    this.arteDlg?.nativeElement.showModal();
+    this.scryfall.search(`oracleid:${p.oracle} game:paper`, { unique: 'art', page: 1 } as any).subscribe({
+      next: (r: any) => { this.impresiones = (r.data as any[]).filter(c => c.image_uris || c.card_faces?.[0]?.image_uris).slice(0, 60); this.buscandoArtes = false; this.cd.detectChanges(); },
+      error: () => { this.buscandoArtes = false; this.cd.detectChanges(); }
+    });
+  }
+
+  miniatura(c: any): string { return c.image_uris?.normal ?? c.card_faces?.[0]?.image_uris?.normal ?? ''; }
+
+  usarArte(c: any): void {
+    if (!this.arteDe?.oracle) { return; }
+    this.artes.set(this.arteDe.oracle, c);
+    this.arteDlg?.nativeElement.close();
+    this.componer();
+    this.aviso.mostrar(`Arte cambiado: todas las copias de ${this.arteDe.nombre}`);
+  }
+
+  /** Cambia la pieza por la del arte elegido, si lo hay. */
+  private conArte(p: Pieza): Pieza {
+    const c = p.oracle ? this.artes.get(p.oracle) : null;
+    if (!c) { return p; }
+    const nueva = this.piezas(c, p.zona)[p.cara ?? 0];
+    return nueva ? { ...p, src: nueva.src, dorso: nueva.dorso, nombre: nueva.nombre } : p;
+  }
+
   /** Si se imprime un mazo popular: su id y si solo lo que falta. */
   private popular: { aid: string; faltan: boolean } | null = null;
   hojas: Pieza[][] = [];
@@ -65,7 +104,7 @@ export class ImprimirComponent implements OnInit {
   preparando = false;
   total = 0;
 
-  constructor(private aviso: AvisoService, private preferencias: PreferenciasService, private ruta: ActivatedRoute, private copias: CopiasService, private scryfall: ScryfallService, private archidekt: ArchidektService) { }
+  constructor(private aviso: AvisoService, private preferencias: PreferenciasService, private ruta: ActivatedRoute, private copias: CopiasService, private scryfall: ScryfallService, private archidekt: ArchidektService, private cd: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.papel = this.preferencias.valor.papel;
@@ -191,7 +230,15 @@ export class ImprimirComponent implements OnInit {
       lista = lista.map(p => this.enEs(p));
       this.enEspanolN = lista.filter(p => p.oracle && this.versionesEs.has(p.oracle)).length;
     }
+    if (this.artes.size) { lista = lista.map(p => this.conArte(p)); }
     this.total = lista.length;
+    if (!this.montada && lista.length) {
+      this.montada = true;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.montando = true;
+        setTimeout(() => { this.montando = false; this.cd.detectChanges(); }, 2600);
+      }
+    }
     this.hojas = []; this.esDorso = [];
     for (let i = 0; i < lista.length; i += 9) {
       const h = lista.slice(i, i + 9);

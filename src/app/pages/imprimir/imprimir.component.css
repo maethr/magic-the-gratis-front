@@ -45,7 +45,29 @@
   .hojas { zoom: .42; }
 }
 
+/* Cambiar el arte de una carta en la vista previa */
+.hoja__arte { position: absolute; z-index: 3; left: 50%; bottom: 6%; translate: -50% 0; padding: .45rem .9rem; border: 0; border-radius: 999px; background: rgb(18 14 34 / .88); color: var(--pergamino); font: inherit; font-size: 1.05rem; cursor: pointer; opacity: 0; transition: opacity .2s; white-space: nowrap; }
+.hoja__carta:hover .hoja__arte, .hoja__arte:focus-visible { opacity: 1; }
+@media (hover: none) { .hoja__arte { opacity: .9; font-size: .95rem; } }
+
+/* La primera vez, las cartas se posan en la hoja una a una, como al repartir */
+.hojas--montando .hoja__carta:not(.hoja__carta--vacia) { animation: posar .55s var(--curva) both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes posar { from { opacity: 0; transform: translateY(-40mm) rotate(-7deg) scale(1.08); box-shadow: 0 12mm 18mm rgb(0 0 0 / .35); } 70% { box-shadow: 0 2mm 4mm rgb(0 0 0 / .3); } }
+
+.arte-dlg { width: min(60rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 2rem); overflow: auto; padding: clamp(1rem, 2.5vw, 1.6rem); border-radius: 1.4rem; background: linear-gradient(var(--bruma), var(--eter)); box-shadow: inset 0 0 0 1px var(--linea), 0 2rem 5rem -1rem rgb(0 0 0 / .7); }
+.arte-dlg__cabeza { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.arte-dlg__cabeza h2 { margin: 0; font-size: var(--s2); }
+.arte-dlg__nota { color: var(--ceniza); margin: .4rem 0 1rem; }
+.arte-dlg__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1rem; }
+.arte-dlg__lista button { all: unset; cursor: pointer; display: grid; gap: .4rem; }
+.arte-dlg__lista button:focus-visible { outline: 2px solid var(--tinte); outline-offset: 4px; border-radius: var(--radio-carta); }
+.arte-dlg__lista img { width: 100%; height: auto; border-radius: var(--radio-carta); transition: translate .3s var(--curva); }
+.arte-dlg__lista button:hover img { translate: 0 -4px; }
+.arte-dlg__lista span { font-size: .85rem; line-height: 1.3; }
+.arte-dlg__lista small { display: block; color: var(--ceniza); }
+
 @media print {
+  .hoja__carta { animation: none !important; }
   .imprimir__cuerpo { display: block; margin: 0; }
   .hojas { zoom: 1; gap: 0; display: block; }
   .hoja { box-shadow: none; border-radius: 0; break-after: page; page-break-after: always; margin: 0; }

@@ -72,7 +72,7 @@
       <p class="ajustes__nota">Para jugar en casa o probar un mazo. Imprime en papel de 120 g o más y enfúndalas delante de una carta común.</p>
     </aside>
 
-    <div class="hojas" [attr.data-papel]="papel">
+    <div class="hojas" [attr.data-papel]="papel" [class.hojas--montando]="montando">
       <p class="cargando no-imprimir" *ngIf="cargando">Preparando las hojas…</p>
       <div class="hoja" *ngFor="let h of hojas; let n = index; trackBy: porIndice" [class.hoja--marcas]="marcas && !esDorso[n]" [class.hoja--dorsos]="esDorso[n]" [style.--sep.mm]="separacion" [style.--sangre.mm]="sangrado">
         <div class="hoja__rejilla">
@@ -80,10 +80,31 @@
             <i class="corte corte--v" *ngFor="let x of cortes(3)" [style.left.mm]="x"></i>
             <i class="corte corte--h" *ngFor="let y of cortes(filas(h), 88)" [style.top.mm]="y"></i>
           </ng-container>
-          <div class="hoja__carta" *ngFor="let p of h" [class.hoja__carta--vacia]="!p"><img *ngIf="p" [src]="p.src" [alt]="p.nombre" crossorigin="anonymous"></div>
+          <div class="hoja__carta" *ngFor="let p of h; let i = index" [class.hoja__carta--vacia]="!p" [style.--i]="i + (n < 2 ? n * 9 : 18)">
+            <img *ngIf="p" [src]="p.src" [alt]="p.nombre" crossorigin="anonymous">
+            <button *ngIf="p && !esDorso[n] && p.oracle" type="button" class="hoja__arte no-imprimir" (click)="elegirArte(p)">Cambiar arte<span class="solo-lector"> de {{ p.nombre }}</span></button>
+          </div>
         </div>
         <span class="hoja__n no-imprimir">{{ esDorso[n] ? 'Dorsos de la hoja anterior · ' : '' }}{{ n + 1 }} / {{ hojas.length }}</span>
       </div>
     </div>
   </div>
+
+  <dialog #arteDlg class="crear arte-dlg no-imprimir" aria-labelledby="t-arte">
+    <header class="arte-dlg__cabeza">
+      <h2 id="t-arte">Elige el arte{{ arteDe ? ' de ' + arteDe.nombre : '' }}</h2>
+      <button type="button" class="boton boton--fantasma" (click)="arteDlg.close()">Cerrar</button>
+    </header>
+    <p class="arte-dlg__nota">Cambia todas sus copias en estas hojas. Tu mazo no se toca.</p>
+    <p *ngIf="buscandoArtes" class="arte-dlg__nota">Buscando sus ilustraciones…</p>
+    <p *ngIf="!buscandoArtes && !impresiones.length" class="arte-dlg__nota">No hay otras ilustraciones de esta carta.</p>
+    <ul class="arte-dlg__lista">
+      <li *ngFor="let c of impresiones">
+        <button type="button" (click)="usarArte(c)">
+          <img [src]="miniatura(c)" alt="" width="244" height="340" loading="lazy">
+          <span>{{ c.set_name }}<small>{{ c.artist }}</small></span>
+        </button>
+      </li>
+    </ul>
+  </dialog>
 </section>
