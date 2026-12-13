@@ -612,3 +612,7 @@ div:where(.swal2-icon) { transform: scale(.8); }
 .sin-movimiento *, .sin-movimiento *::before, .sin-movimiento *::after {
   animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important;
 }
+
+.aviso { display: flex; align-items: center; gap: 1rem; }
+.aviso__accion { all: unset; cursor: pointer; font-weight: 600; color: var(--pergamino); text-decoration: underline; text-underline-offset: .2em; padding: .2rem .3rem; border-radius: .3rem; }
+.aviso__accion:focus-visible { outline: 2px solid var(--tinte); }
