@@ -427,6 +427,10 @@ export class MazoComponent implements OnInit {
   }
 
   verExportar = false;
+  verMas = false;
+  /** Lista de texto o montones de cartas por tipo; se recuerda. */
+  modo: 'lista' | 'montones' = (localStorage.getItem('magic.mazo.modo') as any) === 'montones' ? 'montones' : 'lista';
+  guardarModo(): void { localStorage.setItem('magic.mazo.modo', this.modo); }
   /** Descarga la lista en el formato de cada programa. */
   exportar(tipo: 'arena' | 'mtgo' | 'cockatrice' | 'xmage' | 'csv'): void {
     this.verExportar = false;

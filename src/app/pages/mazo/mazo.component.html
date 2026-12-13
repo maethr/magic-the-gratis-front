@@ -19,7 +19,6 @@
       </p>
     </div>
     <div class="acciones">
-      <a class="boton boton--fantasma" [routerLink]="['/album', id, 'config']">Opciones</a>
       <button class="boton boton--fantasma" type="button" (click)="abrirMano()" [disabled]="!en('principal').length">Mano de prueba</button>
       <div class="exportar">
         <button class="boton boton--fantasma" type="button" (click)="verExportar = !verExportar" [attr.aria-expanded]="verExportar" [disabled]="!lineas.length">Exportar</button>
@@ -33,8 +32,16 @@
         </div>
       </div>
       <a class="boton boton--fantasma" [routerLink]="['/imprimir', id]" [class.desactivado]="!lineas.length">Imprimir</a>
-      <button class="boton boton--fantasma" type="button" (click)="abrirDuplicar()" [disabled]="!lineas.length">Duplicar</button>
-      <button class="boton" type="button" (click)="abrirPegar()">Pegar lista</button>
+      <button class="boton boton--fantasma" type="button" (click)="abrirPegar()">Pegar lista</button>
+      <div class="exportar">
+        <button class="boton boton--fantasma boton--icono" type="button" (click)="verMas = !verMas" [attr.aria-expanded]="verMas" aria-label="Más opciones del mazo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </button>
+        <div class="exportar__menu" *ngIf="verMas" role="menu">
+          <button type="button" role="menuitem" (click)="verMas = false; abrirDuplicar()" [disabled]="!lineas.length">Duplicar <small>una copia para probar cambios</small></button>
+          <a role="menuitem" [routerLink]="['/album', id, 'config']">Opciones <small>nombre, descripción, portada</small></a>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -136,7 +143,32 @@
         <button class="boton" type="button" (click)="abrirPegar()">Pegar lista</button>
       </div>
 
-      <ng-container *ngFor="let v of vista; trackBy: porZona">
+      <div class="modo segmentos" role="radiogroup" aria-label="Cómo ver el mazo" *ngIf="!cargando && lineas.length">
+        <input type="radio" id="modo-lista" name="modo" value="lista" [(ngModel)]="modo" (ngModelChange)="guardarModo()"><label for="modo-lista">Lista</label>
+        <input type="radio" id="modo-montones" name="modo" value="montones" [(ngModel)]="modo" (ngModelChange)="guardarModo()"><label for="modo-montones">Montones</label>
+      </div>
+
+      <ng-container *ngIf="modo === 'montones'">
+        <section class="zona" *ngFor="let v of vista; trackBy: porZona">
+          <h2 class="zona__titulo">{{ v.zona.valor === 'principal' ? 'Mazo' : v.zona.nombre }} <span>{{ v.n }}</span></h2>
+          <div class="montones">
+            <div class="monton" *ngFor="let g of v.grupos; trackBy: porGrupo">
+              <h3 *ngIf="g.grupo">{{ g.grupo }} <span>{{ g.n }}</span></h3>
+              <ul>
+                <li *ngFor="let fila of g.filas; trackBy: porNombre" [class.monton--problema]="fila.problema" [class.monton--falta]="fila.tienes < fila.cantidad">
+                  <a [routerLink]="['/carta', fila.carta.id, fila.lineas[0].copia.id]" (pointerenter)="ver(fila.carta)" (focus)="ver(fila.carta)"
+                     [attr.aria-label]="fila.cantidad + ' × ' + (nombreEs(fila.carta) || fila.nombre)">
+                    <img [src]="imagen(fila.carta)" [alt]="" loading="lazy" width="488" height="680">
+                    <span class="monton__n" *ngIf="fila.cantidad > 1">×{{ fila.cantidad }}</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </ng-container>
+
+      <ng-container *ngFor="let v of (modo === 'lista' ? vista : []); trackBy: porZona">
         <section class="zona" *ngIf="v.zona as z">
           <h2 class="zona__titulo">{{ z.valor === 'principal' ? 'Mazo' : z.nombre }} <span>{{ v.n }}</span></h2>
           <div class="grupos" [class.grupos--columnas]="z.valor === 'principal'">

@@ -215,8 +215,8 @@
   position: absolute; z-index: 20; top: calc(100% + .4rem); right: 0; min-width: 16rem; display: grid; padding: .4rem;
   border-radius: .9rem; background: var(--eter-hondo); box-shadow: 0 0 0 1px var(--linea), 0 1.2rem 2.5rem -1rem rgb(0 0 0 / .8);
 }
-.exportar__menu button { all: unset; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .6rem .8rem; border-radius: .6rem; }
-.exportar__menu button:hover, .exportar__menu button:focus-visible { background: rgb(238 231 215 / .07); }
+.exportar__menu button, .exportar__menu a { all: unset; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: .6rem .8rem; border-radius: .6rem; }
+.exportar__menu button:hover, .exportar__menu button:focus-visible, .exportar__menu a:hover, .exportar__menu a:focus-visible { background: rgb(238 231 215 / .07); }
 .exportar__menu small { color: var(--ceniza); }
 
 .tipos-mazo { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .3rem; font-size: var(--s-1); }
@@ -269,3 +269,24 @@
 .nivel__detalle { margin-top: .5rem; display: grid; gap: .35rem; font-size: var(--s-1); color: var(--pergamino); max-width: 60ch; }
 .nivel__detalle p { margin: 0; line-height: 1.5; }
 .nivel__nota { color: var(--ceniza); }
+
+/* Vista en montones: cada grupo es una pila de cartas solapadas, como en la mesa */
+.modo { margin: 0 0 1.2rem; }
+.montones { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.4rem 1rem; align-items: start; }
+.monton h3 { margin: 0 0 .6rem; font-family: var(--f-titulo); font-weight: 400; font-size: var(--s0); }
+.monton h3 span { color: var(--ceniza); font-family: var(--f-texto); font-size: var(--s-1); }
+.monton ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.monton li { position: relative; aspect-ratio: 488 / 680; }
+.monton li + li { margin-top: -118%; }
+.monton a { display: block; position: relative; border-radius: 4.75% / 3.5%; transition: transform .25s var(--curva); }
+.monton a:hover, .monton a:focus-visible { transform: translateY(-14%); z-index: 2; }
+.monton a:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
+.monton img { display: block; width: 100%; height: auto; border-radius: 4.75% / 3.5%; box-shadow: 0 -.2rem .6rem rgb(0 0 0 / .45); }
+.monton__n { position: absolute; right: .35rem; top: 9%; padding: .05rem .45rem; border-radius: 999px; background: rgb(10 8 22 / .85); color: var(--pergamino); font-size: .78rem; }
+.monton--falta img { filter: saturate(.35) brightness(.8); }
+.monton--problema a { box-shadow: 0 0 0 2px var(--mana-r); }
+.boton--icono { padding-inline: .9rem; }
+@media (max-width: 640px) {
+  .cabecera .acciones .boton { padding-inline: .9rem; min-height: 2.5rem; font-size: var(--s-1); }
+  .montones { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
+}
