@@ -43,6 +43,7 @@ import { PosterComponent } from './pages/poster/poster.component';
 import { ImprimirComponent } from './pages/imprimir/imprimir.component';
 import { CartaMiniComponent } from './layout/components/carta-mini/carta-mini.component';
 import { TuMesaComponent } from './layout/components/tu-mesa/tu-mesa.component';
+import { EscanearComponent } from './pages/escanear/escanear.component';
 import { CompararComponent } from './pages/comparar/comparar.component';
 import { MesaPruebaComponent } from './layout/components/mesa-prueba/mesa-prueba.component';
 import { BuscadorAvanzadoComponent } from './layout/components/buscador-avanzado/buscador-avanzado.component';
@@ -83,6 +84,7 @@ const routes: Routes = [
   { path: 'importar', component: ImportarComponent, canActivate: [sesionGuard] },
   { path: 'progreso', component: ProgresoComponent, canActivate: [sesionGuard] },
   { path: 'p/:enlace', component: PublicoComponent },
+  { path: 'escanear', component: EscanearComponent, canActivate: [sesionGuard], title: 'Añadir con la cámara · Magic the Gratis' },
   { path: 'comparar', component: CompararComponent, title: 'Comparar · Magic the Gratis' },
   { path: 'poster/:sid', component: PosterComponent, title: 'Póster · Magic the Gratis' },
   { path: 'imprimir/carta/:sid', component: ImprimirComponent, title: 'Imprimir · Magic the Gratis' },
@@ -137,6 +139,7 @@ export function initializeApp(simbolosService: SimbolosService, usuarios: Usuari
     TuMesaComponent,
     MesaPruebaComponent,
     CompararComponent,
+    EscanearComponent,
     ImprimirComponent,
     PosterComponent,
     EdicionesComponent,

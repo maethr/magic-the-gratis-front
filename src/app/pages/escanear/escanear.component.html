@@ -1,0 +1,52 @@
+<div class="escanear">
+  <header class="cabeza">
+    <h1>Añadir con la cámara</h1>
+    <p>Enfoca la carta, pulsa «Leer» y la añadimos a tu mazo o álbum. El nombre se lee en tu propio móvil: la foto no se envía a ningún sitio.</p>
+  </header>
+
+  <div class="campo">
+    <label for="esc-destino">Añadir a</label>
+    <select id="esc-destino" class="entrada" [(ngModel)]="destino" name="destino">
+      <option *ngFor="let a of destinos" [ngValue]="a.id">{{ a.nombre }}{{ a.tipo === 'mazo' ? ' (mazo)' : a.tipo === 'deseos' ? ' (deseos)' : '' }}</option>
+    </select>
+  </div>
+
+  <div class="visor" [class.visor--activo]="camara">
+    <video #video *ngIf="camara" playsinline muted aria-label="Imagen de la cámara"></video>
+    <div class="marco" *ngIf="camara" aria-hidden="true"><span class="marco__nombre">El nombre, aquí</span></div>
+    <div class="visor__inicio" *ngIf="!camara">
+      <button type="button" class="boton" (click)="encenderCamara()" *ngIf="!sinCamara">Encender la cámara</button>
+      <label class="boton boton--fantasma subir">
+        Subir una foto
+        <input type="file" accept="image/*" capture="environment" (change)="subirFoto($event)" class="solo-lector">
+      </label>
+    </div>
+  </div>
+
+  <div class="mandos" *ngIf="camara">
+    <button type="button" class="boton" (click)="leerCamara()" [disabled]="leyendo">{{ leyendo ? 'Leyendo…' : 'Leer' }}</button>
+    <button type="button" class="boton boton--fantasma" (click)="pararCamara()">Apagar</button>
+  </div>
+
+  <p class="estado" aria-live="polite" *ngIf="estado">{{ estado }}</p>
+
+  <section class="resultado" *ngIf="encontrada" aria-live="polite" aria-label="Carta encontrada">
+    <img [src]="imagen(encontrada)" [alt]="encontrada.name" width="244" height="340">
+    <div>
+      <h2>{{ encontrada.printed_name || encontrada.name }}</h2>
+      <p>{{ encontrada.set_name }} · nº {{ encontrada.collector_number }}</p>
+      <p class="pista">Si es otra edición, añádela y luego cambia el arte desde el mazo.</p>
+      <div class="acciones">
+        <button type="button" class="boton" (click)="anadir()" [disabled]="!destino">Añadir</button>
+        <button type="button" class="boton boton--fantasma" (click)="encontrada = null">No es esta</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="hechas" *ngIf="anadidas.length" aria-labelledby="t-hechas">
+    <h2 id="t-hechas">Añadidas ahora: {{ anadidas.length }}</h2>
+    <ul>
+      <li *ngFor="let a of anadidas"><img [src]="imagen(a.carta)" alt="" width="73" height="102"><span>{{ a.carta.printed_name || a.carta.name }}<small>{{ a.destino }}</small></span></li>
+    </ul>
+  </section>
+</div>

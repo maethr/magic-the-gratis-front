@@ -39,6 +39,7 @@
         </button>
         <div class="exportar__menu" *ngIf="verMas" role="menu">
           <button type="button" role="menuitem" (click)="verMas = false; abrirDuplicar()" [disabled]="!lineas.length">Duplicar <small>una copia para probar cambios</small></button>
+          <a role="menuitem" routerLink="/escanear">Añadir con la cámara <small>enfoca tus cartas físicas</small></a>
           <a role="menuitem" routerLink="/comparar" [queryParams]="{ a: 'album:' + id }">Comparar <small>con otro mazo, un amigo o Archidekt</small></a>
           <a role="menuitem" [routerLink]="['/album', id, 'config']">Opciones <small>nombre, descripción, portada</small></a>
         </div>

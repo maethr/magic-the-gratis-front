@@ -25,7 +25,10 @@
             "assets": [
               "src/favicon.ico",
               "src/favicon.svg",
-              "src/assets"
+              "src/assets",
+              { "glob": "worker.min.js", "input": "node_modules/tesseract.js/dist", "output": "ocr" },
+              { "glob": "tesseract-core*lstm.wasm.js", "input": "node_modules/tesseract.js-core", "output": "ocr" },
+              { "glob": "eng.traineddata.gz", "input": "node_modules/@tesseract.js-data/eng/4.0.0_best_int", "output": "ocr/lang" }
             ],
             "styles": [
               "node_modules/@fontsource/gloock/latin-400.css",
