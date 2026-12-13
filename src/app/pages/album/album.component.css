@@ -81,7 +81,7 @@
   background: linear-gradient(115deg, transparent 20%, rgb(255 180 255 / .2) 35%, rgb(160 230 255 / .22) 45%, rgb(255 250 190 / .16) 55%, transparent 70%);
 }
 
-.carpeta__mando { display: flex; align-items: center; gap: 1rem; color: var(--ceniza); font-size: var(--s-1); }
+.carpeta__mando { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; color: var(--ceniza); font-size: var(--s-1); }
 .carpeta__mando .flecha {
   width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
   color: var(--pergamino); background: rgb(238 231 215 / .04); box-shadow: inset 0 0 0 1px var(--linea);
@@ -125,3 +125,5 @@
 .tabla__num { text-align: right !important; }
 .tabla__coste { margin-left: .5rem; vertical-align: -2px; }
 .tabla__set { display: inline-block; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; color: var(--ceniza); }
+
+.carpeta__indice { margin-left: auto; padding: .5rem 1rem; font-size: .9rem; }

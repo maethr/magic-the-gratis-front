@@ -111,6 +111,7 @@
       <button type="button" class="flecha" (click)="pasar(-1)" [disabled]="hoja === 0" aria-label="Páginas anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
       <span>Páginas {{ hoja * 2 + 1 }} y {{ hoja * 2 + 2 }} de {{ hojas.length }}</span>
       <button type="button" class="flecha" (click)="pasar(1)" [disabled]="hoja >= dobles - 1" aria-label="Páginas siguientes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+      <button type="button" class="boton boton--fantasma carpeta__indice" (click)="imprimirIndice()">Imprimir el índice para tu carpeta</button>
     </div>
   </div>
 

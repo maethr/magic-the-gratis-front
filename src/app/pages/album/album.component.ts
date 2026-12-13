@@ -115,6 +115,42 @@ export class AlbumComponent implements OnInit {
   get izquierda(): (Linea | null)[] { return this.hojas[this.hoja * 2] ?? []; }
   get derecha(): (Linea | null)[] { return this.hojas[this.hoja * 2 + 1] ?? []; }
 
+  /**
+   * Índice para la carpeta física: cada página de 9 bolsillos como una rejilla con el nombre,
+   * la edición, el número y cuántas copias van en cada bolsillo. Dos páginas por hoja A4.
+   */
+  async imprimirIndice(): Promise<void> {
+    const { jsPDF } = await import('jspdf');
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+    const hojas = this.hojas.filter(h => h.some(Boolean));
+    const nombre = this.album?.nombre ?? 'Álbum';
+    const corta = (t: string, max: number) => pdf.getTextWidth(t) <= max ? t : (() => { let x = t; while (x.length > 1 && pdf.getTextWidth(x + '…') > max) { x = x.slice(0, -1); } return x + '…'; })();
+    const anchoCelda = 60, altoCelda = 36, x0 = 15, margenArriba = 22;
+    hojas.forEach((celdas, h) => {
+      const mitad = h % 2;
+      if (h && !mitad) { pdf.addPage(); }
+      const y0 = margenArriba + mitad * 140;
+      pdf.setFont('times', 'bold'); pdf.setFontSize(13); pdf.setTextColor(30);
+      pdf.text(`${nombre} · página ${h + 1} de ${hojas.length}`, x0, y0 - 5);
+      celdas.forEach((l, i) => {
+        const x = x0 + (i % 3) * anchoCelda, y = y0 + Math.floor(i / 3) * altoCelda;
+        pdf.setDrawColor(180); pdf.setLineWidth(.2); pdf.rect(x, y, anchoCelda, altoCelda);
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(140);
+        pdf.text(String(h * 9 + i + 1), x + 2.5, y + 4.5);
+        if (!l) { return; }
+        const c = l.carta;
+        pdf.setFont('times', 'bold'); pdf.setFontSize(10.5); pdf.setTextColor(20);
+        pdf.text(corta(c.printed_name || c.name, anchoCelda - 6), x + 3, y + 12);
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(80);
+        pdf.text(corta(`${(c.set ?? '').toUpperCase()} · nº ${c.collector_number ?? ''}`, anchoCelda - 6), x + 3, y + 18);
+        pdf.text(corta(c.set_name ?? '', anchoCelda - 6), x + 3, y + 23);
+        const extra = [l.copia.cantidad > 1 ? `×${l.copia.cantidad}` : '', l.copia.acabado !== 'normal' ? l.copia.acabado : ''].filter(Boolean).join(' · ');
+        if (extra) { pdf.setFont('helvetica', 'bold'); pdf.setTextColor(40); pdf.text(extra, x + 3, y + altoCelda - 4); }
+      });
+    });
+    pdf.save(`${nombre.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'album'} - indice de carpeta.pdf`);
+  }
+
   pasar(sentido: 1 | -1): void {
     const destino = this.hoja + sentido;
     if (destino < 0 || destino >= this.dobles || this.pasando) { return; }
