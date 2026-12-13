@@ -1,3 +1,4 @@
+import { Nivel, estimarNivel } from 'src/app/core/models/nivel';
 import { PreferenciasService } from 'src/app/core/services/local/preferencias.service';
 import { Component, OnInit, ChangeDetectionStrategy, ElementRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -88,6 +89,11 @@ export class MazoComponent implements OnInit {
     private prefs: PreferenciasService
   ) { }
 
+  /** Nivel (bracket) de Commander estimado, con la lista oficial de Game Changers. */
+  nivel: Nivel | null = null;
+  verNivel = false;
+  private gameChangers: Set<string> | null = null;
+
   /** Nombre impreso en español de cada carta del mazo (si se imprimió en español y así lo prefiere el usuario). */
   nombresEs = new Map<string, string>();
   nombreEs(carta: any): string | null { return carta?.oracle_id ? this.nombresEs.get(carta.oracle_id) ?? null : null; }
@@ -119,6 +125,7 @@ export class MazoComponent implements OnInit {
       this.mazo = a; this.f = formato(a.formato);
       this.copias.copiasDeAlbum(this.id).subscribe(cs => this.copias.conCartas(cs).subscribe(ls => {
         this.lineas = ls; this.recalcular(); this.cargando = false; despues?.(); this.traducirNombres();
+        if (this.f.comandante && !this.gameChangers) { this.scryfall.gameChangers().subscribe({ next: gc => { this.gameChangers = gc; this.recalcular(); }, error: () => {} }); }
         if (!this.visor) { this.visor = (this.en('comandante')[0] ?? this.lineas[0])?.carta ?? null; this.teñir(); }
       }));
     });
@@ -147,6 +154,8 @@ export class MazoComponent implements OnInit {
   private recalcular(): void {
     this.calcularEstadisticas();
     this.avisos = validar(this.lineas, this.f);
+    this.nivel = this.f.comandante && this.gameChangers && this.lineas.length && !/brawl/.test(this.f.clave)
+      ? estimarNivel(this.lineas.filter(l => l.copia.zona !== 'banquillo').map(l => l.carta), this.gameChangers) : null;
     this.total = this.suma(this.en('principal')) + (this.f.comandante ? this.suma(this.en('comandante')) : 0);
     this.vista = this.zonas.map(zona => ({ zona, n: this.suma(this.en(zona.valor)), grupos: this.filas(zona.valor) })).filter(v => v.n > 0);
     this.curva = this.calcularCurva();

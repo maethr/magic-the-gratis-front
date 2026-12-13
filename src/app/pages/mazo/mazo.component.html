@@ -58,6 +58,18 @@
         {{ verAvisos ? 'Ocultar' : 'Ver qué falla' }}
       </button>
     </div>
+    <div class="nivel" *ngIf="nivel">
+      <button type="button" class="nivel__boton" (click)="verNivel = !verNivel" [attr.aria-expanded]="verNivel">
+        <span class="nivel__cifra" [attr.data-n]="nivel.nivel">{{ nivel.nivel }}</span>
+        Nivel estimado: {{ nivel.titulo }}<span *ngIf="nivel.gameChangers.length"> · {{ nivel.gameChangers.length }} Game {{ nivel.gameChangers.length === 1 ? 'Changer' : 'Changers' }}</span>
+      </button>
+      <div class="nivel__detalle" *ngIf="verNivel">
+        <p *ngIf="nivel.gameChangers.length"><b>Game Changers:</b> {{ nivel.gameChangers.join(', ') }}.</p>
+        <p *ngIf="nivel.turnosExtra.length"><b>Turnos extra:</b> {{ nivel.turnosExtra.join(', ') }}.</p>
+        <p *ngIf="nivel.tierras.length"><b>Destruyen tierras en masa:</b> {{ nivel.tierras.join(', ') }}.</p>
+        <p class="nivel__nota">Según los niveles de Commander de Wizards: hasta 3 Game Changers es nivel 3; más, o destruir todas las tierras, es nivel 4. No detecta combos de dos cartas ni si el mazo es de torneo (nivel 5): hablad de ello antes de jugar.</p>
+      </div>
+    </div>
     <p class="contador__sugerencia" *ngIf="candidatoComandante as c">
       ¿{{ c.nombre }} de comandante?
       <button type="button" class="contador__ver" (click)="mover(c, 'comandante')">Sí, ponlo</button>

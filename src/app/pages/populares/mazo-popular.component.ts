@@ -1,3 +1,5 @@
+import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
+import { Nivel, estimarNivel } from 'src/app/core/models/nivel';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ArchidektService, CartaPopular, FORMATOS_ARCHIDEKT, MazoPopularDetalle, imagenScryfall } from 'src/app/core/services/data/archidekt.service';
@@ -56,8 +58,38 @@ export class MazoPopularComponent implements OnInit {
 
   constructor(
     private ruta: ActivatedRoute, private router: Router, private archidekt: ArchidektService,
-    private copias: CopiasService, public usuarios: UsuarioService, private aviso: AvisoService
+    private copias: CopiasService, public usuarios: UsuarioService, private aviso: AvisoService,
+    private scryfall: ScryfallService
   ) { }
+
+  /** Precio de cada carta (media de Cardmarket que da Scryfall), el del mazo entero y el de lo que falta. */
+  private precios = new Map<string, number>();
+  precioMazo: number | null = null;
+  precioFalta: number | null = null;
+  nivel: Nivel | null = null;
+  verNivel = false;
+
+  private calcularPrecios(): void {
+    const m = this.mazo; if (!m) { return; }
+    const cuentan = m.cartas.filter(c => c.zona !== 'banquillo');
+    const eur = (c: CartaPopular) => this.precios.get(c.scryfallId) ?? 0;
+    this.precioMazo = this.precios.size ? cuentan.reduce((s, c) => s + c.cantidad * eur(c), 0) : null;
+    this.precioFalta = this.precios.size && this.usuarios.logueado && this.tienes.size
+      ? cuentan.reduce((s, c) => s + (c.cantidad - this.tieneDe(c)) * eur(c), 0) : null;
+  }
+
+  private cargarCartas(m: MazoPopularDetalle): void {
+    this.scryfall.coleccion(m.cartas.map(c => c.scryfallId).filter(Boolean)).subscribe(cartas => {
+      cartas.forEach((c, id) => { const v = c?.prices?.eur ?? c?.prices?.eur_foil; if (v) { this.precios.set(id, +v); } });
+      this.calcularPrecios();
+      if (/commander/i.test(this.formatoNombre)) {
+        this.scryfall.gameChangers().subscribe({
+          next: gc => { this.nivel = estimarNivel(m.cartas.filter(c => c.zona !== 'banquillo').map(c => cartas.get(c.scryfallId) ?? { name: c.nombre }), gc); },
+          error: () => {}
+        });
+      }
+    });
+  }
 
   get formatoNombre(): string { return FORMATOS_ARCHIDEKT.find(f => f.id === this.mazo?.formato)?.nombre ?? 'Otro formato'; }
 
@@ -72,12 +104,14 @@ export class MazoPopularComponent implements OnInit {
     this.archidekt.mazo(this.ruta.snapshot.paramMap.get('id')!).subscribe({
       next: m => {
         this.mazo = m; this.ordenar(m); document.title = `${m.nombre} · Mazos populares`;
+        this.cargarCartas(m);
         if (this.usuarios.logueado) {
           forkJoin([this.copias.todas(), this.copias.albumes()]).subscribe(([, albumes]) => {
             for (const c of m.cartas) { this.tienes.set(c, this.copias.cuantasDeOracle(c.oracleId, albumes)); }
             const cuentan = m.cartas.filter(c => c.zona !== 'banquillo');
             this.tengo = cuentan.reduce((n, c) => n + this.tieneDe(c), 0);
             this.faltan = this.total - this.tengo;
+            this.calcularPrecios();
           });
         }
       },

@@ -259,3 +259,13 @@
 }
 
 .contador__sugerencia { flex-basis: 100%; margin: .25rem 0 0; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; color: var(--pergamino); font-size: var(--s-1); }
+
+.nivel { flex-basis: 100%; margin-top: .3rem; }
+.nivel__boton { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .55rem; color: var(--pergamino); font-size: var(--s-1); }
+.nivel__boton:focus-visible { outline: 2px solid var(--tinte); outline-offset: 3px; border-radius: .3rem; }
+.nivel__cifra { display: inline-grid; place-items: center; min-width: 1.7rem; height: 1.7rem; padding: 0 .35rem; border-radius: 999px; font-family: var(--f-titulo); font-size: .9rem;
+  background: rgb(238 231 215 / .1); box-shadow: inset 0 0 0 1px var(--tinte); }
+.nivel__cifra[data-n="4"] { background: color-mix(in oklab, var(--mana-r) 35%, transparent); }
+.nivel__detalle { margin-top: .5rem; display: grid; gap: .35rem; font-size: var(--s-1); color: var(--pergamino); max-width: 60ch; }
+.nivel__detalle p { margin: 0; line-height: 1.5; }
+.nivel__nota { color: var(--ceniza); }

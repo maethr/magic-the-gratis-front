@@ -9,13 +9,25 @@
     <div class="detalle-pop__texto">
       <a class="detalle-pop__volver" routerLink="/mazos-populares">Mazos populares</a>
       <h1 class="cabecera__titulo">{{ mazo.nombre }}</h1>
-      <p class="cabecera__sub">{{ formatoNombre }} · {{ total }} cartas<ng-container *ngIf="mazo.autor"> · de {{ mazo.autor }}</ng-container> · {{ mazo.vistas | number:'1.0-0':'es' }} visitas en Archidekt</p>
+      <p class="cabecera__sub">{{ formatoNombre }} · {{ total }} cartas<ng-container *ngIf="mazo.autor"> · de {{ mazo.autor }}</ng-container> · {{ mazo.vistas | number:'1.0-0':'es' }} visitas en Archidekt<ng-container *ngIf="precioMazo"> · unos {{ precioMazo | number:'1.0-0':'es' }} € en Cardmarket</ng-container></p>
+      <div class="nivel" *ngIf="nivel">
+        <button type="button" class="nivel__boton" (click)="verNivel = !verNivel" [attr.aria-expanded]="verNivel">
+          <span class="nivel__cifra" [attr.data-n]="nivel.nivel">{{ nivel.nivel }}</span>
+          Nivel estimado: {{ nivel.titulo }}<span *ngIf="nivel.gameChangers.length"> · {{ nivel.gameChangers.length }} Game {{ nivel.gameChangers.length === 1 ? 'Changer' : 'Changers' }}</span>
+        </button>
+        <div class="nivel__detalle" *ngIf="verNivel">
+          <p *ngIf="nivel.gameChangers.length"><b>Game Changers:</b> {{ nivel.gameChangers.join(', ') }}.</p>
+          <p *ngIf="nivel.turnosExtra.length"><b>Turnos extra:</b> {{ nivel.turnosExtra.join(', ') }}.</p>
+          <p *ngIf="nivel.tierras.length"><b>Destruyen tierras en masa:</b> {{ nivel.tierras.join(', ') }}.</p>
+          <p class="nivel__nota">Según los niveles de Commander de Wizards. No detecta combos de dos cartas ni si es de torneo (nivel 5).</p>
+        </div>
+      </div>
       <div class="acciones">
         <button type="button" class="boton" (click)="copiar()" [disabled]="copiando">{{ copiando ? 'Copiando…' : (usuarios.logueado ? 'Copiar a mis mazos' : 'Entra para copiarlo') }}</button>
         <a class="boton boton--fantasma" [href]="mazo.enlace" target="_blank" rel="noopener">Ver en Archidekt</a>
       </div>
       <div class="tengo" *ngIf="usuarios.logueado && (tengo || faltan)" aria-live="polite">
-        <p class="tengo__texto"><b>Tienes {{ tengo }} de {{ total }}</b> en tu colección{{ faltan ? '; te faltan ' + faltan + '.' : '. Puedes jugarlo ya.' }}</p>
+        <p class="tengo__texto"><b>Tienes {{ tengo }} de {{ total }}</b> en tu colección<ng-container *ngIf="faltan">; te faltan {{ faltan }}<ng-container *ngIf="precioFalta !== null">, que cuestan unos <b>{{ precioFalta | number:'1.0-0':'es' }} €</b></ng-container>.</ng-container><ng-container *ngIf="!faltan">. Puedes jugarlo ya.</ng-container></p>
         <span class="tengo__barra" aria-hidden="true"><span [style.width.%]="tengo / total * 100"></span></span>
         <div class="tengo__acciones" *ngIf="faltan">
           <label class="tengo__filtro"><input type="checkbox" [(ngModel)]="soloFaltan"> Ver solo las que me faltan</label>

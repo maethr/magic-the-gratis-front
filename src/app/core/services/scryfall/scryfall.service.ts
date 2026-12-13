@@ -78,6 +78,20 @@ export class ScryfallService {
     })))).pipe(map(rs => rs.flat()));
   }
 
+  private gc$?: Observable<Set<string>>;
+
+  /** La lista oficial de Game Changers de Commander (Scryfall: is:gamechanger). */
+  public gameChangers(): Observable<Set<string>> {
+    if (!this.gc$) {
+      this.gc$ = this.search('is:gamechanger', { unique: 'cards' } as any).pipe(
+        map((r: any) => new Set<string>((r.data as any[]).map(c => c.name))),
+        // Si falla no se guarda: sin la lista no se puede estimar el nivel (mejor no enseñarlo que decir «casual»)
+        catchError(e => { this.gc$ = undefined; throw e; }),
+        shareReplay(1));
+    }
+    return this.gc$;
+  }
+
   /** Impresión en español de cada carta, por oracle id (null si no se imprimió en español). */
   private espanol = new Map<string, any | null>();
 
