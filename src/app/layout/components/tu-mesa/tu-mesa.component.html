@@ -11,6 +11,7 @@
     <div class="mazo__acciones">
       <a class="boton" [routerLink]="['/imprimir', principal.album.id]">Imprimir proxies</a>
       <a class="boton boton--fantasma" [routerLink]="['/mazo', principal.album.id]">Abrir y probar</a>
+      <a class="boton boton--fantasma" routerLink="/partida">Contador de partida</a>
     </div>
     <nav class="mazo__otros" *ngIf="otros.length" aria-label="Tus otros mazos">
       <a *ngFor="let m of otros" [routerLink]="['/mazo', m.album.id]">

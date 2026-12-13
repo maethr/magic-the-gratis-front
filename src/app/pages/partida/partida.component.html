@@ -1,0 +1,77 @@
+<section class="preparar" *ngIf="!jugando" aria-labelledby="t-partida">
+  <header>
+    <h1 id="t-partida">A jugar</h1>
+    <p>Ya tienes el mazo impreso. Pon el móvil en el centro de la mesa: cada jugador ve sus vidas de cara. La pantalla no se apaga mientras jugáis.</p>
+  </header>
+
+  <fieldset class="opcion">
+    <legend>Formato</legend>
+    <div class="segmentos" role="radiogroup">
+      <input type="radio" id="f-40" name="formato" [checked]="commander" (change)="preparar(n, 40)"><label for="f-40">Commander · 40 vidas</label>
+      <input type="radio" id="f-20" name="formato" [checked]="!commander" (change)="preparar(n, 20)"><label for="f-20">Estándar y otros · 20</label>
+    </div>
+  </fieldset>
+
+  <fieldset class="opcion">
+    <legend>Jugadores</legend>
+    <div class="segmentos" role="radiogroup">
+      <ng-container *ngFor="let k of [2, 3, 4, 5, 6]">
+        <input type="radio" [id]="'n-' + k" name="jugadores" [checked]="n === k" (change)="preparar(k, estado.formato)"><label [for]="'n-' + k">{{ k }}</label>
+      </ng-container>
+    </div>
+  </fieldset>
+
+  <ol class="nombres">
+    <li *ngFor="let j of estado.jugadores; let i = index; trackBy: porIndice">
+      <button type="button" class="mana mana--{{ j.color }}" (click)="colorSiguiente(j)" [attr.aria-label]="'Color de ' + j.nombre + ', cambiar'"></button>
+      <label class="solo-lector" [for]="'nom-' + i">Nombre del jugador {{ i + 1 }}</label>
+      <input class="entrada" [id]="'nom-' + i" [(ngModel)]="j.nombre" (ngModelChange)="guardar()" maxlength="18" autocomplete="off">
+    </li>
+  </ol>
+
+  <div class="acciones">
+    <button type="button" class="boton" (click)="empezar()">{{ enCurso ? 'Partida nueva' : 'Empezar' }}</button>
+    <button type="button" class="boton boton--fantasma" *ngIf="enCurso" (click)="seguir()">Seguir la de antes</button>
+  </div>
+</section>
+
+<div class="mesa mesa--{{ n }}" *ngIf="jugando" role="application" aria-label="Contador de la partida">
+  <section *ngFor="let j of estado.jugadores; let i = index; trackBy: porIndice" class="panel mana-fondo--{{ j.color }}"
+    [class.panel--fuera]="fuera(j)" [class.panel--elegido]="elegido === i" [style.--giro.deg]="giro(i)" [attr.aria-label]="j.nombre">
+    <div class="panel__dentro">
+      <p class="panel__nombre">{{ j.nombre }}</p>
+      <ng-container *ngIf="danoDe !== i; else verDano">
+        <button type="button" class="toque toque--mas" (click)="vidas(i, 1)" [attr.aria-label]="'Sumar una vida a ' + j.nombre"></button>
+        <button type="button" class="toque toque--menos" (click)="vidas(i, -1)" [attr.aria-label]="'Quitar una vida a ' + j.nombre"></button>
+        <output class="panel__vidas" aria-live="polite">{{ j.vidas }}</output>
+        <span class="panel__cambio" *ngIf="cambio[i]" aria-hidden="true">{{ cambio[i]! > 0 ? '+' : '' }}{{ cambio[i] }}</span>
+        <p class="panel__fuera" *ngIf="fuera(j)">{{ motivo(j) }}</p>
+        <div class="panel__pie">
+          <button type="button" class="chip" (click)="vidas(i, -5)">−5</button>
+          <button type="button" class="chip" (click)="veneno(i, 1)" (contextmenu)="$event.preventDefault(); veneno(i, -1)" [attr.aria-label]="'Veneno de ' + j.nombre + ': ' + j.veneno + '. Sumar uno'">☠ {{ j.veneno }}</button>
+          <button type="button" class="chip" *ngIf="commander" (click)="danoDe = i">Comandante</button>
+          <button type="button" class="chip" (click)="vidas(i, 5)">+5</button>
+        </div>
+      </ng-container>
+      <ng-template #verDano>
+        <div class="dano">
+          <p>Daño de comandante que recibe</p>
+          <ul>
+            <ng-container *ngFor="let o of estado.jugadores; let k = index"><li *ngIf="k !== i">
+              <span><i class="punto mana-fondo--{{ o.color }}" aria-hidden="true"></i>{{ o.nombre }}</span>
+              <button type="button" class="chip" (click)="dano(i, k, -1)" [attr.aria-label]="'Quitar uno de ' + o.nombre">−</button>
+              <strong [class.letal]="j.dano[k] >= 21">{{ j.dano[k] }}</strong>
+              <button type="button" class="chip" (click)="dano(i, k, 1)" [attr.aria-label]="'Sumar uno de ' + o.nombre">+</button>
+            </li></ng-container>
+          </ul>
+          <button type="button" class="chip" (click)="danoDe = null">Listo</button>
+        </div>
+      </ng-template>
+    </div>
+  </section>
+
+  <nav class="centro" aria-label="Partida">
+    <button type="button" (click)="sortear()" [disabled]="sorteando">¿Quién empieza?</button>
+    <button type="button" (click)="salir()">Pausa</button>
+  </nav>
+</div>

@@ -1,0 +1,137 @@
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+
+interface Jugador { nombre: string; color: string; vidas: number; veneno: number; dano: number[]; }
+interface Estado { formato: 20 | 40; jugadores: Jugador[]; }
+
+const COLORES = ['W', 'U', 'B', 'R', 'G', 'C'];
+const CLAVE = 'magic.partida';
+
+/**
+ * Contador para jugar en la mesa: el móvil en el centro, cada panel mirando a su jugador.
+ * Se guarda solo en este dispositivo para no perder la partida al recargar.
+ */
+@Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'app-partida',
+  templateUrl: './partida.component.html',
+  styleUrls: ['./partida.component.css']
+})
+export class PartidaComponent implements OnInit, OnDestroy {
+  estado: Estado = this.nueva(4, 40);
+  jugando = false;
+  /** Jugador cuyo daño de comandante se está viendo. */
+  danoDe: number | null = null;
+  sorteando = false;
+  elegido: number | null = null;
+  /** Cambio reciente por jugador, para enseñar «−3» un momento. */
+  cambio: (number | null)[] = [];
+  private relojes: any[] = [];
+  private bloqueo: any = null;
+
+  constructor(private cd: ChangeDetectorRef) { }
+
+  ngOnInit(): void {
+    try {
+      const g = JSON.parse(localStorage.getItem(CLAVE) ?? 'null');
+      if (g?.jugadores?.length >= 2) { this.estado = g; }
+    } catch { /* partida nueva */ }
+  }
+
+  ngOnDestroy(): void { this.soltarPantalla(); }
+
+  private nueva(n: number, formato: 20 | 40): Estado {
+    return { formato, jugadores: Array.from({ length: n }, (_, i) => ({ nombre: `Jugador ${i + 1}`, color: COLORES[i % COLORES.length], vidas: formato, veneno: 0, dano: Array(n).fill(0) })) };
+  }
+
+  get n(): number { return this.estado.jugadores.length; }
+  get commander(): boolean { return this.estado.formato === 40; }
+
+  preparar(n: number, formato: 20 | 40): void {
+    const nombres = this.estado.jugadores.map(j => j.nombre);
+    this.estado = this.nueva(n, formato);
+    this.estado.jugadores.forEach((j, i) => { if (nombres[i] && !/^Jugador \d$/.test(nombres[i])) { j.nombre = nombres[i]; } });
+    this.guardar();
+  }
+
+  empezar(): void {
+    this.jugando = true;
+    this.estado.jugadores.forEach(j => { j.vidas = this.estado.formato; j.veneno = 0; j.dano = Array(this.n).fill(0); });
+    this.guardar();
+    this.mantenerPantalla();
+  }
+
+  seguir(): void { this.jugando = true; this.mantenerPantalla(); }
+
+  salir(): void { this.jugando = false; this.danoDe = null; this.soltarPantalla(); }
+
+  get enCurso(): boolean { return this.estado.jugadores.some(j => j.vidas !== this.estado.formato || j.veneno || j.dano.some(d => d)); }
+
+  vidas(i: number, d: number): void {
+    const j = this.estado.jugadores[i];
+    j.vidas += d;
+    this.marcar(i, d);
+    navigator.vibrate?.(8);
+    this.guardar();
+  }
+
+  veneno(i: number, d: number): void {
+    const j = this.estado.jugadores[i];
+    j.veneno = Math.max(0, j.veneno + d);
+    this.guardar();
+  }
+
+  /** Daño de comandante que recibe i del comandante de k (también resta vidas). */
+  dano(i: number, k: number, d: number): void {
+    const j = this.estado.jugadores[i];
+    if (j.dano[k] + d < 0) { return; }
+    j.dano[k] += d;
+    this.vidas(i, -d);
+  }
+
+  private marcar(i: number, d: number): void {
+    this.cambio[i] = (this.cambio[i] ?? 0) + d;
+    clearTimeout(this.relojes[i]);
+    this.relojes[i] = setTimeout(() => { this.cambio[i] = null; this.cd.detectChanges(); }, 1600);
+  }
+
+  fuera(j: Jugador): boolean { return j.vidas <= 0 || j.veneno >= 10 || j.dano.some(d => d >= 21); }
+
+  motivo(j: Jugador): string {
+    return j.veneno >= 10 ? 'Envenenado' : j.dano.some(d => d >= 21) ? '21 de comandante' : 'Sin vidas';
+  }
+
+  colorSiguiente(j: Jugador): void { j.color = COLORES[(COLORES.indexOf(j.color) + 1) % COLORES.length]; this.guardar(); }
+
+  /** Sorteo de quién empieza: el foco pasa de jugador en jugador y se para en uno. */
+  sortear(): void {
+    if (this.sorteando) { return; }
+    this.sorteando = true;
+    const final = crypto.getRandomValues(new Uint32Array(1))[0] % this.n;
+    const vueltas = this.n * 3 + final;
+    let paso = 0;
+    const tic = () => {
+      this.elegido = paso % this.n; this.cd.detectChanges();
+      if (paso++ < vueltas) { setTimeout(tic, 60 + paso * 9); } else { this.sorteando = false; navigator.vibrate?.([30, 40, 30]); this.cd.detectChanges(); setTimeout(() => { this.elegido = null; this.cd.detectChanges(); }, 2600); }
+    };
+    tic();
+  }
+
+  /** Giro de cada panel para que mire a su jugador alrededor de la mesa. */
+  giro(i: number): number {
+    const n = this.n;
+    if (n === 2) { return i === 0 ? 180 : 0; }
+    if (n === 3) { return i === 0 ? 180 : 0; }
+    // Dos columnas: la de arriba del todo mira hacia arriba; el resto, de lado
+    return i < Math.ceil(n / 2) ? 180 : 0;
+  }
+
+  guardar(): void { localStorage.setItem(CLAVE, JSON.stringify(this.estado)); }
+
+  private async mantenerPantalla(): Promise<void> {
+    try { this.bloqueo = await (navigator as any).wakeLock?.request('screen'); } catch { /* sin bloqueo */ }
+  }
+  private soltarPantalla(): void { this.bloqueo?.release?.(); this.bloqueo = null; }
+
+  porIndice(i: number): number { return i; }
+}

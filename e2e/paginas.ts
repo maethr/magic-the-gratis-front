@@ -5,6 +5,7 @@ export const PAGINAS = [
   { nombre: 'ediciones', ruta: '/ediciones' },
   { nombre: 'mazos-populares', ruta: '/mazos-populares' },
   { nombre: 'entrar', ruta: '/login' },
+  { nombre: 'partida', ruta: '/partida' },
 ];
 export const ANCHOS = [390, 1440];
 
