@@ -20,17 +20,22 @@
 .hojas { display: grid; justify-items: center; gap: 2rem; zoom: .72; }
 .hoja {
   --sep: 0.2mm;
-  position: relative; width: 210mm; height: 297mm; background: #fff; display: grid; place-items: center;
+  position: relative; width: 210mm; height: 296.5mm; overflow: hidden; background: #fff; display: grid; place-items: center;
   box-shadow: 0 1.5rem 3rem rgb(0 0 0 / .45); border-radius: 2px;
 }
-.hojas[data-papel="letter"] .hoja { width: 215.9mm; height: 279.4mm; }
-.hoja__rejilla { display: grid; grid-template-columns: repeat(3, 63mm); grid-auto-rows: 88mm; gap: var(--sep); position: relative; }
+.hojas[data-papel="letter"] .hoja { width: 215.9mm; height: 278.9mm; }
+.hoja__rejilla { z-index: 0; display: grid; grid-template-columns: repeat(3, 63mm); grid-auto-rows: 88mm; gap: var(--sep); position: relative; }
 .hoja__carta { width: 63mm; height: 88mm; overflow: hidden; background: #111; }
 .hoja__carta img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.hoja--marcas .hoja__rejilla {
-  /* Líneas finas de corte que sobresalen de la rejilla */
-  outline: .2mm dashed rgb(0 0 0 / .25); outline-offset: 3mm;
-}
+.hoja__carta { position: relative; z-index: 1; }
+/* Marcas de corte: líneas que prolongan los bordes de cada carta hacia el margen, fuera de la imagen */
+.corte { position: absolute; background: rgb(0 0 0 / .6); pointer-events: none; }
+.corte--v { width: .1mm; top: -7mm; bottom: -7mm; }
+.corte--h { height: .1mm; left: -7mm; right: -7mm; }
+.corte--v::after, .corte--h::after { content: ''; position: absolute; background: #fff; }
+.corte--v::after { left: 0; right: 0; top: 7mm; bottom: 7mm; }
+.corte--h::after { top: 0; bottom: 0; left: 7mm; right: 7mm; }
+.hoja--marcas .hoja__carta::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 .1mm rgb(255 255 255 / .55); pointer-events: none; }
 .hoja__n { position: absolute; bottom: -1.6rem; right: 0; color: var(--ceniza); font-size: .8rem; }
 
 @media (max-width: 900px) {

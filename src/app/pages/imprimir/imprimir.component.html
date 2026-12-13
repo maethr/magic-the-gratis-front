@@ -42,8 +42,8 @@
       <div class="ajuste">
         <span>Calidad de imagen</span>
         <div class="segmentos" role="radiogroup" aria-label="Calidad">
-          <input type="radio" id="c-l" name="cal" value="large" [(ngModel)]="calidad" (ngModelChange)="cambiarCalidad()"><label for="c-l">Buena</label>
-          <input type="radio" id="c-p" name="cal" value="png" [(ngModel)]="calidad" (ngModelChange)="cambiarCalidad()"><label for="c-p">Máxima</label>
+          <input type="radio" id="c-l" name="cal" value="large" [(ngModel)]="calidad" (ngModelChange)="cambiarCalidad()"><label for="c-l">Buena, 270 ppp</label>
+          <input type="radio" id="c-p" name="cal" value="png" [(ngModel)]="calidad" (ngModelChange)="cambiarCalidad()"><label for="c-p">Máxima, 300 ppp</label>
         </div>
       </div>
 
@@ -52,7 +52,7 @@
       <label class="casilla" *ngIf="hayBasicas"><input type="checkbox" [(ngModel)]="basicas" (ngModelChange)="componer()"> Incluir tierras básicas</label>
       <label class="casilla" *ngIf="hayTraseras"><input type="checkbox" [(ngModel)]="traseras" (ngModelChange)="componer()"> Reverso de las cartas de doble cara</label>
 
-      <button class="boton ajustes__imprimir" type="button" (click)="imprimir()" [disabled]="!total || cargando">Imprimir {{ hojas.length }} {{ hojas.length === 1 ? 'hoja' : 'hojas' }}</button>
+      <button class="boton ajustes__imprimir" type="button" (click)="imprimir()" [disabled]="!total || cargando || preparando">{{ preparando ? 'Preparando imágenes…' : 'Imprimir ' + hojas.length + (hojas.length === 1 ? ' hoja' : ' hojas') }}</button>
       <p class="ajustes__nota">Para jugar en casa o probar un mazo. Imprime en papel de 120 g o más y enfúndalas delante de una carta común.</p>
     </aside>
 
@@ -60,7 +60,11 @@
       <p class="cargando no-imprimir" *ngIf="cargando">Preparando las hojas…</p>
       <div class="hoja" *ngFor="let h of hojas; let n = index; trackBy: porIndice" [class.hoja--marcas]="marcas" [style.--sep.mm]="separacion">
         <div class="hoja__rejilla">
-          <div class="hoja__carta" *ngFor="let p of h"><img [src]="p.src" [alt]="p.nombre" loading="lazy"></div>
+          <ng-container *ngIf="marcas">
+            <i class="corte corte--v" *ngFor="let x of cortes(3)" [style.left.mm]="x"></i>
+            <i class="corte corte--h" *ngFor="let y of cortes(filas(h), 88)" [style.top.mm]="y"></i>
+          </ng-container>
+          <div class="hoja__carta" *ngFor="let p of h"><img [src]="p.src" [alt]="p.nombre"></div>
         </div>
         <span class="hoja__n no-imprimir">{{ n + 1 }} / {{ hojas.length }}</span>
       </div>

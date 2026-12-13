@@ -42,7 +42,23 @@
 
 /* El atril: la carta del día como pieza de museo */
 .atril { margin: 0; display: grid; gap: 1.5rem; justify-items: start; }
+/* Abanico de destacadas: la de delante y dos asomando detrás */
+.abanico-portada { position: relative; width: 100%; aspect-ratio: 488 / 680; }
 .atril__carta { display: block; width: 100%; perspective: 1100px; }
+.atril__carta--frente { position: relative; z-index: 3; animation: llegar .8s var(--curva) both; }
+@keyframes llegar { from { transform: translateX(-9%) rotate(-5deg) scale(.96); opacity: .4; } }
+.atril__carta--detras {
+  all: unset; position: absolute; inset: 0; cursor: pointer; z-index: 1;
+  transition: transform .8s var(--curva), opacity .6s, filter .6s;
+  filter: brightness(.55) saturate(.8);
+}
+.atril__carta--detras img { display: block; width: 100%; height: auto; border-radius: var(--radio-carta); box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / .8); }
+.atril__carta--detras[data-pos="1"] { transform: translateX(14%) rotate(6deg) scale(.95); z-index: 2; }
+.atril__carta--detras[data-pos="2"] { transform: translateX(25%) rotate(11deg) scale(.9); z-index: 1; filter: brightness(.38) saturate(.7); }
+.atril__carta--detras:not([data-pos="1"]):not([data-pos="2"]) { opacity: 0; pointer-events: none; transform: translateX(-12%) rotate(-8deg) scale(.9); }
+.atril__carta--detras:hover, .atril__carta--detras:focus-visible { filter: brightness(.85); }
+.atril__carta--detras[data-pos="1"]:hover { transform: translateX(19%) rotate(8deg) scale(.95); }
+.atril__carta--detras:focus-visible img { outline: 2px solid var(--tinte); outline-offset: 3px; }
 .atril__carta img {
   display: block; width: 100%; height: auto;
   border-radius: var(--radio-carta);
@@ -52,6 +68,20 @@
   animation: posarse 1.2s .15s var(--curva) backwards;
 }
 .atril__reverso { width: 100%; aspect-ratio: 488 / 680; }
+.atril__carta--frente img { animation: none; }
+
+.atril__mandos { display: flex; align-items: center; gap: .6rem; margin-top: .9rem; }
+.puntos { display: flex; gap: .45rem; }
+.puntos button {
+  position: relative; width: 1.6rem; height: .3rem; padding: 0; border: 0; border-radius: 999px; cursor: pointer; overflow: hidden;
+  background: rgb(238 231 215 / .18); transition: width .4s var(--curva), background .3s;
+}
+.puntos button::after { content: ''; position: absolute; inset: 0; background: var(--pergamino); transform-origin: left; transform: scaleX(0); }
+.puntos .punto--activo { width: 2.8rem; }
+.puntos .punto--activo::after { animation: cuenta var(--t, 0ms) linear forwards; }
+.puntos .punto--activo[style*="--t: 0ms"]::after { animation: none; transform: scaleX(1); }
+@keyframes cuenta { to { transform: scaleX(1); } }
+.puntos button:focus-visible { outline: 2px solid var(--tinte); outline-offset: 3px; }
 @keyframes posarse { from { transform: translateY(3rem) rotateX(18deg) rotate(-4deg) scale(.94); } }
 
 .cartela { display: grid; gap: .3rem; padding-left: 1rem; border-left: 1px solid color-mix(in oklab, var(--t1) 55%, transparent); max-width: 34ch; }
@@ -85,21 +115,26 @@
   transition: background .35s var(--curva);
 }
 .orbe__bola {
+  position: relative; display: grid; place-items: center;
   width: clamp(3.4rem, 6vw, 4.8rem); aspect-ratio: 1; border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 28%, rgb(255 255 255 / .75), transparent 22%),
-    radial-gradient(circle at 50% 55%, var(--orbe), color-mix(in oklab, var(--orbe) 45%, #000) 78%);
-  box-shadow: 0 1rem 2rem -1rem color-mix(in oklab, var(--orbe) 80%, #000), inset 0 -.4rem 1rem rgb(0 0 0 / .35);
+  box-shadow: 0 1rem 2.2rem -1rem color-mix(in oklab, var(--orbe) 85%, #000), 0 0 0 1px rgb(238 231 215 / .08);
   transition: transform .45s var(--curva), box-shadow .45s var(--curva);
 }
-.orbe--m .orbe__bola { background:
-    radial-gradient(circle at 34% 28%, rgb(255 255 255 / .7), transparent 22%),
-    conic-gradient(from 200deg, var(--mana-w), var(--mana-u), var(--mana-b), var(--mana-r), var(--mana-g), var(--mana-w)); }
+/* El símbolo real de maná ocupa toda la esfera */
+.orbe__bola ::ng-deep img { width: 100% !important; height: 100% !important; margin: 0 !important; }
+/* Multicolor: los cinco símbolos en el orden de la rueda de colores */
+.orbe__bola--varios { box-shadow: 0 1rem 2.2rem -1rem rgb(0 0 0 / .8); }
+.orbe__bola--varios ::ng-deep img { position: absolute; width: 38% !important; height: 38% !important; }
+.orbe__bola--varios ::ng-deep img:nth-child(1) { top: 0; left: 29%; }
+.orbe__bola--varios ::ng-deep img:nth-child(2) { top: 22%; right: 0; }
+.orbe__bola--varios ::ng-deep img:nth-child(3) { bottom: 0; right: 9%; }
+.orbe__bola--varios ::ng-deep img:nth-child(4) { bottom: 0; left: 9%; }
+.orbe__bola--varios ::ng-deep img:nth-child(5) { top: 22%; left: 0; }
 .orbe__nombre { font-family: var(--f-titulo); font-size: var(--s1); }
 .orbe:hover, .orbe:focus-visible { background: rgb(238 231 215 / .04); }
 .orbe:hover .orbe__bola, .orbe:focus-visible .orbe__bola {
   transform: translateY(-6px) scale(1.06);
-  box-shadow: 0 1.4rem 2.6rem -1rem color-mix(in oklab, var(--orbe) 90%, transparent), 0 0 2.5rem -.4rem color-mix(in oklab, var(--orbe) 70%, transparent), inset 0 -.4rem 1rem rgb(0 0 0 / .3);
+  box-shadow: 0 1.4rem 2.6rem -1rem color-mix(in oklab, var(--orbe) 90%, transparent), 0 0 2.5rem -.4rem color-mix(in oklab, var(--orbe) 70%, transparent);
 }
 
 /* Rieles de cartas */
@@ -174,5 +209,6 @@
   .riel { grid-auto-columns: 9.5rem; gap: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .portada__aura, .atril__carta img { animation: none; }
+  .portada__aura, .atril__carta img, .atril__carta--frente { animation: none; }
+  .atril__carta--detras { transition: none; }
 }

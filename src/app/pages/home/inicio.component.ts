@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin, of } from 'rxjs';
@@ -19,12 +19,18 @@ interface Edicion { code: string; name: string; released_at: string; icon_svg_ur
   templateUrl: './inicio.component.html',
   styleUrls: ['./inicio.component.css']
 })
-export class InicioComponent implements OnInit {
+export class InicioComponent implements OnInit, OnDestroy {
 
   busquedaCartas = '';
   hoy = new Date();
 
   delDia: any = null;
+  /** El atril muestra varias cartas que van rotando; delDia es la que está delante. */
+  destacadas: any[] = [];
+  actual = 0;
+  pausado = false;
+  private reloj: any = null;
+  private readonly cada = 7000;
   edicion: Edicion | null = null;
   novedades: any[] = [];
   cotizadas: any[] = [];
@@ -38,13 +44,13 @@ export class InicioComponent implements OnInit {
   };
 
   readonly colores = [
-    { nombre: 'Blanco', q: 'c=w', var: '--mana-w', cls: 'w', tinte: ['W'] },
-    { nombre: 'Azul', q: 'c=u', var: '--mana-u', cls: 'u', tinte: ['U'] },
-    { nombre: 'Negro', q: 'c=b', var: '--mana-b', cls: 'b', tinte: ['B'] },
-    { nombre: 'Rojo', q: 'c=r', var: '--mana-r', cls: 'r', tinte: ['R'] },
-    { nombre: 'Verde', q: 'c=g', var: '--mana-g', cls: 'g', tinte: ['G'] },
-    { nombre: 'Multicolor', q: 'c:m', var: '--t2', cls: 'm', tinte: ['W', 'U', 'B', 'R', 'G'] },
-    { nombre: 'Incoloro', q: 'c:c', var: '--plata', cls: 'c', tinte: [] },
+    { nombre: 'Blanco', q: 'c=w', var: '--mana-w', cls: 'w', tinte: ['W'], simbolo: '{W}' },
+    { nombre: 'Azul', q: 'c=u', var: '--mana-u', cls: 'u', tinte: ['U'], simbolo: '{U}' },
+    { nombre: 'Negro', q: 'c=b', var: '--mana-b', cls: 'b', tinte: ['B'], simbolo: '{B}' },
+    { nombre: 'Rojo', q: 'c=r', var: '--mana-r', cls: 'r', tinte: ['R'], simbolo: '{R}' },
+    { nombre: 'Verde', q: 'c=g', var: '--mana-g', cls: 'g', tinte: ['G'], simbolo: '{G}' },
+    { nombre: 'Multicolor', q: 'c:m', var: '--t2', cls: 'm', tinte: ['W', 'U', 'B', 'R', 'G'], simbolo: '{W}{U}{B}{R}{G}' },
+    { nombre: 'Incoloro', q: 'c:c', var: '--plata', cls: 'c', tinte: [], simbolo: '{C}' },
   ];
 
   readonly tipos = [
@@ -95,12 +101,38 @@ export class InicioComponent implements OnInit {
         return pagina === 1 ? of({ data: r.data, i }) :
           this.http.get<any>(`${API}/cards/search`, { params: { q, order: 'released', unique: 'cards', page: pagina } }).pipe(map(p => ({ data: p.data, i })));
       }),
-      map(({ data, i }) => data[i % 175] ?? data[0]),
-      catchError(() => of(null))
-    ).subscribe(c => {
-      this.delDia = c;
-      if (c) { this.tinte.set(this.tinte.deCarta(c)); }
+      // La del día y las cuatro siguientes de la misma página
+      map(({ data, i }) => Array.from({ length: Math.min(5, data.length) }, (_, k) => data[(i + k) % data.length])),
+      catchError(() => of([] as any[]))
+    ).subscribe(cs => {
+      this.destacadas = cs;
+      this.mostrar(0);
+      this.arrancar();
     });
+  }
+
+  ngOnDestroy(): void { clearInterval(this.reloj); }
+
+  private arrancar(): void {
+    clearInterval(this.reloj);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || this.destacadas.length < 2) { return; }
+    this.reloj = setInterval(() => { if (!this.pausado && !document.hidden) { this.mostrar(this.actual + 1); } }, this.cada);
+  }
+
+  mostrar(i: number): void {
+    const n = this.destacadas.length; if (!n) { return; }
+    this.actual = (i + n) % n;
+    this.delDia = this.destacadas[this.actual];
+    this.tinte.set(this.tinte.deCarta(this.delDia));
+  }
+
+  /** Elegir a mano reinicia la cuenta para que no cambie justo después. */
+  ir(i: number): void { this.mostrar(i); this.arrancar(); }
+
+  /** Posición de cada carta en el abanico: 0 delante, 1 y 2 detrás, el resto escondidas. */
+  posicion(i: number): number {
+    const n = this.destacadas.length;
+    return (i - this.actual + n) % n;
   }
 
   private cargarNovedades(): void {

@@ -1,0 +1,53 @@
+<section class="pagina ediciones">
+  <header class="cabecera">
+    <div>
+      <h1 class="cabecera__titulo">Ediciones</h1>
+      <p class="cabecera__sub">Treinta años de Magic, de la más reciente a Alpha. Elige una para ver todas sus cartas.</p>
+    </div>
+  </header>
+
+  <div class="ediciones__mandos">
+    <div class="segmentos" role="radiogroup" aria-label="Tipo de edición">
+      <ng-container *ngFor="let f of familias">
+        <input type="radio" name="familia" [id]="'f-' + f.id" [value]="f.id" [checked]="familia === f.id" (change)="elegir(f.id)">
+        <label [for]="'f-' + f.id">{{ f.nombre }}</label>
+      </ng-container>
+      <input type="radio" name="familia" id="f-todas" value="todas" [checked]="familia === 'todas'" (change)="elegir('todas')">
+      <label for="f-todas">Todas</label>
+    </div>
+    <label class="ediciones__buscar">
+      <span class="solo-lector">Buscar edición</span>
+      <input class="entrada" type="search" placeholder="Nombre o código, p. ej. Dominaria o DMU" [(ngModel)]="texto" (ngModelChange)="filtrar()">
+    </label>
+  </div>
+
+  <p class="ediciones__estado" *ngIf="cargando">Cargando las ediciones…</p>
+  <p class="ediciones__estado" *ngIf="error">No se han podido cargar las ediciones de Scryfall. Recarga la página en un momento.</p>
+  <p class="ediciones__estado" *ngIf="!cargando && !error && !total && !proximas.length">Ninguna edición coincide con «{{ texto }}». Prueba con «Todas» o con el código de tres letras.</p>
+
+  <section class="anio" *ngIf="proximas.length" aria-labelledby="a-proximas">
+    <h2 class="anio__titulo" id="a-proximas">Próximamente</h2>
+    <ul class="rejilla-ediciones">
+      <li *ngFor="let s of proximas; trackBy: porCodigo">
+        <a class="edicion edicion--proxima" [routerLink]="['/buscar', 'cards', 'e:' + s.code + ' order:set']">
+          <img class="edicion__icono" [src]="s.icon_svg_uri" alt="" width="40" height="40" loading="lazy">
+          <span class="edicion__nombre">{{ s.name }}</span>
+          <span class="edicion__meta">{{ s.released_at | date:"d MMM y":'':'es' }} · {{ s.code | uppercase }}</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="anio" *ngFor="let g of grupos; trackBy: porAnio" [attr.aria-labelledby]="'a-' + g.anio">
+    <h2 class="anio__titulo" [id]="'a-' + g.anio">{{ g.anio }}</h2>
+    <ul class="rejilla-ediciones">
+      <li *ngFor="let s of g.sets; trackBy: porCodigo">
+        <a class="edicion" [routerLink]="['/buscar', 'cards', 'e:' + s.code + ' order:set']" [title]="s.name">
+          <img class="edicion__icono" [src]="s.icon_svg_uri" alt="" width="40" height="40" loading="lazy">
+          <span class="edicion__nombre">{{ s.name }}</span>
+          <span class="edicion__meta">{{ s.code | uppercase }} · {{ s.card_count }} cartas</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</section>

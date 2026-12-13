@@ -39,6 +39,7 @@ export class ImprimirComponent implements OnInit {
   readonly separaciones = [{ v: 0, es: 'Juntas' }, { v: 0.2, es: '0,2 mm' }, { v: 1, es: '1 mm' }, { v: 3, es: '3 mm' }];
 
   hojas: Pieza[][] = [];
+  preparando = false;
   total = 0;
 
   constructor(private ruta: ActivatedRoute, private copias: CopiasService, private scryfall: ScryfallService) { }
@@ -109,13 +110,26 @@ export class ImprimirComponent implements OnInit {
   get hayBasicas(): boolean { return this.unaCarta ? false : this.todas.some(p => p.basica); }
   get hayTraseras(): boolean { return this.unaCarta ? !!this.cartaSuelta?.card_faces?.[0]?.image_uris : this.todas.some(p => p.trasera); }
 
-  imprimir(): void {
+  /** Espera a que todas las imágenes estén decodificadas para no imprimir hojas en blanco. */
+  async imprimir(): Promise<void> {
+    this.preparando = true;
+    const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('.hoja__carta img'));
+    await Promise.all(imgs.map(i => i.decode().catch(() => null)));
+    this.preparando = false;
     // El tamaño de página va en una regla @page propia para que el navegador no reescale
     let estilo = document.getElementById('papel-pagina') as HTMLStyleElement | null;
     if (!estilo) { estilo = document.createElement('style'); estilo.id = 'papel-pagina'; document.head.appendChild(estilo); }
     estilo.textContent = `@page { size: ${this.papel === 'letter' ? 'letter' : 'A4'} portrait; margin: 0; }`;
     window.print();
   }
+
+  /** Posiciones en mm de los bordes de cada columna o fila, con la separación elegida. */
+  cortes(n: number, tam = 63): number[] {
+    const out: number[] = [];
+    for (let k = 0; k < n; k++) { const ini = k * (tam + this.separacion); out.push(ini, ini + tam); }
+    return [...new Set(out.map(v => +v.toFixed(2)))];
+  }
+  filas(h: Pieza[]): number { return Math.ceil(h.length / 3); }
 
   porIndice = (i: number) => i;
 }

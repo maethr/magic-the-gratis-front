@@ -7,6 +7,7 @@ import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service
 import { TinteService } from 'src/app/core/services/local/tinte.service';
 import { AvisoService } from 'src/app/core/services/local/aviso.service';
 import { ListasService } from 'src/app/core/services/data/listas.service';
+import { leerListaCompleta } from 'src/app/core/models/listas';
 import { AlbumInfo, Copia, Zona, precio } from 'src/app/core/models/copia';
 import { Formato, formato, FORMATOS_MAZO } from 'src/app/core/models/formatos';
 import { Aviso, GRUPOS, LineaMazo, grupoDe, validar, puedeSerComandante } from 'src/app/core/models/validador';
@@ -42,6 +43,7 @@ export class MazoComponent implements OnInit {
   cargandoArtes = false;
   todasEdiciones = false;
   aplicando = false;
+  private trasCambio: string | null = null;
 
   id = 0;
   mazo: AlbumInfo | null = null;
@@ -274,6 +276,12 @@ export class MazoComponent implements OnInit {
         this.noEncontradas = r.noEncontradas;
         if (r.anadidas) { this.aviso.mostrar(`${r.anadidas} cartas añadidas desde ${r.formato === 'Lista' ? 'la lista' : r.formato}`); this.cargar(); }
         if (!r.noEncontradas.length) { this.pegar.nativeElement.close(); this.textoLista = ''; }
+        else {
+          // En el cuadro quedan solo las que faltan, para corregirlas sin duplicar lo ya añadido
+          const fallidas = new Set(r.noEncontradas);
+          this.textoLista = leerListaCompleta(this.textoLista).lineas.filter(l => fallidas.has(l.nombre))
+            .map(l => `${l.cantidad} ${l.nombre}${l.set ? ` (${l.set.toUpperCase()})${l.numero ? ' ' + l.numero : ''}` : ''}`).join('\n');
+        }
       },
       error: () => { this.leyendo = false; this.aviso.mostrar('Scryfall no responde. Inténtalo en un momento.'); }
     });
@@ -300,11 +308,10 @@ export class MazoComponent implements OnInit {
   }
 
   copiarLista(): void {
-    const bloque = (z: string) => {
-      const m = new Map<string, number>();
-      for (const l of this.en(z)) { m.set(l.carta.name, (m.get(l.carta.name) ?? 0) + l.copia.cantidad); }
-      return [...m].map(([n, c]) => `${c} ${n}`).join('\n');
-    };
+    // Una línea por impresión: así se conservan las ilustraciones al pegarla en Moxfield, Archidekt o aquí
+    const bloque = (z: string) => this.en(z)
+      .map(l => `${l.copia.cantidad} ${l.carta.name} (${(l.carta.set ?? '').toUpperCase()}) ${l.carta.collector_number}${l.copia.acabado === 'foil' ? ' *F*' : ''}`)
+      .join('\n');
     const partes: string[] = [];
     if (this.en('comandante').length) { partes.push('Commander\n' + bloque('comandante')); }
     if (this.en('companero').length) { partes.push('Companion\n' + bloque('companero')); }
@@ -367,7 +374,7 @@ export class MazoComponent implements OnInit {
     const c = this.artesFila?.carta; if (!c) { return; }
     const oracle = c.oracle_id ?? c.card_faces?.[0]?.oracle_id;
     this.cargandoArtes = true; this.impresiones = [];
-    this.scryfall.search(`oracleid:${oracle} game:paper order:released`, { unique: this.todasEdiciones ? 'prints' : 'art' } as any).subscribe({
+    this.scryfall.search(`oracleid:${oracle} game:paper -is:oversized -border:silver -border:gold -set_type:memorabilia order:released`, { unique: this.todasEdiciones ? 'prints' : 'art' } as any).subscribe({
       next: r => { this.impresiones = r.data; this.cargandoArtes = false; },
       error: () => { this.cargandoArtes = false; }
     });
@@ -378,7 +385,15 @@ export class MazoComponent implements OnInit {
     const nombre = this.artesFila?.nombre, zona = this.artesFila?.zona;
     this.cargar(() => {
       const f = this.vista.flatMap(v => v.grupos.flatMap(g => g.filas)).find(x => x.nombre === nombre && x.zona === zona);
-      if (f) { this.artesFila = f; this.calcularHuecos(); }
+      if (f) {
+        this.artesFila = f; this.calcularHuecos();
+        // Tras elegir un arte, marca la siguiente copia que aún no lo tiene
+        if (this.trasCambio) {
+          const i = this.huecos.findIndex(h => h.linea.carta.id !== this.trasCambio);
+          if (i >= 0) { this.hueco = i; }
+          this.trasCambio = null;
+        }
+      }
       this.aplicando = false;
     });
   }
@@ -396,9 +411,8 @@ export class MazoComponent implements OnInit {
   elegirArte(impresion: any): void {
     const h = this.huecos[this.hueco];
     if (!h || h.linea.carta.id === impresion.id || this.aplicando) { return; }
-    const siguiente = (this.hueco + 1) % this.huecos.length;
+    this.trasCambio = impresion.id;
     this.ejecutar([this.copias.editar(h.linea.copia.id, { impresion: impresion.id, separar: 1 } as any)], `Copia ${this.hueco + 1}: ${impresion.set_name}`);
-    this.hueco = siguiente;
   }
 
   arteParaTodas(impresion: any): void {

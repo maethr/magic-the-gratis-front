@@ -18,7 +18,7 @@ const ZONA_CABECERA: [RegExp, string | null][] = [
   [/^(commanders?|comandantes?|command zone|commander zone)$/, 'comandante'],
   [/^(companions?|compañeros?)$/, 'companero'],
   [/^(deck|main ?deck|main ?board|main|principal|mazo|cards|cartas)$/, 'principal'],
-  [/^(maybe ?board|maybe|considering|tokens?|fichas|attractions?|stickers?|about|acerca de)$/, null],
+  [/^(maybe ?board|maybe|considering|tokens?( & extras)?|extras|fichas|attractions?|stickers?|about|acerca de)$/, null],
 ];
 
 function zonaDeCabecera(linea: string): string | null | undefined {
@@ -43,7 +43,7 @@ export function leerLineaCarta(bruta: string): Omit<LineaLeida, 'zona'> & { marc
 
   // Cantidad: «4 », «4x », «x4 » o «Nombre x4»
   let cantidad = 1;
-  let m = s.match(/^(\d{1,3})\s*[xX×]?\s+(.+)$/) || s.match(/^[xX×](\d{1,3})\s+(.+)$/);
+  let m = s.match(/^(\d{1,3})\s*[xX×]\s*(.+)$/) || s.match(/^(\d{1,3})\s+(.+)$/) || s.match(/^[xX×](\d{1,3})\s+(.+)$/);
   if (m) { cantidad = +m[1]; s = m[2]; }
   else if ((m = s.match(/^(.+?)\s+[xX×](\d{1,3})$/))) { cantidad = +m[2]; s = m[1]; }
 

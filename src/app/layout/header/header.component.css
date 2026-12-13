@@ -85,6 +85,8 @@
   }
   .rail__emblema { display: none; }
   .rail__enlaces { flex-direction: row; flex: 0 1 auto; justify-content: space-around; }
-  .rail__enlace { width: 4.2rem; }
+  .rail__enlace { width: auto; flex: 1 1 0; min-width: 0; font-size: .68rem; }
+  .rail__enlaces { flex: 5 1 auto; }
+  .rail__salir { flex: 0 0 3.4rem; }
   .rail__enlace.activo::before { left: 30%; right: 30%; top: -.1rem; bottom: auto; width: auto; height: 3px; }
 }

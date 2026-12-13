@@ -17,20 +17,37 @@
       </p>
     </div>
 
-    <figure class="atril">
-      <ng-container *ngIf="delDia; else esperando">
-        <a class="atril__carta" [routerLink]="['/carta', delDia.id]" [state]="{ carta: delDia }" [attr.aria-label]="'Abrir ' + delDia.name">
-          <img appLamina [src]="imagenGrande(delDia)" [alt]="delDia.name" width="488" height="680">
-        </a>
-        <figcaption class="cartela">
-          <span class="cartela__cuando">Carta del día, {{ hoy | date:"d 'de' MMMM":'':'es' }}</span>
-          <strong class="cartela__nombre">{{ delDia.printed_name || delDia.name }}</strong>
-          <span class="cartela__edicion">{{ delDia.set_name }}</span>
-          <blockquote class="cartela__ambiente" *ngIf="ambientacion(delDia) as f">{{ f }}</blockquote>
-          <span class="cartela__artista" *ngIf="delDia.artist">Ilustración de {{ delDia.artist }}</span>
-        </figcaption>
-      </ng-container>
+    <figure class="atril" (pointerenter)="pausado = true" (pointerleave)="pausado = false" (focusin)="pausado = true" (focusout)="pausado = false">
+      <div class="abanico-portada" *ngIf="destacadas.length; else esperando" aria-roledescription="carrusel" aria-label="Cartas destacadas">
+        <ng-container *ngFor="let c of destacadas; let i = index">
+          <a *ngIf="posicion(i) === 0" class="atril__carta atril__carta--frente" [routerLink]="['/carta', c.id]" [state]="{ carta: c }"
+             [attr.aria-label]="'Abrir ' + (c.printed_name || c.name)">
+            <img appLamina [src]="imagenGrande(c)" [alt]="c.name" width="488" height="680">
+          </a>
+          <button *ngIf="posicion(i) !== 0" type="button" class="atril__carta atril__carta--detras" [attr.data-pos]="posicion(i)"
+                  (click)="ir(i)" [attr.aria-label]="'Mostrar ' + (c.printed_name || c.name)" [attr.tabindex]="posicion(i) <= 2 ? 0 : -1">
+            <img [src]="imagenGrande(c)" alt="" width="488" height="680" loading="lazy">
+          </button>
+        </ng-container>
+      </div>
       <ng-template #esperando><div class="reverso atril__reverso"></div></ng-template>
+
+      <figcaption class="cartela" *ngIf="delDia" aria-live="polite">
+        <span class="cartela__cuando">{{ actual === 0 ? 'Carta del día, ' + (hoy | date:"d 'de' MMMM":'':'es') : 'También hoy en el atril' }}</span>
+        <strong class="cartela__nombre">{{ delDia.printed_name || delDia.name }}</strong>
+        <span class="cartela__edicion">{{ delDia.set_name }}</span>
+        <blockquote class="cartela__ambiente" *ngIf="ambientacion(delDia) as f">{{ f }}</blockquote>
+        <span class="cartela__artista" *ngIf="delDia.artist">Ilustración de {{ delDia.artist }}</span>
+        <div class="atril__mandos" *ngIf="destacadas.length > 1">
+          <button type="button" class="flecha" (click)="ir(actual - 1)" aria-label="Carta anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+          <span class="puntos">
+            <button *ngFor="let c of destacadas; let i = index" type="button" [class.punto--activo]="i === actual" (click)="ir(i)"
+                    [attr.aria-label]="'Ver ' + (c.printed_name || c.name)" [attr.aria-current]="i === actual ? 'true' : null"
+                    [style.--t.ms]="i === actual && !pausado ? cada : 0"></button>
+          </span>
+          <button type="button" class="flecha" (click)="ir(actual + 1)" aria-label="Carta siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+        </div>
+      </figcaption>
     </figure>
   </section>
 
@@ -43,7 +60,7 @@
         <button type="button" class="orbe" [ngClass]="'orbe--' + c.cls" [style.--orbe]="'var(' + c.var + ')'"
                 (click)="irColor(c)" (pointerenter)="tinte.set(c.tinte)" (pointerleave)="volverAlDia()"
                 (focus)="tinte.set(c.tinte)" (blur)="volverAlDia()">
-          <span class="orbe__bola" aria-hidden="true"></span>
+          <span class="orbe__bola" aria-hidden="true" [class.orbe__bola--varios]="c.cls === 'm'" [innerHTML]="c.simbolo | simbolos:(c.cls === 'm' ? '26px' : '58px')"></span>
           <span class="orbe__nombre">{{ c.nombre }}</span>
         </button>
       </li>

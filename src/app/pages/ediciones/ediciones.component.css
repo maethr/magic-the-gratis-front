@@ -1,0 +1,39 @@
+.ediciones__mandos { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; justify-content: space-between; margin-bottom: 2.5rem; }
+.ediciones__mandos .segmentos { flex-wrap: wrap; }
+.ediciones__buscar { flex: 0 1 22rem; }
+.ediciones__buscar .entrada { width: 100%; }
+.ediciones__estado { color: var(--ceniza); }
+
+.anio { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1.5rem; padding-block: 1.5rem; border-top: 1px solid var(--linea); }
+.anio__titulo { margin: 0; font-family: var(--f-titulo); font-size: var(--s3); font-weight: 400; color: var(--plata); position: sticky; overflow-wrap: anywhere; top: 1rem; align-self: start; }
+
+.rejilla-ediciones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: .5rem; }
+.edicion {
+  display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .85rem; align-items: center;
+  padding: .75rem .9rem; border-radius: .9rem; color: inherit; text-decoration: none;
+  transition: background .3s var(--curva);
+}
+.edicion__icono {
+  grid-row: span 2; width: 2.2rem; height: 2.2rem; justify-self: center; object-fit: contain;
+  /* Los iconos de Scryfall son negros: se invierten para el fondo oscuro */
+  filter: invert(.92) sepia(.15) drop-shadow(0 .1rem .3rem rgb(0 0 0 / .5));
+  transition: transform .35s var(--curva), filter .35s;
+}
+.edicion__nombre { font-family: var(--f-titulo); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.edicion__meta { font-size: var(--s-1); color: var(--ceniza); }
+.edicion:hover, .edicion:focus-visible { background: rgb(238 231 215 / .05); }
+.edicion:hover .edicion__icono, .edicion:focus-visible .edicion__icono {
+  transform: scale(1.12);
+  filter: invert(.92) sepia(1) saturate(3) hue-rotate(-12deg) drop-shadow(0 0 .6rem color-mix(in oklab, var(--tinte) 70%, transparent));
+}
+.edicion:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
+.edicion--proxima .edicion__icono { opacity: .7; }
+
+@media (max-width: 760px) {
+  .anio { grid-template-columns: 1fr; gap: .75rem; }
+  .anio__titulo { position: static; }
+  .rejilla-ediciones { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .edicion__icono { transition: none; } }
+
+#a-proximas { font-size: var(--s1); padding-top: .6rem; }
