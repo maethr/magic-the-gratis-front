@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import Swal from 'sweetalert2';
+import { dialogo } from 'src/app/core/util/dialogo';
 import { AvisoService } from '../../core/services/local/aviso.service';
 import { CopiasService } from 'src/app/core/services/data/copias.service';
 import { AlbumInfo } from 'src/app/core/models/copia';
@@ -97,7 +97,7 @@ export class OpcionesAlbumComponent implements OnInit {
 
   borrar(): void {
     const n = this.album?.numCartas ?? 0;
-    Swal.fire({
+    dialogo({
       title: `¿Borrar «${this.album?.nombre}»?`,
       text: n ? `Se borrarán también sus ${n} cartas. No se puede deshacer.` : 'No se puede deshacer.',
       showCancelButton: true,

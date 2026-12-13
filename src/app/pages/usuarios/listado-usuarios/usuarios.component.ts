@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Usuario } from "../../../core/models/usuario";
 import { UsuarioService } from '../../../core/services/data/usuario.service';
 import { Router, ActivatedRoute } from '@angular/router';
-import Swal from 'sweetalert2';
+import { dialogo } from 'src/app/core/util/dialogo';
 import { tap } from 'rxjs/operators';
 
 @Component({
@@ -48,7 +48,7 @@ export class UsuariosComponent implements OnInit {
   }
 
   delete(usuario: Usuario): void {
-    Swal.fire({
+    dialogo({
       title: `¿Borrar a ${usuario.username}?`,
       text: 'Se borran también sus álbumes. No se puede deshacer.',
       showCancelButton: true,

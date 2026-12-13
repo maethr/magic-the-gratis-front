@@ -2,14 +2,10 @@ import { BrowserModule } from '@angular/platform-browser';
 import { APP_INITIALIZER, LOCALE_ID, NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatMomentDateModule } from '@angular/material-moment-adapter';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { sesionGuard, adminGuard, sesionInterceptor } from './core/guards/sesion.guard';
 import { PuertaComponent } from './layout/components/puerta/puerta.component';
 import { registerLocaleData } from '@angular/common';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import localeES from '@angular/common/locales/es';
 
 import { AppComponent } from './app.component';
@@ -152,11 +148,7 @@ export function initializeApp(simbolosService: SimbolosService, usuarios: Usuari
   imports: [
     BrowserModule,
     RouterModule.forRoot(routes, { enableViewTransitions: true, scrollPositionRestoration: 'top' }),
-    FormsModule,
-    BrowserAnimationsModule,
-    MatDatepickerModule,
-    MatMomentDateModule,
-    MatProgressBarModule
+    FormsModule
   ],
   providers: [
     provideHttpClient(withInterceptors([sesionInterceptor])),

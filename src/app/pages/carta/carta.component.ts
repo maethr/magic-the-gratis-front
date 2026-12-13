@@ -1,7 +1,7 @@
 import { ActivatedRoute, Router } from '@angular/router';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import Swal from 'sweetalert2';
+import { dialogo } from 'src/app/core/util/dialogo';
 import { CardFace, Carta } from 'src/app/core/models/carta';
 import { ColeccionService } from 'src/app/core/services/data/coleccion.service';
 import { UsuarioService } from 'src/app/core/services/data/usuario.service';
@@ -167,6 +167,17 @@ export class CartaComponent implements OnInit, OnDestroy {
       .join('');
   }
 
+  /** Cartas que se leen giradas: partidas y batallas (90°), las «flip» de Kamigawa (180°). */
+  giro = 0;
+  get giroPosible(): 0 | 90 | 180 {
+    const l = this.carta?.layout;
+    if (l === 'flip') { return 180; }
+    if (l === 'split' && !/Aftermath/i.test((this.carta as any)?.keywords?.join(' ') ?? '')) { return 90; }
+    if (l === 'battle' || /\bBattle\b/.test(this.carta?.type_line ?? '') || l === 'planar') { return 90; }
+    return 0;
+  }
+  girar(): void { this.giro = this.giro ? 0 : this.giroPosible; }
+
   voltear(): void {
     this.cara = this.cara ? 0 : 1;
     this.tinte.set(this.tinte.deCarta(this.caraActual.colors?.length ? this.caraActual : this.carta));
@@ -240,7 +251,7 @@ export class CartaComponent implements OnInit, OnDestroy {
   }
 
   borrarCarta(): void {
-    Swal.fire({
+    dialogo({
       title: '¿Quitar esta carta del álbum?',
       text: `${this.carta.name} saldrá del álbum. Puedes volver a guardarla cuando quieras.`,
       showCancelButton: true,

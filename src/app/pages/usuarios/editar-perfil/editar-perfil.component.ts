@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import Swal from 'sweetalert2';
+import { dialogo } from 'src/app/core/util/dialogo';
 import { AvisoService } from '../../../core/services/local/aviso.service';
 import { Usuario } from '../../../core/models/usuario';
 import { UsuarioService } from '../../../core/services/data/usuario.service';
@@ -44,7 +44,7 @@ export class EditarPerfilComponent implements OnInit {
       if (typeof v === 'string' && v.trim()) { cambios[k] = v.trim(); }
     }
     if (!Object.keys(cambios).length) {
-      Swal.fire('No hay cambios', 'Escribe en el campo que quieras cambiar.', 'info');
+      dialogo('No hay cambios', 'Escribe en el campo que quieras cambiar.', 'info');
       return;
     }
     this.error = null;

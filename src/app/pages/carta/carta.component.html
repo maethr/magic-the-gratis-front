@@ -2,8 +2,8 @@
   <div class="ficha__aura" aria-hidden="true" *ngIf="arte" [style.background-image]="'url(' + arte + ')'"></div>
   <div class="ficha__carta">
     <button type="button" class="ficha__ampliar" (click)="ampliar()" aria-label="Ver la carta a tamaño completo">
-      <div appLamina class="ficha__lamina">
-        <div class="ficha__escena" [class.ficha__escena--vuelta]="cara === 1">
+      <div appLamina class="ficha__lamina" [class.ficha__lamina--girada]="giro">
+        <div class="ficha__escena" [class.ficha__escena--vuelta]="cara === 1" [style.rotate.deg]="giro" [style.scale]="giro === 90 ? .72 : 1">
           <img class="ficha__cara" [src]="imagen(0)" [alt]="dobleCara ? carta.card_faces[0].name : carta.name" width="672" height="936">
           <img *ngIf="dobleCara" class="ficha__cara ficha__cara--dorso" [src]="imagen(1)" [alt]="carta.card_faces[1].name" width="672" height="936">
         </div>
@@ -12,6 +12,10 @@
     <button *ngIf="dobleCara" type="button" class="boton boton--fantasma ficha__voltear" (click)="voltear()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg>
       Ver la otra cara
+    </button>
+    <button *ngIf="giroPosible" type="button" class="boton boton--fantasma ficha__voltear" (click)="girar()" [attr.aria-pressed]="giro !== 0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>
+      {{ giro ? 'Ponerla derecha' : (giroPosible === 180 ? 'Darle la vuelta' : 'Girarla para leerla') }}
     </button>
   </div>
 

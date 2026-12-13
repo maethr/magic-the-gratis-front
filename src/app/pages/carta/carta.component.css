@@ -22,6 +22,8 @@
   cursor: zoom-in;
   border-radius: var(--radio-carta);
 }
+.ficha__lamina { transition: box-shadow .5s, background-color .5s; }
+.ficha__lamina--girada { box-shadow: none !important; background: transparent !important; }
 .ficha__ampliar:focus-visible { outline: 2px solid var(--tinte); outline-offset: 6px; }
 
 .ficha__lamina {
@@ -37,6 +39,7 @@
   transition: transform 1s var(--curva);
 }
 .ficha__escena--vuelta { transform: rotateY(180deg); }
+.ficha__escena { transition: transform 1s var(--curva), rotate .7s var(--curva), scale .7s var(--curva); }
 
 .ficha__cara {
   grid-area: 1 / 1;

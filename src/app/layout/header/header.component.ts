@@ -4,7 +4,7 @@ import { AvisoService } from 'src/app/core/services/local/aviso.service';
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { UsuarioService } from 'src/app/core/services/data/usuario.service';
-import Swal from 'sweetalert2';
+import { dialogo } from 'src/app/core/util/dialogo';
 
 
 @Component({
@@ -28,7 +28,7 @@ export class HeaderComponent {
   get volver(): string { return this.router.url.startsWith('/login') || this.router.url.startsWith('/crearCuenta') ? '/' : this.router.url; }
 
   logOut(): void {
-    Swal.fire({
+    dialogo({
       title: '¿Cerrar la sesión?',
       text: 'Tus álbumes se quedan guardados.',
       showCancelButton: true,
