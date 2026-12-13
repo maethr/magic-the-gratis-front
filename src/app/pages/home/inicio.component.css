@@ -294,3 +294,8 @@
   /* En el móvil, tu mazo va lo primero: es a lo que se viene */
   .tu-mesa { order: -1; }
 }
+
+/* Estilos de juego: una fila que se desliza en el móvil */
+.segmentos--temas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.segmentos--temas label { white-space: nowrap; }
+.riel--cargando { opacity: .45; transition: opacity .3s; }

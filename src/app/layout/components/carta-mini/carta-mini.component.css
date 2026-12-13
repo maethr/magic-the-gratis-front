@@ -69,3 +69,6 @@
 .mini__anadir:hover { transform: scale(1.1); }
 .mini__anadir:active { transform: scale(.92); }
 @media (hover: none) { .mini__anadir { opacity: 1; transform: scale(.9); } }
+
+/* Mientras llega la imagen, el dorso en vez de una caja negra */
+.mini__marco img { background: radial-gradient(60% 45% at 50% 50%, color-mix(in oklab, var(--t1) 30%, transparent), transparent 70%), linear-gradient(160deg, var(--bruma-2), var(--bruma)); }

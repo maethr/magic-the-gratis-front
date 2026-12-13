@@ -134,10 +134,37 @@ export class InicioComponent implements OnInit, OnDestroy {
   /** Nombre corto del comandante para buscar mazos («Atraxa, Praetors' Voice» → «Atraxa»). */
   corto(c: any): string { return (c?.name ?? '').split(' // ')[0].split(',')[0]; }
 
-  ngOnInit(): void {
-    this.http.get<any>(`${API}/cards/search`, { params: { q: 'is:commander legal:commander game:paper', order: 'edhrec', unique: 'cards' } }).pipe(
+  /** Qué te apetece jugar: cada tema filtra los comandantes (texto de reglas en Scryfall). */
+  readonly temas = [
+    { nombre: 'Lo más jugado', q: '' },
+    { nombre: 'Fichas', q: 'o:create o:token' },
+    { nombre: 'Sacrificar', q: 'o:sacrifice' },
+    { nombre: 'Contadores +1/+1', q: 'o:"+1/+1 counter"' },
+    { nombre: 'Hechizos', q: 'o:"instant or sorcery"' },
+    { nombre: 'Cementerio', q: 'o:graveyard' },
+    { nombre: 'Tierras', q: '(o:landfall or o:"additional land")' },
+    { nombre: 'Artefactos', q: 'o:artifact' },
+    { nombre: 'Dragones', q: '(t:dragon or o:dragon)' },
+    { nombre: 'Robar cartas', q: 'o:"draw a card"' },
+  ];
+  tema = this.temas[0];
+  cargandoComandantes = false;
+
+  elegirTema(t: { nombre: string; q: string }, riel?: HTMLElement): void {
+    this.tema = t;
+    this.cargandoComandantes = true;
+    this.http.get<any>(`${API}/cards/search`, { params: { q: `is:commander legal:commander game:paper ${t.q}`.trim(), order: 'edhrec', unique: 'cards' } }).pipe(
       map(r => (r.data as any[]).slice(0, 12)), catchError(() => of([] as any[]))
-    ).subscribe(c => this.comandantes = c);
+    ).subscribe(c => {
+      this.cargandoComandantes = false;
+      if (this.tema !== t) { return; }
+      this.comandantes = c;
+      riel?.scrollTo({ left: 0, behavior: 'smooth' });
+    });
+  }
+
+  ngOnInit(): void {
+    this.elegirTema(this.tema);
     this.archidekt.mazos(3).subscribe({
       next: r => { this.populares = r.mazos.filter(m => m.imagen).slice(0, 12); this.cuantoTengo(); },
       error: () => { /* sin franja */ }

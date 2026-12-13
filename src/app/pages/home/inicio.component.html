@@ -77,15 +77,21 @@
   <section class="franja" aria-labelledby="t-comandantes" *ngIf="comandantes.length">
     <header class="franja__cabeza">
       <div>
-        <h2 id="t-comandantes">Elige comandante</h2>
-        <p>Los más jugados ahora mismo. Pulsa uno y verás mazos suyos listos para imprimir.</p>
+        <h2 id="t-comandantes">¿Qué te apetece jugar?</h2>
+        <p>Elige un estilo y un comandante: verás mazos suyos listos para imprimir.</p>
       </div>
       <div class="franja__nav">
         <button type="button" class="flecha" (click)="desplazar(rielCo, -1)" aria-label="Anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
         <button type="button" class="flecha" (click)="desplazar(rielCo, 1)" aria-label="Siguientes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
       </div>
     </header>
-    <ol class="riel riel--comandantes" #rielCo>
+    <div class="segmentos segmentos--franja segmentos--temas" role="radiogroup" aria-label="Estilo de juego">
+      <ng-container *ngFor="let t of temas; let i = index">
+        <input type="radio" [id]="'tema-' + i" name="tema" [checked]="t === tema" (change)="elegirTema(t, rielCo)">
+        <label [for]="'tema-' + i">{{ t.nombre }}</label>
+      </ng-container>
+    </div>
+    <ol class="riel riel--comandantes" #rielCo [class.riel--cargando]="cargandoComandantes" [attr.aria-busy]="cargandoComandantes">
       <li *ngFor="let c of comandantes; let i = index">
         <a class="comandante" [routerLink]="['/mazos-populares']" [queryParams]="{ q: corto(c) }">
           <span class="comandante__arte" aria-hidden="true" [style.background-image]="'url(' + arte(c) + ')'"></span>
@@ -197,8 +203,8 @@
   <section class="franja" aria-labelledby="t-cotizadas">
     <header class="franja__cabeza">
       <div>
-        <h2 id="t-cotizadas">Las más cotizadas de {{ formatoCaras.nombre }}</h2>
-        <p>Precio medio en Cardmarket, actualizado cada día.</p>
+        <h2 id="t-cotizadas">Las que más cuesta tener: {{ formatoCaras.nombre }}</h2>
+        <p>Lo que piden en Cardmarket hoy. En proxy, cualquiera de ellas te cuesta lo mismo: un hueco en la hoja.</p>
       </div>
       <div class="franja__nav">
         <button type="button" class="flecha" (click)="desplazar(rielC, -1)" aria-label="Anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
