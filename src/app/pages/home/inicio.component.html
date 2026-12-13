@@ -4,8 +4,8 @@
   <section class="cabeza">
     <div class="cabeza__texto">
       <p class="cabeza__saludo" *ngIf="nombre">Hola, {{ nombre }}.</p>
-      <h1 class="cabeza__titulo">Desde Alpha hasta hoy, en una sola búsqueda.</h1>
-      <p class="cabeza__entrada">Encuentra cualquier carta en cualquiera de sus impresiones, guárdala en tus álbumes y monta tus mazos. Gratis y en español.</p>
+      <h1 class="cabeza__titulo">Monta tu mazo. Imprímelo. A jugar.</h1>
+      <p class="cabeza__entrada">Busca cualquier carta desde Alpha hasta hoy, arma tu mazo y sácalo en proxies listos para recortar. Gratis y en español.</p>
       <form class="cabeza__form" (ngSubmit)="buscar()" role="search">
         <label class="solo-lector" for="q-inicio">Nombre de la carta</label>
         <input id="q-inicio" class="entrada" name="q" [(ngModel)]="busquedaCartas" placeholder="Nombre de la carta, tipo o texto" autocomplete="off">
@@ -40,7 +40,10 @@
           <li *ngFor="let r of razones">{{ r }}</li>
         </ul>
         <blockquote class="cartela__ambiente" *ngIf="!porque(delDia).length && ambientacion(espanolDe.get(delDia.oracle_id) || delDia) as f">{{ f }}</blockquote>
-        <a class="cartela__parecidas" [routerLink]="['/buscar', 'cards', parecidas(delDia)]">Ver cartas parecidas</a>
+        <span class="cartela__enlaces">
+          <a [routerLink]="['/imprimir/carta', delDia.id]">Imprimirla en proxy</a>
+          <a [routerLink]="['/buscar', 'cards', parecidas(delDia)]">Ver cartas parecidas</a>
+        </span>
         <span class="cartela__artista" *ngIf="delDia.artist">Ilustración de {{ delDia.artist }}</span>
         <div class="atril__mandos" *ngIf="destacadas.length > 1">
           <button type="button" class="flecha" (click)="ir(actual - 1)" aria-label="Carta anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
@@ -56,29 +59,49 @@
     </figure>
   </section>
 
-  <app-tu-mesa *ngIf="usuarios.logueado"></app-tu-mesa>
+  <app-tu-mesa *ngIf="usuarios.logueado" class="tu-mesa"></app-tu-mesa>
 
-  <section class="franja" aria-labelledby="t-colores">
+  <section class="semana" aria-labelledby="t-semana" *ngIf="mazoSemana as m">
+    <img class="semana__arte" [src]="m.imagen" alt="" width="640" height="468" loading="lazy">
+    <div class="semana__texto">
+      <p class="semana__cuando">El mazo de la semana</p>
+      <h2 id="t-semana">{{ m.nombre }}</h2>
+      <p>{{ m.cartas }} cartas de Commander montadas por {{ m.autor || 'la comunidad de Archidekt' }}<ng-container *ngIf="tengoDe.get(m.id) as t">. Ya tienes el {{ t * 100 | number:'1.0-0' }} %</ng-container>. Imprímelo entero en proxies esta tarde y júgalo el fin de semana.</p>
+      <div class="acciones">
+        <a class="boton" [routerLink]="['/imprimir/popular', m.id]">Imprimir el mazo</a>
+        <a class="boton boton--fantasma" [routerLink]="['/mazos-populares', m.id]">Ver sus cartas</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="franja" aria-labelledby="t-comandantes" *ngIf="comandantes.length">
     <header class="franja__cabeza">
-      <h2 id="t-colores">Explora por color</h2>
+      <div>
+        <h2 id="t-comandantes">Elige comandante</h2>
+        <p>Los más jugados ahora mismo. Pulsa uno y verás mazos suyos listos para imprimir.</p>
+      </div>
+      <div class="franja__nav">
+        <button type="button" class="flecha" (click)="desplazar(rielCo, -1)" aria-label="Anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+        <button type="button" class="flecha" (click)="desplazar(rielCo, 1)" aria-label="Siguientes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+      </div>
     </header>
-    <ul class="colores">
-      <li *ngFor="let c of colores">
-        <button type="button" class="orbe" [ngClass]="'orbe--' + c.cls" [style.--orbe]="'var(' + c.var + ')'"
-                (click)="irColor(c)" (pointerenter)="tinte.set(c.tinte)" (pointerleave)="volverAlDia()"
-                (focus)="tinte.set(c.tinte)" (blur)="volverAlDia()">
-          <span class="orbe__bola" aria-hidden="true" [class.orbe__bola--varios]="c.cls === 'm'" [innerHTML]="c.simbolo | simbolos:(c.cls === 'm' ? '26px' : '58px')"></span>
-          <span class="orbe__nombre">{{ c.nombre }}</span>
-        </button>
+    <ol class="riel riel--comandantes" #rielCo>
+      <li *ngFor="let c of comandantes; let i = index">
+        <a class="comandante" [routerLink]="['/mazos-populares']" [queryParams]="{ q: corto(c) }">
+          <span class="comandante__arte" aria-hidden="true" [style.background-image]="'url(' + arte(c) + ')'"></span>
+          <span class="comandante__puesto" aria-hidden="true">{{ i + 1 }}</span>
+          <strong>{{ c.name.split(' // ')[0] }}</strong>
+          <span class="comandante__ci" aria-hidden="true" [innerHTML]="simbolosCi((c.color_identity.join('') || 'C')) | simbolos:'15px'"></span>
+        </a>
       </li>
-    </ul>
+    </ol>
   </section>
 
   <section class="franja" aria-labelledby="t-populares" *ngIf="populares.length">
     <header class="franja__cabeza">
       <div>
-        <h2 id="t-populares">{{ casiTienes ? 'Los mazos populares que ya casi tienes' : 'Mazos populares de Commander' }}</h2>
-        <p>{{ tengoDe.size ? 'Ordenados por cuántas de sus cartas tienes ya en tus álbumes.' : 'Los más vistos en Archidekt. Cópialos a tu colección y móntalos en proxies.' }}</p>
+        <h2 id="t-populares">Mazos populares de Commander</h2>
+        <p>Los más vistos en Archidekt. Cópialos e imprímelos en proxies{{ tengoDe.size ? '; te decimos cuánto tienes ya de cada uno' : '' }}.</p>
       </div>
       <div class="franja__nav">
         <button type="button" class="flecha" (click)="desplazar(rielP, -1)" aria-label="Anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
@@ -100,6 +123,32 @@
       </a>
     </div>
   </section>
+
+  <section class="pasos" aria-labelledby="t-pasos" *ngIf="!usuarios.logueado">
+    <h2 id="t-pasos">Tus proxies, en tres pasos</h2>
+    <ol>
+      <li><strong>Arma el mazo</strong><span>Pega una lista, copia uno popular o añade cartas desde el buscador.</span></li>
+      <li><strong>Imprime en A4</strong><span>Nueve cartas por hoja, a tamaño real, con marcas de corte. Eliges el arte de cada una.</span></li>
+      <li><strong>Recorta y enfunda</strong><span>Mete cada proxy delante de una carta cualquiera en su funda y a jugar.</span></li>
+    </ol>
+  </section>
+
+  <section class="franja" aria-labelledby="t-colores">
+    <header class="franja__cabeza">
+      <h2 id="t-colores">Explora por color</h2>
+    </header>
+    <ul class="colores">
+      <li *ngFor="let c of colores">
+        <button type="button" class="orbe" [ngClass]="'orbe--' + c.cls" [style.--orbe]="'var(' + c.var + ')'"
+                (click)="irColor(c)" (pointerenter)="tinte.set(c.tinte)" (pointerleave)="volverAlDia()"
+                (focus)="tinte.set(c.tinte)" (blur)="volverAlDia()">
+          <span class="orbe__bola" aria-hidden="true" [class.orbe__bola--varios]="c.cls === 'm'" [innerHTML]="c.simbolo | simbolos:(c.cls === 'm' ? '26px' : '58px')"></span>
+          <span class="orbe__nombre">{{ c.nombre }}</span>
+        </button>
+      </li>
+    </ul>
+  </section>
+
 
   <section class="franja" aria-labelledby="t-novedades" *ngIf="edicion">
     <header class="franja__cabeza">
@@ -129,6 +178,22 @@
     </div>
   </section>
 
+
+  <section class="franja" aria-labelledby="t-tipos">
+    <header class="franja__cabeza">
+      <h2 id="t-tipos">O empieza por un tipo</h2>
+    </header>
+    <ul class="tipos">
+      <li *ngFor="let t of tipos">
+        <button type="button" (click)="buscar(t.q)" [class.con-arte]="artesTipo.get(t.nombre)">
+          <span class="tipos__arte" aria-hidden="true" *ngIf="artesTipo.get(t.nombre) as a" [style.background-image]="'url(' + a + ')'"></span>
+          <strong>{{ t.nombre }}</strong>
+          <span>{{ t.pie }}</span>
+        </button>
+      </li>
+    </ul>
+  </section>
+
   <section class="franja" aria-labelledby="t-cotizadas">
     <header class="franja__cabeza">
       <div>
@@ -156,21 +221,6 @@
         </li>
       </ng-container>
     </ol>
-  </section>
-
-  <section class="franja" aria-labelledby="t-tipos">
-    <header class="franja__cabeza">
-      <h2 id="t-tipos">O empieza por un tipo</h2>
-    </header>
-    <ul class="tipos">
-      <li *ngFor="let t of tipos">
-        <button type="button" (click)="buscar(t.q)" [class.con-arte]="artesTipo.get(t.nombre)">
-          <span class="tipos__arte" aria-hidden="true" *ngIf="artesTipo.get(t.nombre) as a" [style.background-image]="'url(' + a + ')'"></span>
-          <strong>{{ t.nombre }}</strong>
-          <span>{{ t.pie }}</span>
-        </button>
-      </li>
-    </ul>
   </section>
 
   <section class="invitacion" *ngIf="!usuarios.logueado; else tuyo">

@@ -1,65 +1,49 @@
-<section class="mesa" aria-labelledby="t-mesa" *ngIf="listo && (numCartas || mazo)">
-  <h2 id="t-mesa" class="solo-lector">Lo tuyo</h2>
+<section class="mesa" aria-labelledby="t-mesa" *ngIf="listo">
+  <h2 id="t-mesa" class="solo-lector">Tus mazos</h2>
 
-  <article class="pieza pieza--valor">
-    <h3>Lo que vale tu colección</h3>
-    <p class="cifra">{{ valor | number:'1.0-0':'es' }} €</p>
-    <p class="pie">{{ numCartas | number:'1.0-0':'es' }} cartas en tus álbumes<ng-container *ngIf="variacion !== null">,
-      <span [class.sube]="variacion > 0" [class.baja]="variacion < 0">{{ variacion > 0 ? '+' : '' }}{{ variacion * 100 | number:'1.0-1':'es' }} %</span>
-      desde el {{ desdeVariacion | date:"d 'de' MMMM":'':'es' }}</ng-container>.</p>
-    <svg *ngIf="puntos; else sinHistoria" class="traza" viewBox="0 0 240 56" preserveAspectRatio="none" role="img"
-         [attr.aria-label]="'Valor día a día desde el ' + (primerDia | date:'d MMMM':'':'es')">
-      <polyline [attr.points]="puntos"/>
-    </svg>
-    <ng-template #sinHistoria>
-      <p class="nota">Guardamos el precio de tus cartas cada mañana<ng-container *ngIf="primerDia"> desde el {{ primerDia | date:"d 'de' MMMM":'':'es' }}</ng-container>. Mañana verás aquí cómo cambia.</p>
-    </ng-template>
+  <article class="pieza pieza--mazo" *ngIf="principal; else primerMazo">
+    <span class="mazo__arte" aria-hidden="true" *ngIf="arte(principal.portada) as a" [style.background-image]="'url(' + a + ')'"></span>
+    <div class="mazo__texto">
+      <h3>Sigue con tu mazo</h3>
+      <a class="mazo__nombre" [routerLink]="['/mazo', principal.album.id]">{{ principal.album.nombre }}</a>
+      <span>{{ principal.cartas }} cartas<ng-container *ngIf="principal.album.formato && principal.album.formato !== 'libre'"> · {{ principal.album.formato | titlecase }}</ng-container></span>
+    </div>
+    <div class="mazo__acciones">
+      <a class="boton" [routerLink]="['/imprimir', principal.album.id]">Imprimir proxies</a>
+      <a class="boton boton--fantasma" [routerLink]="['/mazo', principal.album.id]">Abrir y probar</a>
+    </div>
+    <nav class="mazo__otros" *ngIf="otros.length" aria-label="Tus otros mazos">
+      <a *ngFor="let m of otros" [routerLink]="['/mazo', m.album.id]">
+        <img *ngIf="arte(m.portada) as a" [src]="a" alt="" width="48" height="35" loading="lazy">
+        <span>{{ m.album.nombre }}</span>
+      </a>
+    </nav>
   </article>
-
-  <article class="pieza pieza--radar">
-    <h3>Lo que se mueve esta semana</h3>
-    <ol class="radar" *ngIf="movidas.length; else radarVacio">
-      <li *ngFor="let m of movidas">
-        <a [routerLink]="['/carta', m.carta.id]" [state]="{ carta: m.carta }">
-          <img [src]="arte(m.carta.id)" alt="" width="64" height="47" loading="lazy">
-          <span class="radar__nombre">{{ m.carta.printed_name || m.carta.name }}<small *ngIf="m.cambio.acabado !== 'normal'"> foil</small></span>
-          <span class="radar__pct" [class.sube]="m.pct > 0" [class.baja]="m.pct < 0">
-            <svg viewBox="0 0 12 12" aria-hidden="true"><path [attr.d]="m.pct > 0 ? 'M6 2 11 9H1z' : 'M6 10 1 3h10z'"/></svg>
-            {{ m.pct > 0 ? '+' : '' }}{{ m.pct * 100 | number:'1.0-0':'es' }} %
-          </span>
-          <span class="radar__precio">{{ m.cambio.antes | number:'1.2-2':'es' }} → {{ m.cambio.ahora | number:'1.2-2':'es' }} €</span>
-        </a>
-      </li>
-    </ol>
-    <ng-template #radarVacio>
-      <p class="nota">Cuando alguna de tus cartas suba o baje más de un 5 % en una semana, aparecerá aquí, para que sepas si es momento de venderla o de comprar otra.</p>
-    </ng-template>
-  </article>
-
-  <article class="pieza pieza--mazo" *ngIf="mazo; else sinMazo">
-    <a class="mazo" [routerLink]="['/mazo', mazo.album.id]">
-      <span class="mazo__arte" aria-hidden="true" *ngIf="arte(mazo.portada) as a" [style.background-image]="'url(' + a + ')'"></span>
-      <span class="mazo__texto">
-        <h3>Tu mazo más cerca de estar completo</h3>
-        <strong>{{ mazo.album.nombre }}</strong>
-        <span>Te {{ mazo.faltan === 1 ? 'falta 1 carta' : 'faltan ' + mazo.faltan + ' cartas' }} de {{ mazo.total }}<ng-container *ngIf="mazosCompletos">. Ya tienes {{ mazosCompletos === 1 ? 'otro mazo completo' : mazosCompletos + ' mazos completos' }}</ng-container>.</span>
-      </span>
-      <svg class="anillo" viewBox="0 0 44 44" role="img" [attr.aria-label]="(progresoMazo * 100 | number:'1.0-0') + ' % reunido'">
-        <circle cx="22" cy="22" r="19" class="anillo__fondo"/>
-        <circle cx="22" cy="22" r="19" class="anillo__valor" [style.stroke-dashoffset]="119.4 * (1 - progresoMazo)"/>
-        <text x="22" y="22" transform="rotate(90 22 22)">{{ progresoMazo * 100 | number:'1.0-0' }}%</text>
-      </svg>
-    </a>
-  </article>
-  <ng-template #sinMazo>
-    <article class="pieza pieza--mazo">
-      <div class="mazo mazo--vacio">
-        <span class="mazo__texto">
-          <h3>Tu primer mazo</h3>
-          <span>{{ mazosCompletos ? 'Todos tus mazos están completos con lo que tienes.' : 'Copia uno de los populares y te diremos cuántas cartas ya tienes.' }}</span>
-        </span>
-        <a class="boton boton--fantasma" routerLink="/mazos-populares">Ver mazos populares</a>
+  <ng-template #primerMazo>
+    <article class="pieza pieza--mazo pieza--vacia">
+      <div class="mazo__texto">
+        <h3>Tu primer mazo</h3>
+        <span class="mazo__nombre">Móntalo, imprímelo y a jugar.</span>
+        <span>Pega una lista o copia uno de los populares: en un minuto lo tienes listo para imprimir en proxies.</span>
       </div>
     </article>
   </ng-template>
+
+  <article class="pieza pieza--nuevo">
+    <h3>Monta otro</h3>
+    <ul class="caminos">
+      <li><a routerLink="/importar"><strong>Pega una lista</strong><span>De Moxfield, Archidekt, Arena o escrita a mano</span></a></li>
+      <li><a routerLink="/mazos-populares"><strong>Copia uno popular</strong><span>Los más vistos de Archidekt, listos para imprimir</span></a></li>
+      <li><a routerLink="/coleccion"><strong>Empieza de cero</strong><span>Crea el mazo y añade cartas desde el buscador</span></a></li>
+    </ul>
+  </article>
+
+  <footer class="valor" *ngIf="numCartas">
+    <span>Tu colección: <strong>{{ numCartas | number:'1.0-0':'es' }} cartas</strong>, unos {{ valor | number:'1.0-0':'es' }} €<ng-container *ngIf="variacion !== null"> (<span [class.sube]="variacion > 0" [class.baja]="variacion < 0">{{ variacion > 0 ? '+' : '' }}{{ variacion * 100 | number:'1.0-1':'es' }} %</span> en una semana)</ng-container>.</span>
+    <span class="valor__movidas" *ngIf="movidas.length">
+      Se mueven:
+      <a *ngFor="let m of movidas.slice(0, 3)" [routerLink]="['/carta', m.carta.id]" [state]="{ carta: m.carta }">{{ m.carta.printed_name || m.carta.name }}
+        <span [class.sube]="m.pct > 0" [class.baja]="m.pct < 0">{{ m.pct > 0 ? '+' : '' }}{{ m.pct * 100 | number:'1.0-0':'es' }} %</span></a>
+    </span>
+  </footer>
 </section>

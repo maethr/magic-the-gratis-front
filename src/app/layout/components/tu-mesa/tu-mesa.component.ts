@@ -7,9 +7,9 @@ import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service
 import { AlbumInfo, Copia, precio } from 'src/app/core/models/copia';
 
 interface Movida { carta: any; cambio: CambioPrecio; pct: number; }
-interface MazoCerca { album: AlbumInfo; total: number; faltan: number; portada?: string; }
+interface MiMazo { album: AlbumInfo; cartas: number; portada?: string; }
 
-/** Lo tuyo en Explorar: cuánto vale lo que tienes, qué se mueve y qué mazo tienes casi listo. */
+/** Lo tuyo en Explorar: tu mazo listo para imprimir y probar, cómo empezar otro y, en pequeño, lo que vale tu colección. */
 @Component({
   standalone: false,
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -27,8 +27,9 @@ export class TuMesaComponent implements OnInit {
   desdeVariacion = '';
   movidas: Movida[] = [];
   primerDia: string | null = null;
-  mazo: MazoCerca | null = null;
-  mazosCompletos = 0;
+  /** Tu mazo de ahora (el último que abriste) y los demás. */
+  principal: MiMazo | null = null;
+  otros: MiMazo[] = [];
 
   constructor(private copias: CopiasService, private precios: PreciosService, private scryfall: ScryfallService) { }
 
@@ -38,7 +39,7 @@ export class TuMesaComponent implements OnInit {
         const propios = new Set(albumes.filter(a => a.tipo === 'album').map(a => a.id));
         const mias = todas.filter(c => propios.has(c.albumId));
         this.numCartas = mias.reduce((n, c) => n + c.cantidad, 0);
-        this.mazoCercano(todas, mias, albumes);
+        this.misMazos(todas, albumes);
         return forkJoin([
           mias.length ? this.copias.conCartas(mias) : of([]),
           this.precios.historia(90),
@@ -71,29 +72,17 @@ export class TuMesaComponent implements OnInit {
     });
   }
 
-  /** El mazo al que menos cartas le faltan con lo que tienes en tus álbumes. */
-  private mazoCercano(todas: Copia[], mias: Copia[], albumes: AlbumInfo[]): void {
-    const clave = (c: Copia) => c.oracleId || c.nombre || c.scryfallId;
-    const tengo = new Map<string, number>();
-    for (const c of mias) { tengo.set(clave(c), (tengo.get(clave(c)) ?? 0) + c.cantidad); }
-    const candidatos: MazoCerca[] = [];
-    for (const a of albumes.filter(x => x.tipo === 'mazo')) {
-      const necesito = new Map<string, number>();
-      let portada: string | undefined;
-      for (const c of todas.filter(x => x.albumId === a.id)) {
-        necesito.set(clave(c), (necesito.get(clave(c)) ?? 0) + c.cantidad);
-        if (c.zona === 'comandante' && !portada) { portada = c.scryfallId; }
-      }
-      if (!necesito.size) { continue; }
-      let total = 0, faltan = 0;
-      necesito.forEach((n, k) => { total += n; faltan += Math.max(0, n - (tengo.get(k) ?? 0)); });
-      candidatos.push({ album: a, total, faltan, portada: a.portada || portada || todas.find(x => x.albumId === a.id)?.scryfallId });
-    }
-    this.mazosCompletos = candidatos.filter(m => m.faltan === 0).length;
-    this.mazo = candidatos.filter(m => m.faltan > 0).sort((a, b) => a.faltan / a.total - b.faltan / b.total)[0] ?? null;
+  private misMazos(todas: Copia[], albumes: AlbumInfo[]): void {
+    const ultimo = +(localStorage.getItem('magic.ultimoMazo') ?? 0);
+    const mazos: MiMazo[] = albumes.filter(a => a.tipo === 'mazo').map(a => {
+      const cs = todas.filter(c => c.albumId === a.id);
+      return { album: a, cartas: cs.reduce((n, c) => n + c.cantidad, 0),
+        portada: a.portada || cs.find(c => c.zona === 'comandante')?.scryfallId || cs[0]?.scryfallId };
+    }).filter(m => m.cartas).sort((a, b) => (b.album.id === ultimo ? 1 : 0) - (a.album.id === ultimo ? 1 : 0) || b.cartas - a.cartas);
+    this.principal = mazos[0] ?? null;
+    this.otros = mazos.slice(1, 4);
   }
 
-  get progresoMazo(): number { return this.mazo ? 1 - this.mazo.faltan / this.mazo.total : 0; }
 
   arte(id?: string): string | null {
     return id ? `https://cards.scryfall.io/art_crop/front/${id[0]}/${id[1]}/${id}.jpg` : null;

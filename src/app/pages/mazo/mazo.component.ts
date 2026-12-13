@@ -123,6 +123,7 @@ export class MazoComponent implements OnInit {
     this.copias.album(this.id).subscribe(a => {
       if (a.tipo !== 'mazo') { this.router.navigate(['/album', a.id], { replaceUrl: true }); return; }
       this.mazo = a; this.f = formato(a.formato);
+      localStorage.setItem('magic.ultimoMazo', String(a.id));
       this.copias.copiasDeAlbum(this.id).subscribe(cs => this.copias.conCartas(cs).subscribe(ls => {
         this.lineas = ls; this.recalcular(); this.cargando = false; despues?.(); this.traducirNombres();
         if (this.f.comandante && !this.gameChangers) { this.scryfall.gameChangers().subscribe({ next: gc => { this.gameChangers = gc; this.recalcular(); }, error: () => {} }); }

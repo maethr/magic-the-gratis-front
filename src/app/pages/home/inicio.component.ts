@@ -120,7 +120,24 @@ export class InicioComponent implements OnInit, OnDestroy {
   /** Carta del día: su versión en español y por qué merece la pena mirarla. */
   espanolDe = new Map<string, any>();
 
+  /** Comandantes más jugados (EDHREC): cada uno abre mazos populares para imprimir. */
+  comandantes: any[] = [];
+
+  /** Un mazo popular distinto cada semana, para imprimirlo de un clic. */
+  get mazoSemana(): MazoPopular | null {
+    if (!this.populares.length) { return null; }
+    const d = this.hoy;
+    const semana = Math.floor((+d - +new Date(d.getFullYear(), 0, 1)) / (7 * 864e5));
+    return this.populares[semana % this.populares.length];
+  }
+
+  /** Nombre corto del comandante para buscar mazos («Atraxa, Praetors' Voice» → «Atraxa»). */
+  corto(c: any): string { return (c?.name ?? '').split(' // ')[0].split(',')[0]; }
+
   ngOnInit(): void {
+    this.http.get<any>(`${API}/cards/search`, { params: { q: 'is:commander legal:commander game:paper', order: 'edhrec', unique: 'cards' } }).pipe(
+      map(r => (r.data as any[]).slice(0, 12)), catchError(() => of([] as any[]))
+    ).subscribe(c => this.comandantes = c);
     this.archidekt.mazos(3).subscribe({
       next: r => { this.populares = r.mazos.filter(m => m.imagen).slice(0, 12); this.cuantoTengo(); },
       error: () => { /* sin franja */ }
@@ -156,8 +173,6 @@ export class InicioComponent implements OnInit, OnDestroy {
         const tengo = cuentan.reduce((n: number, c: any) => n + Math.min(c.cantidad, this.copias.cuantasDeOracle(c.oracleId, r.albumes)), 0);
         if (total) { this.tengoDe.set(d.id, tengo / total); }
       }
-      // Los que más tienes, primero
-      this.populares = [...this.populares].sort((a, b) => (this.tengoDe.get(b.id) ?? 0) - (this.tengoDe.get(a.id) ?? 0));
     });
   }
 
@@ -192,9 +207,6 @@ export class InicioComponent implements OnInit, OnDestroy {
     ).subscribe(c => { this.novedadesPorMazo.set(m.album.id, c); if (this.paraMazo === m) { this.novedades = c; } });
   }
 
-  /** Solo se dice «casi» si el primero supera el 60 %. */
-  get casiTienes(): boolean { return [...this.tengoDe.values()].some(t => t >= 0.6); }
-
   simbolosCi(ci: string): string { return ci.toUpperCase().split('').map(l => `{${l}}`).join(''); }
 
   /** Por qué mirar la carta del día: lo que tiene de especial, en una o dos frases. */
@@ -202,13 +214,13 @@ export class InicioComponent implements OnInit, OnDestroy {
     if (!c) { return []; }
     const r: string[] = [];
     if (c.edhrec_rank && c.edhrec_rank <= 1500) { r.push(`Una de las más jugadas en Commander: puesto ${c.edhrec_rank.toLocaleString('es')} en EDHREC.`); }
-    const eur = +(c.prices?.eur ?? c.prices?.eur_foil ?? 0);
-    if (eur >= 5) { r.push(`Esta versión ronda los ${eur.toLocaleString('es', { maximumFractionDigits: eur >= 100 ? 0 : 2 })} € en Cardmarket.`); }
     const efectos: string[] = c.frame_effects ?? [];
     if (c.border_color === 'borderless') { r.push('Arte sin marco: la ilustración ocupa toda la carta.'); }
     else if (efectos.includes('showcase')) { r.push('Versión de vitrina, con un marco especial de su edición.'); }
     else if (efectos.includes('extendedart')) { r.push('Arte extendido hasta los bordes.'); }
     if (!c.reprint && r.length < 3) { r.push('Es su primera impresión: no la vas a encontrar antes.'); }
+    const eur = +(c.prices?.eur ?? c.prices?.eur_foil ?? 0);
+    if (eur >= 5 && r.length < 2) { r.push(`El original ronda los ${eur.toLocaleString('es', { maximumFractionDigits: eur >= 100 ? 0 : 2 })} €; en proxy te cuesta una hoja.`); }
     return r.slice(0, 2);
   }
 
