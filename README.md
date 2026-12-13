@@ -1,42 +1,35 @@
-## Album-Collector Front-end
+## Magic the Gratis · Front-end
 
-Manual de despliegue del front-end de Album Collector.
+Front-end de Album Collector en **Angular 22** (TypeScript 6, Angular Material 22, ng-gallery 12, SweetAlert2 11).
 
+### Requisitos
 
+- Node.js 22.22 o superior (también vale 24 o 26).
+- El back-end en marcha (por defecto en `http://localhost:8091`).
 
+### Desarrollo
 
-### 1. Clonar el repositorio
+```
+npm install
+npm start
+```
 
-Nos dirigimos a la carpeta en la que queramos instalar el front-end de Album Collector, y clonamos el repositorio.
+`npm start` levanta `ng serve` en `http://localhost:4200` y reenvía `/collector` y `/mtgdb` al back-end con `proxy.conf.json`. Las llamadas a la API usan rutas relativas, así que en producción hay que servir el front y el back bajo el mismo origen (o con un proxy delante).
 
-``````
-git clone https://github.com/AlonsoVine/Collector-Front
-``````
+### Producción
 
+```
+npm run build
+```
 
+El resultado queda en `dist/album-collector-app/browser`.
 
-### 2. Instalar las dependencias
+### Notas de la actualización a Angular 22 (2026)
 
-Entramos en la carpeta del front-end con e instalamos las dependencias necesarias.
-
-````
-cd Collector-Front
-npm install --force
-````
-
-
-
-### 3. Lanzar la aplicación
-
-````
-ng serve -o
-````
-
-
-
-Para ver la aplicación ejecutandose, dirigete a  `http://localhost:4200`  en un navegador.
-
-
+- Los componentes siguen declarados en `AppModule` (`standalone: false`).
+- Angular 22 usa OnPush por defecto: todos los componentes llevan `changeDetection: ChangeDetectionStrategy.Eager` para mantener el comportamiento original.
+- La detección de cambios con zone.js se activa en `src/main.ts` (`provideZoneChangeDetection`).
+- Se quitaron tslint, Protractor y Karma, que ya no existen en el CLI actual.
 
 ## Copyright
 

@@ -2,6 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { SimbolosService } from '../services/scryfall/simbolos.service';
 
 @Pipe({
+  standalone: false,
   name: 'simbolos'
 })
 export class SimbolosPipe implements PipeTransform {

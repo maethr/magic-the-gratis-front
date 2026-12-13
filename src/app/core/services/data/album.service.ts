@@ -10,7 +10,7 @@ import { ScryfallService } from '../scryfall/scryfall.service';
 @Injectable()
 export class AlbumService {
 
-  private url: string = "http://localhost:8080/collector";
+  private url: string = "/collector";
   constructor(
     private http: HttpClient,
     private scryfallService: ScryfallService

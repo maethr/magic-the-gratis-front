@@ -5,6 +5,7 @@ import { EdicionService } from 'src/app/core/services/scryfall/edicion.service';
 import { Edicion } from '../models/edicion';
 
 @Pipe({
+  standalone: false,
   name: 'edicion'
 })
 export class EdicionPipe implements PipeTransform {

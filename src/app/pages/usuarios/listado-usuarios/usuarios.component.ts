@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Usuario } from "../../../core/models/usuario";
 import { UsuarioService } from '../../../core/services/data/usuario.service';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -6,6 +6,8 @@ import Swal from 'sweetalert2';
 import { tap } from 'rxjs/operators';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-usuarios',
   templateUrl: './usuarios.component.html',
   styleUrls: ['./usuarios.component.css']

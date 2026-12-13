@@ -7,7 +7,7 @@ import { Edicion } from '../../models/edicion';
 @Injectable()
 export class EdicionService {
 
-  private url: string = "http://localhost:8080";
+  private url: string = "";
 
   constructor(
     private http: HttpClient

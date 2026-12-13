@@ -7,7 +7,7 @@ import { Album } from '../../../pages/album/album';
 @Injectable()
 export class ColeccionService {
 
-  private url: string = "http://localhost:8080/collector";
+  private url: string = "/collector";
   constructor(
     private http: HttpClient
   ) { }

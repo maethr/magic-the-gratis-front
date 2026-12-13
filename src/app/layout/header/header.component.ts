@@ -1,4 +1,4 @@
-import { DoCheck } from '@angular/core';
+import { DoCheck, ChangeDetectionStrategy } from '@angular/core';
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UsuarioService } from 'src/app/core/services/data/usuario.service';
@@ -6,6 +6,8 @@ import Swal from 'sweetalert2';
 
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css']

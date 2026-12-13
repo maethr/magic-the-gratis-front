@@ -1,7 +1,9 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { Album } from 'src/app/pages/album/album';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-paginador-album',
   templateUrl: './paginador-album.component.html',
   styleUrls: ['./paginador-album.component.css']

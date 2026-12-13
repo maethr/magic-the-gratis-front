@@ -6,7 +6,7 @@
 
         <!---Título-->
         <div class="card-header row">
-            <div class="titulofiltros mt-2">Opciones Album: {{album.nombre}}</div>
+            <div class="titulofiltros mt-2">Opciones Album: {{album?.nombre}}</div>
         </div>
         <div class="cad-body row col-12 text-center mx-0 alturaminima">
             <div class="col-12">
@@ -40,7 +40,7 @@
 
                 <!---Exportar album a zip-->
                 <div class="row">
-                    <a class="btn btn-primary" href="http://localhost:8080/collector/album/zip/{{album.id}}">Exportar</a>
+                    <a class="btn btn-primary" href="/collector/album/zip/{{album?.id}}">Exportar</a>
 
                 </div>
 

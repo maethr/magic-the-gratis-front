@@ -1,7 +1,9 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { Carta } from 'src/app/pages/carta/carta';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-paginador-buscador',
   templateUrl: './paginador-buscador.component.html',
   styleUrls: ['./paginador-buscador.component.css']

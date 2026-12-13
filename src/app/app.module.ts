@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatMomentDateModule } from '@angular/material-moment-adapter';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { registerLocaleData } from '@angular/common';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import localeES from '@angular/common/locales/es';
@@ -112,7 +112,6 @@ export function initializeApp(simbolosService: SimbolosService): Function {
   imports: [
     BrowserModule,
     RouterModule.forRoot(routes),
-    HttpClientModule,
     FormsModule,
     BrowserAnimationsModule,
     MatDatepickerModule,
@@ -123,6 +122,7 @@ export function initializeApp(simbolosService: SimbolosService): Function {
     LightboxModule
   ],
   providers: [
+    provideHttpClient(),
     UsuarioService,
     ColeccionService,
     AlbumService,

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Album } from './album';
 import { ColeccionService } from '../../core/services/data/coleccion.service';
@@ -10,6 +10,8 @@ import { AlbumService } from 'src/app/core/services/data/album.service';
 import { EdicionService } from '../../core/services/scryfall/edicion.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-album',
   templateUrl: './album.component.html',
   styleUrls: ['./album.component.css']

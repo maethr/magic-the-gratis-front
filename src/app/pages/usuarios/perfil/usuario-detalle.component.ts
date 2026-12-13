@@ -1,8 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Usuario } from '../../../core/models/usuario';
 import { UsuarioService } from '../../../core/services/data/usuario.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-usuario-detalle',
   templateUrl: './usuario-detalle.component.html',
   styleUrls: ['./usuario-detalle.component.css']

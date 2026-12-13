@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { Md5 } from 'ts-md5';
@@ -10,6 +10,8 @@ import { AlbumService } from 'src/app/core/services/data/album.service';
 
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-opciones-album',
   templateUrl: './opciones-album.component.html',
   styleUrls: ['./opciones-album.component.css']

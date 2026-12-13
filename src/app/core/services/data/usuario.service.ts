@@ -10,7 +10,7 @@ import { Md5 } from 'ts-md5';
 @Injectable()
 export class UsuarioService {
 
-  private url: string = "http://localhost:8080/collector";
+  private url: string = "/collector";
 
   private httpHeaders = new HttpHeaders({ 'Content-Type': 'application/json' });
 
@@ -51,7 +51,7 @@ export class UsuarioService {
   }
 
   getUsuario(id): Observable<Usuario> {
-    this.url = "http://localhost:8080/ecomove/v0.1/usuarios";
+    this.url = "/ecomove/v0.1/usuarios";
     return this.http.get<Usuario>(`${this.url}/${id}`).pipe(
       catchError(e => {
         console.error(e.error.mensaje);

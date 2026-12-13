@@ -1,0 +1,4 @@
+{
+  "/collector": { "target": "http://localhost:8091", "secure": false },
+  "/mtgdb": { "target": "http://localhost:8091", "secure": false }
+}

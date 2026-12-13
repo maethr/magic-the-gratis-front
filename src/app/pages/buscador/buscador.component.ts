@@ -1,4 +1,4 @@
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
@@ -6,6 +6,8 @@ import { Carta } from 'src/app/core/models/carta';
 import { SearchParams } from 'src/app/core/services/scryfall/search-params';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-buscador',
   templateUrl: './buscador.component.html',
   styleUrls: ['./buscador.component.css']

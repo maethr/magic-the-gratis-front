@@ -1,5 +1,5 @@
 import { ActivatedRoute } from '@angular/router';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Carta } from 'src/app/core/models/carta';
 
 import Swal from 'sweetalert2';
@@ -15,6 +15,8 @@ import { Lightbox } from 'ng-gallery/lightbox';
 import { CartaService } from 'src/app/core/services/local/carta.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-carta',
   templateUrl: './carta.component.html',
   styleUrls: ['./carta.component.css']
@@ -58,7 +60,7 @@ export class CartaComponent implements OnInit {
       keyboardShortcuts: false
     });
     this._gallery.ref().setConfig({
-      thumb: false
+      thumbs: false
     });
     this._gallery.ref().load(this.galeria);
   }
@@ -84,7 +86,7 @@ export class CartaComponent implements OnInit {
     }
     if (this.galeria.length > 1) {
       this._gallery.ref().setConfig({
-        thumb: true
+        thumbs: true
       });
     }
   }

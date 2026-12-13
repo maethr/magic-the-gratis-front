@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Album } from '../album/album';
 import { ColeccionService } from '../../core/services/data/coleccion.service';
@@ -9,6 +9,8 @@ import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service
 
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-coleccion',
   templateUrl: './coleccion.component.html',
   styleUrls: ['./coleccion.component.css']

@@ -1,6 +1,8 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-paginador-usuarios',
   templateUrl: './paginador-usuarios.component.html',
   styleUrls: ['./paginador-usuarios.component.css']
