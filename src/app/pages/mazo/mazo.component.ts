@@ -472,29 +472,19 @@ export class MazoComponent implements OnInit {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
-  // ---------- Mano de prueba ----------
-  biblioteca: any[] = [];
-  mano: any[] = [];
-  mulligans = 0;
-  turno = 0;
+  // ---------- Mesa de prueba ----------
+  mesaAbierta = false;
+  cartasMesa: any[] = [];
+  comandantesMesa: any[] = [];
 
-  abrirMano(): void { this.nuevaMano(true); this.manoDlg.nativeElement.showModal(); }
-
-  /** Baraja el principal (sin comandante) y roba siete. */
-  nuevaMano(reiniciar = false): void {
-    if (reiniciar) { this.mulligans = 0; } else { this.mulligans++; }
-    this.turno = 0;
-    this.biblioteca = this.en('principal').flatMap(l => Array.from({ length: l.copia.cantidad }, () => l.carta));
-    for (let i = this.biblioteca.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [this.biblioteca[i], this.biblioteca[j]] = [this.biblioteca[j], this.biblioteca[i]];
-    }
-    this.mano = this.biblioteca.splice(0, 7);
+  abrirMano(): void {
+    this.cartasMesa = this.en('principal').flatMap(l => Array.from({ length: l.copia.cantidad }, () => l.carta));
+    this.comandantesMesa = this.en('comandante').map(l => l.carta);
+    this.mesaAbierta = true;
+    const d = this.manoDlg.nativeElement;
+    d.addEventListener('close', () => this.mesaAbierta = false, { once: true });
+    d.showModal();
   }
-
-  robar(): void { const c = this.biblioteca.shift(); if (c) { this.mano = [...this.mano, c]; this.turno++; } }
-
-  get tierrasEnMano(): number { return this.mano.filter(c => grupoDe(c) === 'Tierras').length; }
 
   // ---------- Estadísticas ----------
   tipos: { grupo: string; n: number }[] = [];

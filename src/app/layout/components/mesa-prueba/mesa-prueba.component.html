@@ -1,0 +1,86 @@
+<div class="mesa">
+  <header class="barra">
+    <h2 id="t-mesa-prueba">Mesa de prueba</h2>
+    <dl class="marcador">
+      <div><dt>Turno</dt><dd>{{ turno }}</dd></div>
+      <div class="vidas"><dt>Vidas</dt><dd>
+        <button type="button" (click)="vidas = vidas - 1" aria-label="Quitar una vida">−</button>
+        <span aria-live="polite">{{ vidas }}</span>
+        <button type="button" (click)="vidas = vidas + 1" aria-label="Sumar una vida">+</button>
+      </dd></div>
+      <div><dt>Maná libre</dt><dd>{{ manaDisponible }}</dd></div>
+      <div><dt>Biblioteca</dt><dd>{{ biblioteca.length }}</dd></div>
+    </dl>
+    <div class="acciones">
+      <button type="button" class="boton" (click)="siguienteTurno()" [disabled]="alFondo > 0">Siguiente turno</button>
+      <button type="button" class="boton boton--fantasma" (click)="robar()" [disabled]="alFondo > 0 || !biblioteca.length">Robar</button>
+      <button type="button" class="boton boton--fantasma" (click)="empezar(false)" [disabled]="turno > 1 || tierras.length || campo.length">Mulligan</button>
+      <button type="button" class="boton boton--fantasma" (click)="empezar(true)">Empezar de nuevo</button>
+      <button type="button" class="boton boton--fantasma" (click)="cerrar.emit()">Cerrar</button>
+    </div>
+  </header>
+
+  <p class="mesa__aviso" aria-live="polite" [class.mesa__aviso--fondo]="alFondo > 0">{{ aviso || (turno === 1 && !tierras.length && !campo.length ? 'Pulsa una carta de tu mano para jugarla. En el campo, púlsala para girarla.' : '') }}</p>
+
+  <div class="tablero">
+    <section class="zona zona--campo" aria-label="Campo de batalla">
+      <h3>Campo <span>{{ campo.length }}</span></h3>
+      <ul class="fila">
+        <li *ngFor="let p of campo; trackBy: porUid" class="pieza" [class.pieza--girada]="p.girada">
+          <button type="button" class="pieza__carta" (click)="girar(p)" [attr.aria-label]="nombre(p) + (p.girada ? ', girada' : '') + '. Pulsa para ' + (p.girada ? 'enderezarla' : 'girarla')">
+            <img [src]="imagen(p.carta)" alt="" width="146" height="204">
+          </button>
+          <span class="pieza__menu">
+            <button type="button" (click)="mover(p, 'cementerio')" [attr.aria-label]="'Al cementerio: ' + nombre(p)" title="Al cementerio">✕</button>
+            <button type="button" (click)="mover(p, 'mano')" [attr.aria-label]="'A la mano: ' + nombre(p)" title="A la mano">↩</button>
+          </span>
+        </li>
+        <li *ngIf="!campo.length" class="vacio">Tus criaturas, artefactos y encantamientos.</li>
+      </ul>
+      <h3>Tierras <span>{{ tierras.length }}</span></h3>
+      <ul class="fila fila--tierras">
+        <li *ngFor="let p of tierras; trackBy: porUid" class="pieza" [class.pieza--girada]="p.girada">
+          <button type="button" class="pieza__carta" (click)="girar(p)" [attr.aria-label]="nombre(p) + (p.girada ? ', girada' : '') + '. Pulsa para ' + (p.girada ? 'enderezarla' : 'girarla')">
+            <img [src]="imagen(p.carta)" alt="" width="146" height="204">
+          </button>
+          <span class="pieza__menu">
+            <button type="button" (click)="mover(p, 'cementerio')" [attr.aria-label]="'Al cementerio: ' + nombre(p)" title="Al cementerio">✕</button>
+          </span>
+        </li>
+        <li *ngIf="!tierras.length" class="vacio">Una tierra por turno.</li>
+      </ul>
+    </section>
+
+    <aside class="lados">
+      <section class="zona" *ngIf="comandantes.length" aria-label="Zona de mando">
+        <h3>Mando</h3>
+        <ul class="fila fila--pila">
+          <li *ngFor="let p of mando; trackBy: porUid" class="pieza">
+            <button type="button" class="pieza__carta" (click)="lanzarComandante(p)" [attr.aria-label]="'Lanzar ' + nombre(p)">
+              <img [src]="imagen(p.carta)" alt="" width="146" height="204">
+            </button>
+          </li>
+          <li *ngIf="!mando.length" class="vacio">En el campo.</li>
+        </ul>
+      </section>
+      <section class="zona" aria-label="Cementerio">
+        <h3>Cementerio <span>{{ cementerio.length }}</span></h3>
+        <ul class="fila fila--pila">
+          <li *ngIf="cementerio[0] as p" class="pieza"><span class="pieza__carta"><img [src]="imagen(p.carta)" [alt]="nombre(p)" width="146" height="204"></span></li>
+          <li *ngIf="!cementerio.length" class="vacio">Vacío.</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <section class="zona zona--mano" aria-labelledby="t-tu-mano">
+    <h3 id="t-tu-mano">Tu mano <span>{{ mano.length }} · {{ tierrasEnMano }} {{ tierrasEnMano === 1 ? 'tierra' : 'tierras' }}</span></h3>
+    <ul class="mano">
+      <li *ngFor="let p of mano; let i = index; trackBy: porUid" [style.--d]="i - (mano.length - 1) / 2" [style.--ad]="abs(i - (mano.length - 1) / 2)" [style.--n]="mano.length">
+        <button type="button" class="pieza__carta" (click)="jugar(p)" [attr.aria-label]="(alFondo ? 'Poner al fondo: ' : 'Jugar ') + nombre(p)">
+          <img [src]="imagen(p.carta)" alt="" width="146" height="204">
+        </button>
+      </li>
+    </ul>
+  </section>
+</div>

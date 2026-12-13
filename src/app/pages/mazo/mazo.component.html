@@ -19,7 +19,7 @@
       </p>
     </div>
     <div class="acciones">
-      <button class="boton boton--fantasma" type="button" (click)="abrirMano()" [disabled]="!en('principal').length">Mano de prueba</button>
+      <button class="boton boton--fantasma" type="button" (click)="abrirMano()" [disabled]="!en('principal').length">Mesa de prueba</button>
       <div class="exportar">
         <button class="boton boton--fantasma" type="button" (click)="verExportar = !verExportar" [attr.aria-expanded]="verExportar" [disabled]="!lineas.length">Exportar</button>
         <div class="exportar__menu" *ngIf="verExportar" role="menu">
@@ -328,21 +328,6 @@
   </form>
 </dialog>
 
-<dialog #manoD class="crear mano-prueba" aria-labelledby="t-mano" (click)="$event.target === manoD ? manoD.close() : null">
-  <div class="crear__caja">
-    <h2 id="t-mano">Mano de prueba</h2>
-    <p class="crear__ayuda">
-      {{ mulligans ? 'Mulligan ' + mulligans + ': ' : '' }}{{ mano.length }} cartas, {{ tierrasEnMano }} {{ tierrasEnMano === 1 ? 'tierra' : 'tierras' }}.
-      Quedan {{ biblioteca.length }} en la biblioteca{{ turno ? '; has robado ' + turno : '' }}.
-    </p>
-    <ul class="mano-prueba__cartas">
-      <li *ngFor="let c of mano; let i = index" [style.--i]="i"><img [src]="imagen(c)" [alt]="c.name" width="146" height="204"></li>
-    </ul>
-    <div class="acciones">
-      <button type="button" class="boton" (click)="robar()" [disabled]="!biblioteca.length">Robar una</button>
-      <button type="button" class="boton boton--fantasma" (click)="nuevaMano()">Mulligan</button>
-      <button type="button" class="boton boton--fantasma" (click)="nuevaMano(true)">Barajar de nuevo</button>
-      <button type="button" class="boton boton--fantasma" (click)="manoD.close()">Cerrar</button>
-    </div>
-  </div>
+<dialog #manoD class="crear mesa-dlg" aria-labelledby="t-mesa-prueba">
+  <app-mesa-prueba *ngIf="mesaAbierta" [cartas]="cartasMesa" [comandantes]="comandantesMesa" [vidasIniciales]="f.comandante ? 40 : 20" (cerrar)="manoD.close()"></app-mesa-prueba>
 </dialog>
