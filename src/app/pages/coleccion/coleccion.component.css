@@ -175,3 +175,10 @@
 .pila__datos { display: flex; align-items: center; justify-content: space-between; gap: .75rem; color: var(--ceniza); font-size: var(--s-1); }
 .pila__colores { display: inline-flex; gap: 2px; flex: none; opacity: .9; }
 @media (prefers-reduced-motion: reduce) { .pila * { transition: none !important; } }
+
+.orden-estantes { display: flex; align-items: center; gap: .35rem; margin: -.5rem 0 1.5rem; font-size: var(--s-1); color: var(--ceniza); }
+.orden-estantes span { margin-right: .35rem; font-style: italic; }
+.orden-estantes button { all: unset; cursor: pointer; padding: .3rem .75rem; border-radius: 999px; color: var(--bruma); transition: background .25s, color .25s; }
+.orden-estantes button:hover { background: rgb(238 231 215 / .06); }
+.orden-estantes button.activo { background: rgb(238 231 215 / .1); color: var(--pergamino); }
+.orden-estantes button:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }

@@ -1,3 +1,4 @@
+import { PreferenciasService } from 'src/app/core/services/local/preferencias.service';
 import { Component, OnInit, ChangeDetectionStrategy, ViewChild } from '@angular/core';
 import { combineLatest } from 'rxjs';
 import { BuscadorAvanzadoComponent } from 'src/app/layout/components/buscador-avanzado/buscador-avanzado.component';
@@ -62,7 +63,8 @@ export class BuscadorComponent implements OnInit {
     public copias: CopiasService,
     public usuarios: UsuarioService,
     private puerta: PuertaService,
-    private aviso: AvisoService
+    private aviso: AvisoService,
+    private prefs: PreferenciasService
   ) { }
 
   /** Álbum donde cae cada + del buscador. */
@@ -241,7 +243,7 @@ export class BuscadorComponent implements OnInit {
       error: err => {
         // Sin resultados con un nombre suelto: quizá está en español
         const nombre = partirConsulta(q).nombre;
-        if (err.status === 404 && nombre && !/lang:/i.test(q)) {
+        if (err.status === 404 && nombre && this.prefs.valor.espanol && !/lang:/i.test(q)) {
           this.scryfallService.search(q + ' lang:es', { unique: 'cards', page: this.pagina }).subscribe({
             next: r => { this.enEspanol = true; this.mostrar(r); },
             error: () => this.vacio(404)

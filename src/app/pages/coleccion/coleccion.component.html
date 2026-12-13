@@ -17,9 +17,13 @@
     </div>
   </header>
 
-  <ng-container *ngTemplateOutlet="estante; context: { lista: albumes, titulo: 'Álbumes', tipo: 'album', vacio: 'Empieza un álbum' }"></ng-container>
-  <ng-container *ngTemplateOutlet="estante; context: { lista: mazos, titulo: 'Mazos', tipo: 'mazo', vacio: 'Monta un mazo' }"></ng-container>
-  <ng-container *ngTemplateOutlet="estante; context: { lista: deseos, titulo: 'Listas de deseos', tipo: 'deseos', vacio: 'Apunta lo que buscas' }"></ng-container>
+  <div class="orden-estantes" role="group" aria-label="Qué estante va primero">
+    <span>Primero</span>
+    <button type="button" *ngFor="let e of estantes" [class.activo]="primero === e.tipo" [attr.aria-pressed]="primero === e.tipo" (click)="ponerPrimero(e.tipo)">{{ e.titulo }}</button>
+  </div>
+  <ng-container *ngFor="let e of ordenados">
+    <ng-container *ngTemplateOutlet="estante; context: { lista: lista(e.tipo), titulo: e.titulo, tipo: e.tipo, vacio: e.vacio }"></ng-container>
+  </ng-container>
 
   <ng-template #estante let-lista="lista" let-titulo="titulo" let-tipo="tipo" let-vacio="vacio">
     <section class="balda">

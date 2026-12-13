@@ -1,3 +1,4 @@
+import { PreferenciasService } from 'src/app/core/services/local/preferencias.service';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CopiasService } from 'src/app/core/services/data/copias.service';
@@ -42,9 +43,10 @@ export class ImprimirComponent implements OnInit {
   preparando = false;
   total = 0;
 
-  constructor(private ruta: ActivatedRoute, private copias: CopiasService, private scryfall: ScryfallService) { }
+  constructor(private preferencias: PreferenciasService, private ruta: ActivatedRoute, private copias: CopiasService, private scryfall: ScryfallService) { }
 
   ngOnInit(): void {
+    this.papel = this.preferencias.valor.papel;
     const prefs = JSON.parse(localStorage.getItem('magic.imprimir') ?? '{}');
     Object.assign(this, { ...['separacion', 'marcas', 'papel', 'calidad', 'traseras'].reduce((o, k) => (k in prefs ? { ...o, [k]: prefs[k] } : o), {}) });
 

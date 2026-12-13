@@ -22,7 +22,8 @@
         <span>Colección</span>
       </a>
       <a routerLink="/perfil" routerLinkActive="activo" class="rail__enlace">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg>
+        <img *ngIf="avatar; else figura" class="rail__avatar" [src]="avatar" alt="" width="26" height="26">
+        <ng-template #figura><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></ng-template>
         <span>Perfil</span>
       </a>
       <a *ngIf="admin" routerLink="/usuarios" routerLinkActive="activo" class="rail__enlace">

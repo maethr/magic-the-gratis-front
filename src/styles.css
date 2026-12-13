@@ -607,3 +607,8 @@ div:where(.swal2-icon) { transform: scale(.8); }
   .lienzo, .pagina { padding: 0 !important; margin: 0 !important; max-width: none !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Preferencia «Menos animaciones» */
+.sin-movimiento *, .sin-movimiento *::before, .sin-movimiento *::after {
+  animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important;
+}

@@ -1,3 +1,4 @@
+import { urlAvatar } from 'src/app/pages/usuarios/perfil/usuario-detalle.component';
 import { ChangeDetectionStrategy } from '@angular/core';
 import { AvisoService } from 'src/app/core/services/local/aviso.service';
 import { Component } from '@angular/core';
@@ -22,6 +23,7 @@ export class HeaderComponent {
   ) { }
 
   get logueado(): boolean { return this.usuarioService.logueado; }
+  get avatar(): string | null { return urlAvatar(this.usuarioService.usuario.avatar); }
   get admin(): boolean { return this.usuarioService.admin; }
   get volver(): string { return this.router.url.startsWith('/login') || this.router.url.startsWith('/crearCuenta') ? '/' : this.router.url; }
 

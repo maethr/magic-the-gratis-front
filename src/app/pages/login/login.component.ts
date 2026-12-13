@@ -1,3 +1,4 @@
+import { PreferenciasService } from 'src/app/core/services/local/preferencias.service';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Usuario } from "../../core/models/usuario";
 import { UsuarioService } from '../../core/services/data/usuario.service';
@@ -22,7 +23,8 @@ export class LoginComponent implements OnInit {
     private usuarioService: UsuarioService,
     private router: Router,
     private ruta: ActivatedRoute,
-    private aviso: AvisoService
+    private aviso: AvisoService,
+    private prefs: PreferenciasService
   ) {
     this.usuario = new Usuario();
   }
@@ -43,7 +45,10 @@ export class LoginComponent implements OnInit {
     this.entrando = true;
     this.usuarioService.login(this.usuario.username.trim(), this.usuario.password).subscribe({
       next: usuario => {
-        this.router.navigateByUrl(this.volver);
+        // Las preferencias guardadas en la cuenta deciden adónde ir si no venías de una página concreta
+        this.prefs.desdeCuenta(usuario.preferencias);
+        const pedida = this.ruta.snapshot.queryParamMap.get('volver');
+        this.router.navigateByUrl(pedida && pedida !== '/' ? pedida : this.prefs.valor.inicio);
         this.aviso.mostrar(`Hola, ${usuario.nombre || usuario.username}`);
       },
       error: () => {

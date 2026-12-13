@@ -1,3 +1,4 @@
+import { PreferenciasService } from 'src/app/core/services/local/preferencias.service';
 import { Component, OnInit, ChangeDetectionStrategy, ElementRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { CopiasService } from 'src/app/core/services/data/copias.service';
@@ -38,12 +39,23 @@ export class ColeccionComponent implements OnInit {
   readonly formatos = FORMATOS_MAZO;
 
   constructor(
+    private prefs: PreferenciasService,
     private copias: CopiasService,
     public usuarios: UsuarioService,
     private router: Router,
     public tinte: TinteService,
     private aviso: AvisoService
   ) { }
+
+  readonly estantes = [
+    { tipo: 'album' as const, titulo: 'Álbumes', vacio: 'Empieza un álbum' },
+    { tipo: 'mazo' as const, titulo: 'Mazos', vacio: 'Monta un mazo' },
+    { tipo: 'deseos' as const, titulo: 'Listas de deseos', vacio: 'Apunta lo que buscas' },
+  ];
+  get primero() { return this.prefs.valor.primero; }
+  get ordenados() { return [...this.estantes].sort((a, b) => (b.tipo === this.primero ? 1 : 0) - (a.tipo === this.primero ? 1 : 0)); }
+  ponerPrimero(t: 'album' | 'mazo' | 'deseos'): void { this.prefs.cambiar({ primero: t }); }
+  lista(t: string): AlbumInfo[] { return t === 'album' ? this.albumes : t === 'mazo' ? this.mazos : this.deseos; }
 
   get albumes(): AlbumInfo[] { return this.todos.filter(a => a.tipo === 'album'); }
   get deseos(): AlbumInfo[] { return this.todos.filter(a => a.tipo === 'deseos'); }

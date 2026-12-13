@@ -1,28 +1,110 @@
 <section class="pagina pagina--estrecha perfil">
-  <div class="perfil__sello" aria-hidden="true">
-    <app-emblema [tam]="132"></app-emblema>
-    <span>{{ (usuario?.username || '?').charAt(0) }}</span>
-  </div>
-  <h1 class="cabecera__titulo">{{ usuario?.username }}</h1>
-  <p class="cabecera__sub" *ngIf="usuario?.nombre">{{ usuario.nombre }}</p>
-
-  <dl class="perfil__datos">
+  <header class="perfil__cabeza">
+    <button type="button" class="sello" (click)="abrirAvatares()" [attr.aria-label]="avatar ? 'Cambiar tu avatar' : 'Elegir una carta como avatar'">
+      <app-emblema class="sello__anillo" [tam]="164" aria-hidden="true"></app-emblema>
+      <img *ngIf="avatar; else inicial" class="sello__retrato" [src]="avatar" alt="" width="132" height="132">
+      <ng-template #inicial><span class="sello__inicial" aria-hidden="true">{{ (usuario?.username || '?').charAt(0) }}</span></ng-template>
+      <span class="sello__pista">{{ avatar ? 'Cambiar' : 'Elige tu carta' }}</span>
+    </button>
     <div>
-      <dt>Álbumes</dt>
-      <dd class="perfil__cifra">{{ numAlbums ?? ' ' }}</dd>
+      <h1 class="cabecera__titulo">{{ usuario?.nombre || usuario?.username }}</h1>
+      <p class="cabecera__sub">
+        &#64;{{ usuario?.username }}<ng-container *ngIf="usuario?.createAt">, en Magic the Gratis desde {{ usuario.createAt | date:"MMMM 'de' y":'':'es' }}</ng-container>
+      </p>
     </div>
-    <div *ngIf="usuario?.email">
-      <dt>Correo</dt>
-      <dd>{{ usuario.email }}</dd>
-    </div>
-    <div *ngIf="usuario?.createAt">
-      <dt>Con nosotros desde</dt>
-      <dd>{{ usuario.createAt | date:'d \'de\' MMMM \'de\' y':'':'es' }}</dd>
-    </div>
+  </header>
+
+  <dl class="perfil__datos" [class.perfil__datos--cargando]="!cargadas">
+    <div><dt>Cartas guardadas</dt><dd class="perfil__cifra">{{ cifras.cartas | number:'1.0-0':'es' }}</dd></div>
+    <div><dt>Álbumes</dt><dd class="perfil__cifra">{{ cifras.albumes }}</dd></div>
+    <div><dt>Mazos</dt><dd class="perfil__cifra">{{ cifras.mazos }}</dd></div>
+    <div><dt>Listas de deseos</dt><dd class="perfil__cifra">{{ cifras.deseos }}</dd></div>
   </dl>
 
   <div class="acciones">
-    <a class="boton" routerLink="/editarPerfil">Editar perfil</a>
-    <a class="boton boton--fantasma" routerLink="/coleccion">Ver tus álbumes</a>
+    <a class="boton boton--fantasma" routerLink="/coleccion">Ir a tu colección</a>
+    <a class="boton boton--fantasma" routerLink="/editarPerfil">Nombre, correo y contraseña</a>
   </div>
+
+  <section class="ajustes" id="ajustes" aria-labelledby="t-ajustes">
+    <h2 class="ajustes__titulo" id="t-ajustes">Ajustes</h2>
+    <p class="ajustes__nota">Se guardan en tu cuenta: te siguen al móvil o a otro ordenador.</p>
+
+    <div class="ajuste">
+      <div><h3>Al entrar, ir a</h3><p>La página que se abre cuando inicias sesión.</p></div>
+      <div class="segmentos" role="radiogroup" aria-label="Página al entrar">
+        <input type="radio" id="i-col" name="inicio" [checked]="p.inicio === '/coleccion'" (change)="cambiar('inicio', '/coleccion')"><label for="i-col">Colección</label>
+        <input type="radio" id="i-exp" name="inicio" [checked]="p.inicio === '/'" (change)="cambiar('inicio', '/')"><label for="i-exp">Explorar</label>
+        <input type="radio" id="i-bus" name="inicio" [checked]="p.inicio === '/buscar'" (change)="cambiar('inicio', '/buscar')"><label for="i-bus">Buscar</label>
+      </div>
+    </div>
+
+    <div class="ajuste">
+      <div><h3>Primero en la colección</h3><p>Qué estante aparece arriba del todo.</p></div>
+      <div class="segmentos" role="radiogroup" aria-label="Estante primero">
+        <input type="radio" id="e-alb" name="primero" [checked]="p.primero === 'album'" (change)="cambiar('primero', 'album')"><label for="e-alb">Álbumes</label>
+        <input type="radio" id="e-maz" name="primero" [checked]="p.primero === 'mazo'" (change)="cambiar('primero', 'mazo')"><label for="e-maz">Mazos</label>
+        <input type="radio" id="e-des" name="primero" [checked]="p.primero === 'deseos'" (change)="cambiar('primero', 'deseos')"><label for="e-des">Deseos</label>
+      </div>
+    </div>
+
+    <div class="ajuste">
+      <div><h3>Tamaño de las cartas al buscar</h3><p>Compacto cabe el doble en pantalla.</p></div>
+      <div class="segmentos" role="radiogroup" aria-label="Tamaño de las cartas">
+        <input type="radio" id="d-com" name="densidad" [checked]="p.densidad === 'comoda'" (change)="cambiar('densidad', 'comoda')"><label for="d-com">Grandes</label>
+        <input type="radio" id="d-cpt" name="densidad" [checked]="p.densidad === 'compacta'" (change)="cambiar('densidad', 'compacta')"><label for="d-cpt">Compactas</label>
+      </div>
+    </div>
+
+    <div class="ajuste">
+      <div><h3>Nombres en español</h3><p>Si no encuentra un nombre, lo busca también entre las cartas impresas en español.</p></div>
+      <label class="interruptor">
+        <input type="checkbox" role="switch" [checked]="p.espanol" (change)="cambiar('espanol', $any($event.target).checked)">
+        <span aria-hidden="true"></span><span class="solo-lector">Buscar también en español</span>
+      </label>
+    </div>
+
+    <div class="ajuste">
+      <div><h3>Papel al imprimir proxies</h3><p>A4 en Europa, Carta en América.</p></div>
+      <div class="segmentos" role="radiogroup" aria-label="Papel">
+        <input type="radio" id="p-a4" name="papel" [checked]="p.papel === 'A4'" (change)="cambiar('papel', 'A4')"><label for="p-a4">A4</label>
+        <input type="radio" id="p-le" name="papel" [checked]="p.papel === 'letter'" (change)="cambiar('papel', 'letter')"><label for="p-le">Carta</label>
+      </div>
+    </div>
+
+    <div class="ajuste">
+      <div><h3>Menos animaciones</h3><p>Quita giros, brillos y transiciones.</p></div>
+      <label class="interruptor">
+        <input type="checkbox" role="switch" [checked]="p.movimiento === 'reducido'" (change)="cambiar('movimiento', $any($event.target).checked ? 'reducido' : 'normal')">
+        <span aria-hidden="true"></span><span class="solo-lector">Menos animaciones</span>
+      </label>
+    </div>
+
+    <button type="button" class="boton boton--fantasma ajustes__reset" (click)="restablecer()">Volver a los ajustes de fábrica</button>
+  </section>
 </section>
+
+<dialog #avatares class="crear avatares" aria-labelledby="t-avatar" (click)="$event.target === avatares && avatares.close()">
+  <form method="dialog" class="crear__caja avatares__caja" (submit)="$event.preventDefault(); buscarAvatar(textoAvatar)">
+    <header class="avatares__cabeza">
+      <h2 id="t-avatar">Elige tu carta</h2>
+      <button type="button" class="cerrar" (click)="avatares.close()" aria-label="Cerrar">×</button>
+    </header>
+    <label class="solo-lector" for="b-avatar">Buscar una carta</label>
+    <input id="b-avatar" class="entrada" type="search" placeholder="Cualquier carta: Jace, Sheoldred, Llanowar…" [(ngModel)]="textoAvatar" name="q" (ngModelChange)="buscarAvatar($event)" autocomplete="off">
+    <div class="avatares__sugerencias">
+      <button type="button" *ngFor="let s of sugerencias" (click)="textoAvatar = ''; buscarAvatar(s.q)">{{ s.nombre }}</button>
+    </div>
+    <p class="avatares__estado" *ngIf="buscandoAvatar">Buscando ilustraciones…</p>
+    <p class="avatares__estado" *ngIf="!buscandoAvatar && !candidatas.length">Ninguna carta con ese nombre. Prueba en inglés o con otra palabra.</p>
+    <ul class="avatares__rejilla">
+      <li *ngFor="let c of candidatas">
+        <button type="button" (click)="elegirAvatar(c)" [class.elegida]="c.id === usuario?.avatar" [attr.aria-label]="'Usar ' + (c.printed_name || c.name)">
+          <img [src]="c.image_uris.art_crop" alt="" loading="lazy" width="200" height="146">
+          <span>{{ c.printed_name || c.name }}</span>
+        </button>
+      </li>
+    </ul>
+    <button *ngIf="usuario?.avatar" type="button" class="boton boton--fantasma" (click)="elegirAvatar(null)">Quitar avatar</button>
+  </form>
+</dialog>

@@ -72,6 +72,9 @@
   box-shadow: 0 0 14px var(--tinte);
 }
 
+.rail__avatar { width: 1.6rem; height: 1.6rem; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px currentColor; }
+.activo .rail__avatar { box-shadow: 0 0 0 2px var(--tinte); }
+
 @media (max-width: 760px) {
   .rail {
     inset: auto 0 0 0;

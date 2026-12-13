@@ -1,6 +1,16 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ElementRef, ViewChild } from '@angular/core';
+import { Subject, of } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { Usuario } from '../../../core/models/usuario';
 import { UsuarioService } from '../../../core/services/data/usuario.service';
+import { CopiasService } from 'src/app/core/services/data/copias.service';
+import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
+import { AvisoService } from 'src/app/core/services/local/aviso.service';
+import { PreferenciasService, Preferencias } from 'src/app/core/services/local/preferencias.service';
+
+/** Imagen de la ilustración recortada de una carta, sin pedir antes la carta. */
+export const urlAvatar = (id: string | null | undefined) =>
+  id ? `https://api.scryfall.com/cards/${id}?format=image&version=art_crop` : null;
 
 @Component({
   standalone: false,
@@ -10,31 +20,77 @@ import { UsuarioService } from '../../../core/services/data/usuario.service';
   styleUrls: ['./usuario-detalle.component.css']
 })
 export class UsuarioDetalleComponent implements OnInit {
-
-  constructor(
-    private usuarioService: UsuarioService
-  ) { }
+  @ViewChild('avatares') avatares!: ElementRef<HTMLDialogElement>;
 
   usuario: Usuario;
-  numAlbums: number;
+  cifras = { albumes: 0, mazos: 0, deseos: 0, cartas: 0 };
+  cargadas = false;
+
+  // Elegir avatar
+  textoAvatar = '';
+  candidatas: any[] = [];
+  buscandoAvatar = false;
+  private busqueda$ = new Subject<string>();
+  readonly sugerencias = [
+    { nombre: 'Planeswalkers', q: 't:planeswalker' },
+    { nombre: 'Dragones', q: 't:dragon' },
+    { nombre: 'Ángeles', q: 't:angel' },
+    { nombre: 'Tierras sin marco', q: 't:land is:fullart' },
+    { nombre: 'Leyendas', q: 't:legendary t:creature' },
+  ];
+
+  constructor(
+    private usuarioService: UsuarioService,
+    private copias: CopiasService,
+    private scryfall: ScryfallService,
+    private aviso: AvisoService,
+    public prefs: PreferenciasService
+  ) { }
+
+  get avatar(): string | null { return urlAvatar(this.usuario?.avatar); }
+  get p(): Preferencias { return this.prefs.valor; }
 
   ngOnInit(): void {
     this.usuario = this.usuarioService.usuario;
-    this.getNumAlbums();
-  }
-
- /* cargarUsuario(username: number):void{ //hacer bien la peticion en nuestro back está en usuario service getUsuario(ecomove)
-    console.log(username);
-    this.formcomponent.cargarDatosUsuario(username);
-  }*/
-
-  getNumAlbums () {
-    this.usuarioService.getNumAlbumesUsuario(this.usuario.username).subscribe(
-      response => {
-        console.log(response);
-        this.numAlbums = response as number;
+    this.copias.albumes().subscribe(as => {
+      for (const a of as) {
+        if (a.tipo === 'mazo') { this.cifras.mazos++; } else if (a.tipo === 'deseos') { this.cifras.deseos++; } else { this.cifras.albumes++; }
+        if (a.tipo !== 'deseos') { this.cifras.cartas += a.numCartas ?? 0; }
       }
-    )
+      this.cargadas = true;
+    });
+    this.busqueda$.pipe(
+      debounceTime(350), distinctUntilChanged(),
+      switchMap(q => {
+        this.buscandoAvatar = true;
+        return this.scryfall.search(`${q} has:art -is:digital`, { unique: 'art', order: 'edhrec' } as any).pipe(catchError(() => of({ data: [] })));
+      })
+    ).subscribe((r: any) => { this.candidatas = (r.data ?? []).filter((c: any) => c.image_uris?.art_crop).slice(0, 48); this.buscandoAvatar = false; });
   }
 
+  abrirAvatares(): void {
+    this.avatares.nativeElement.showModal();
+    if (!this.candidatas.length) { this.buscarAvatar(this.sugerencias[0].q); }
+  }
+
+  buscarAvatar(q: string): void { if (q.trim()) { this.busqueda$.next(q.trim()); } }
+
+  elegirAvatar(c: any | null): void {
+    this.usuarioService.update(this.usuario.username, { avatar: c?.id ?? '' } as any).subscribe({
+      next: u => {
+        this.usuario = { ...this.usuario, ...u, avatar: c?.id ?? null };
+        this.usuarioService.guardarUsuario(this.usuario);
+        this.avatares.nativeElement.close();
+        this.aviso.mostrar(c ? `Ahora eres ${c.printed_name || c.name}` : 'Avatar quitado');
+      },
+      error: () => this.aviso.mostrar('No se ha podido guardar el avatar. Inténtalo de nuevo.')
+    });
+  }
+
+  cambiar<K extends keyof Preferencias>(k: K, v: Preferencias[K]): void {
+    this.prefs.cambiar({ [k]: v } as Partial<Preferencias>);
+    this.aviso.mostrar('Guardado');
+  }
+
+  restablecer(): void { this.prefs.restablecer(); this.aviso.mostrar('Ajustes restablecidos'); }
 }
