@@ -1,37 +1,99 @@
 <section class="pagina pagina--estrecha">
   <header class="cabecera">
     <div>
-      <a class="miga" [routerLink]="['/album', album?.id]">
+      <a class="miga" [routerLink]="volver">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         {{ album?.nombre || 'Álbum' }}
       </a>
-      <h1 class="cabecera__titulo">Opciones del álbum</h1>
+      <h1 class="cabecera__titulo">Opciones</h1>
     </div>
   </header>
 
   <div class="ajustes">
-    <form class="ajuste" (ngSubmit)="editar()">
+    <form class="ajuste" (ngSubmit)="guardarNombre()">
       <div>
         <h2>Nombre</h2>
-        <p>Así aparece el álbum en tu colección.</p>
+        <p>Así aparece en tu colección.</p>
       </div>
       <div class="ajuste__control">
-        <label class="solo-lector" for="nombre">Nombre del álbum</label>
-        <input id="nombre" class="entrada" type="text" name="nombre" [(ngModel)]="nuevoNombre" [placeholder]="album?.nombre || ''">
-        <button class="boton" type="submit" [disabled]="!nuevoNombre?.trim() || nuevoNombre.trim() === album?.nombre">Cambiar nombre</button>
+        <label class="solo-lector" for="nombre">Nombre</label>
+        <input id="nombre" class="entrada" name="nombre" [(ngModel)]="nombre" maxlength="60">
+        <button class="boton" type="submit" [disabled]="!nombre.trim() || nombre.trim() === album?.nombre">Cambiar nombre</button>
       </div>
     </form>
 
-    <div class="ajuste">
+    <form class="ajuste" (ngSubmit)="guardarDescripcion()">
       <div>
-        <h2>Exportar</h2>
-        <p>Descarga un archivo ZIP con la imagen de cada carta del álbum.</p>
+        <h2>Descripción</h2>
+        <p>Una nota para ti o para quien vea el enlace público.</p>
+      </div>
+      <label class="solo-lector" for="descripcion">Descripción</label>
+      <textarea id="descripcion" class="entrada area" name="descripcion" [(ngModel)]="descripcion" maxlength="600" rows="3"
+                placeholder="Por ejemplo, las rojas que me dio mi hermano"></textarea>
+      <div class="ajuste__control">
+        <button class="boton boton--fantasma" type="submit" [disabled]="descripcion === (album?.descripcion ?? '')">Guardar descripción</button>
+      </div>
+    </form>
+
+    <div class="ajuste" *ngIf="album?.tipo === 'mazo'">
+      <div>
+        <h2>Formato</h2>
+        <p>Decide qué reglas se comprueban. Nunca te impide añadir cartas.</p>
       </div>
       <div class="ajuste__control">
-        <a class="boton boton--fantasma" [href]="'/collector/album/zip/' + album?.id" download>
+        <label class="solo-lector" for="formato">Formato</label>
+        <select id="formato" class="selector" [(ngModel)]="formato" (ngModelChange)="cambiarFormato()">
+          <option *ngFor="let f of formatos" [value]="f.clave">{{ f.nombre }}: {{ f.resumen }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="ajuste" *ngIf="album && album.tipo !== 'mazo'">
+      <div>
+        <h2>Uso</h2>
+        <p>Las listas de deseos no cuentan en tu colección y muestran lo que costaría completarlas.</p>
+      </div>
+      <div class="segmentos" role="radiogroup" aria-label="Uso">
+        <input type="radio" id="t-album" name="tipo" value="album" [ngModel]="album.tipo" (ngModelChange)="cambiarTipo($event)"><label for="t-album">Álbum</label>
+        <input type="radio" id="t-deseos" name="tipo" value="deseos" [ngModel]="album.tipo" (ngModelChange)="cambiarTipo($event)"><label for="t-deseos">Lista de deseos</label>
+      </div>
+    </div>
+
+    <div class="ajuste" *ngIf="candidatas.length">
+      <div>
+        <h2>Portada</h2>
+        <p>Elige la ilustración que verás en la estantería.</p>
+      </div>
+      <ul class="portadas">
+        <li *ngFor="let c of candidatas">
+          <button type="button" class="portada" [class.portada--elegida]="album?.portada === c.id" (click)="elegirPortada(c.id)"
+                  [attr.aria-pressed]="album?.portada === c.id" [attr.aria-label]="c.nombre">
+            <img [src]="c.arte" alt="" loading="lazy">
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="ajuste">
+      <div>
+        <h2>Imágenes</h2>
+        <p>Descarga un archivo ZIP con la imagen de cada carta.</p>
+      </div>
+      <div class="ajuste__control">
+        <a class="boton boton--fantasma" [href]="'/collector/album/zip/' + id" download>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>
           Descargar ZIP
         </a>
+      </div>
+    </div>
+
+    <div class="ajuste ajuste--peligro">
+      <div>
+        <h2>Borrar {{ palabra }}</h2>
+        <p>Se borra con todas sus cartas. No se puede deshacer.</p>
+      </div>
+      <div class="ajuste__control">
+        <button class="boton boton--peligro" type="button" (click)="borrar()">Borrar {{ palabra }}</button>
       </div>
     </div>
   </div>

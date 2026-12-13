@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
+import { map, tap } from 'rxjs/operators';
 import { Carta } from 'src/app/core/models/carta';
 import { SearchParams } from './search-params';
 
@@ -32,9 +33,38 @@ export class ScryfallService {
     return str.join("&");
   }
 
+  /** Cartas ya pedidas en esta sesión, por id de Scryfall. */
+  private cache = new Map<string, any>();
+
   public getCard(id: string): Observable<any> {
-    let url = this.url + "cards/" + id;
-    return this.http.get(url);
+    const c = this.cache.get(id);
+    if (c) { return of(c); }
+    return this.http.get(this.url + 'cards/' + id).pipe(tap(r => this.cache.set(id, r)));
+  }
+
+  /**
+   * Muchas cartas de golpe: /cards/collection admite 75 por petición.
+   * Devuelve un mapa id → carta; las que no existan no aparecen.
+   */
+  public coleccion(ids: string[]): Observable<Map<string, any>> {
+    const faltan = [...new Set(ids)].filter(id => id && !this.cache.has(id));
+    const lotes: string[][] = [];
+    for (let i = 0; i < faltan.length; i += 75) { lotes.push(faltan.slice(i, i + 75)); }
+    const peticiones = lotes.map(l => this.http.post<any>(this.url + 'cards/collection',
+      { identifiers: l.map(id => ({ id })) }).pipe(tap(r => (r.data as any[]).forEach(c => this.cache.set(c.id, c)))));
+    const resultado = () => new Map(ids.filter(id => this.cache.has(id)).map(id => [id, this.cache.get(id)]));
+    return (peticiones.length ? forkJoin(peticiones) : of([])).pipe(map(resultado));
+  }
+
+  /** Busca por nombre exacto o aproximado (para importar listas). */
+  public porNombres(nombres: { name: string; set?: string; collector_number?: string }[]): Observable<{ data: any[]; not_found: any[] }> {
+    const lotes: any[][] = [];
+    for (let i = 0; i < nombres.length; i += 75) { lotes.push(nombres.slice(i, i + 75)); }
+    if (!lotes.length) { return of({ data: [], not_found: [] }); }
+    return forkJoin(lotes.map(l => this.http.post<any>(this.url + 'cards/collection', { identifiers: l }))).pipe(
+      map(rs => ({ data: rs.flatMap(r => r.data), not_found: rs.flatMap(r => r.not_found ?? []) })),
+      tap(r => r.data.forEach(c => this.cache.set(c.id, c)))
+    );
   }
 
   public searchAutocomplete(name: string): Observable<any> {

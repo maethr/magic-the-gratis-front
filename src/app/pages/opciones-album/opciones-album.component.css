@@ -9,3 +9,17 @@
 .ajuste p { color: var(--ceniza); margin-top: .25rem; }
 .ajuste__control { display: flex; flex-wrap: wrap; gap: .75rem; }
 .ajuste__control .entrada { flex: 1 1 16rem; }
+.area { width: 100%; resize: vertical; min-height: 5.5rem; font: inherit; line-height: 1.5; }
+.portadas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .75rem; }
+.portada {
+  all: unset; cursor: pointer; display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: .7rem; overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--linea); transition: transform .3s var(--curva), box-shadow .3s;
+}
+.portada img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .75; transition: opacity .3s; }
+.portada:hover img, .portada--elegida img { opacity: 1; }
+.portada:hover { transform: translateY(-3px); }
+.portada:focus-visible { outline: 2px solid var(--tinte); outline-offset: 3px; }
+.portada--elegida { box-shadow: 0 0 0 2px var(--pergamino), 0 .8rem 1.6rem -.6rem rgb(0 0 0 / .8); }
+.ajuste--peligro h2 { color: color-mix(in oklab, var(--mana-r) 60%, var(--pergamino)); }
+.boton--peligro { background: color-mix(in oklab, var(--mana-r) 75%, #000); color: var(--pergamino); }
+.boton--peligro:hover { background: color-mix(in oklab, var(--mana-r) 90%, #000); }

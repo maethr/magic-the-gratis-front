@@ -1,45 +1,91 @@
 <section class="pagina">
   <header class="cabecera">
     <div>
-      <h1 class="cabecera__titulo">Tus álbumes</h1>
-      <p class="cabecera__sub" *ngIf="paginador">
-        {{ paginador.totalElements }} {{ paginador.totalElements === 1 ? 'álbum' : 'álbumes' }}
+      <h1 class="cabecera__titulo">Tu colección</h1>
+      <p class="resumen" *ngIf="!cargando">
+        <span><strong>{{ cartasTotales | number:'1.0-0':'es' }}</strong> {{ cartasTotales === 1 ? 'carta' : 'cartas' }}</span>
+        <span *ngIf="valorTotal > 0"><strong>{{ valorTotal | number:'1.2-2':'es' }} €</strong> de valor en Cardmarket</span>
       </p>
     </div>
-    <button class="boton" type="button" (click)="crearAlbum()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      Nuevo álbum
-    </button>
+    <div class="acciones">
+      <a class="boton boton--fantasma" routerLink="/importar">Importar</a>
+      <button class="boton" type="button" (click)="abrirNuevo()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Crear
+      </button>
+    </div>
   </header>
 
-  <ul class="estanteria" *ngIf="albums">
-    <li *ngFor="let album of albums; let i = index" [style.--i]="i">
-      <a class="carpeta" [routerLink]="['/album', album.id]" (pointerenter)="tinte.set(colores[album.id])" (pointerleave)="tinte.reset()">
-        <div class="carpeta__tapa">
-          <img *ngIf="portadas[album.id]" [src]="portadas[album.id]" alt="" loading="lazy">
-          <app-emblema *ngIf="portadas[album.id] === null" [tam]="72" class="carpeta__vacia"></app-emblema>
-        </div>
-        <div class="carpeta__lomo" aria-hidden="true"></div>
-        <div class="carpeta__placa">
-          <h2>{{ album.nombre }}</h2>
-          <span>{{ cuantas(album.id) }}</span>
-        </div>
-      </a>
-    </li>
-    <li [style.--i]="albums.length">
-      <button type="button" class="carpeta carpeta--nueva" (click)="crearAlbum()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        <span>Empieza un álbum nuevo</span>
-      </button>
-    </li>
-  </ul>
+  <ng-container *ngTemplateOutlet="estante; context: { lista: albumes, titulo: 'Álbumes', tipo: 'album', vacio: 'Empieza un álbum' }"></ng-container>
+  <ng-container *ngTemplateOutlet="estante; context: { lista: mazos, titulo: 'Mazos', tipo: 'mazo', vacio: 'Monta un mazo' }"></ng-container>
+  <ng-container *ngTemplateOutlet="estante; context: { lista: deseos, titulo: 'Listas de deseos', tipo: 'deseos', vacio: 'Apunta lo que buscas' }"></ng-container>
 
-  <nav *ngIf="paginador?.totalPages > 1" aria-label="Páginas">
-    <ul class="paginas">
-      <li *ngFor="let p of paginasLista">
-        <span *ngIf="p === paginador.number" aria-current="page">{{ p + 1 }}</span>
-        <a *ngIf="p !== paginador.number" [routerLink]="['/coleccion', p]">{{ p + 1 }}</a>
-      </li>
-    </ul>
-  </nav>
+  <ng-template #estante let-lista="lista" let-titulo="titulo" let-tipo="tipo" let-vacio="vacio">
+    <section class="balda">
+      <h2 class="balda__titulo">{{ titulo }} <span *ngIf="lista.length">{{ lista.length }}</span></h2>
+      <button *ngIf="!cargando && !lista.length" type="button" class="balda__vacia" (click)="abrirNuevo(tipo)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span><strong>{{ vacio }}</strong>{{ tipo === 'mazo' ? 'Elige un formato y te avisamos si sobran o faltan cartas.' : tipo === 'deseos' ? 'Apunta las cartas que buscas y mira cuánto costaría conseguirlas.' : 'Guarda las cartas que tienes, a tu manera.' }}</span>
+      </button>
+      <ul class="estanteria" *ngIf="lista.length">
+        <li *ngFor="let a of lista; let i = index" [style.--i]="i">
+          <a class="carpeta" [ngClass]="'carpeta--' + a.tipo" [routerLink]="enlace(a)"
+             (pointerenter)="tinte.set(colores[a.id])" (pointerleave)="tinte.reset()">
+            <div class="carpeta__tapa">
+              <img *ngIf="portadas[a.id]" [src]="portadas[a.id]" alt="" loading="lazy">
+              <app-emblema *ngIf="portadas[a.id] === null" [tam]="72" class="carpeta__vacia"></app-emblema>
+            </div>
+            <div class="carpeta__lomo" aria-hidden="true"></div>
+            <span class="carpeta__cinta" *ngIf="a.tipo === 'deseos'" aria-hidden="true"></span>
+            <span class="carpeta__formato" *ngIf="a.tipo === 'mazo'">{{ nombreFormato(a.formato) }}</span>
+            <div class="carpeta__placa">
+              <h3>{{ a.nombre }}</h3>
+              <span>{{ cuantas(a) }}<ng-container *ngIf="valorPor[a.id] > 0">, {{ valorPor[a.id] | number:'1.0-0':'es' }} €</ng-container></span>
+            </div>
+          </a>
+        </li>
+        <li [style.--i]="lista.length">
+          <button type="button" class="carpeta carpeta--nueva" [ngClass]="'carpeta--' + tipo" (click)="abrirNuevo(tipo)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>{{ vacio }}</span>
+          </button>
+        </li>
+      </ul>
+    </section>
+  </ng-template>
 </section>
+
+<dialog #nuevo class="crear" aria-labelledby="t-crear" (click)="$event.target === nuevo && nuevo.close()">
+  <form class="crear__caja" (ngSubmit)="crear()">
+    <h2 id="t-crear">¿Qué quieres crear?</h2>
+    <div class="crear__tipos" role="radiogroup">
+      <label class="tipo" [class.tipo--activo]="tipoNuevo === 'album'">
+        <input type="radio" name="tipo" value="album" [(ngModel)]="tipoNuevo">
+        <strong>Álbum</strong><span>Las cartas que tienes, ordenadas a tu gusto. Sin reglas.</span>
+      </label>
+      <label class="tipo" [class.tipo--activo]="tipoNuevo === 'mazo'">
+        <input type="radio" name="tipo" value="mazo" [(ngModel)]="tipoNuevo">
+        <strong>Mazo</strong><span>Para un formato: te avisa si sobran o faltan cartas.</span>
+      </label>
+      <label class="tipo" [class.tipo--activo]="tipoNuevo === 'deseos'">
+        <input type="radio" name="tipo" value="deseos" [(ngModel)]="tipoNuevo">
+        <strong>Lista de deseos</strong><span>Lo que buscas, con lo que costaría conseguirlo.</span>
+      </label>
+    </div>
+    <div class="campo">
+      <label for="nombre-nuevo">Nombre</label>
+      <input id="nombre-nuevo" class="entrada" name="nombre" [(ngModel)]="nombreNuevo" autocomplete="off"
+             [placeholder]="tipoNuevo === 'mazo' ? 'Por ejemplo, Dragones de Tiamat' : tipoNuevo === 'deseos' ? 'Por ejemplo, Me faltan' : 'Por ejemplo, Rojos'">
+    </div>
+    <div class="campo" *ngIf="tipoNuevo === 'mazo'">
+      <label for="formato-nuevo">Formato</label>
+      <select id="formato-nuevo" class="selector" name="formato" [(ngModel)]="formatoNuevo">
+        <option *ngFor="let f of formatos" [value]="f.clave">{{ f.nombre }}: {{ f.resumen }}</option>
+      </select>
+    </div>
+    <div class="acciones">
+      <button type="button" class="boton boton--fantasma" (click)="nuevo.close()">Cancelar</button>
+      <button type="submit" class="boton">Crear {{ tipoNuevo === 'mazo' ? 'mazo' : tipoNuevo === 'deseos' ? 'lista' : 'álbum' }}</button>
+    </div>
+  </form>
+</dialog>

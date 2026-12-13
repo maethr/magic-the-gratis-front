@@ -400,7 +400,7 @@ p { margin: 0; text-wrap: pretty; }
   padding: 0;
   margin: 3rem 0 0;
 }
-.paginas a, .paginas span {
+.paginas a, .paginas span, .paginas button {
   display: grid;
   place-items: center;
   min-width: 2.6rem;
@@ -412,7 +412,18 @@ p { margin: 0; text-wrap: pretty; }
   font-variant-numeric: lining-nums tabular-nums;
   transition: color .2s, background .2s;
 }
-.paginas a:hover { color: var(--pergamino); background: rgb(238 231 215 / .06); }
+.paginas button { border: 0; background: none; font: inherit; cursor: pointer; }
+.paginas a:hover, .paginas button:hover { color: var(--pergamino); background: rgb(238 231 215 / .06); }
+.paginas button[disabled] { opacity: .3; pointer-events: none; }
+
+/* Selector nativo con el estilo de la app */
+.selector {
+  appearance: none; font: inherit; color: var(--pergamino);
+  background: rgb(238 231 215 / .05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239c94b3' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .7rem center / 1rem;
+  border: 1px solid var(--linea); border-radius: .8rem; padding: .6rem 2.2rem .6rem .9rem; cursor: pointer;
+}
+.selector:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
+.selector option { background: var(--bruma); color: var(--pergamino); }
 .paginas [aria-current] { background: var(--pergamino); color: var(--eter-hondo); }
 .paginas .inactivo { opacity: .3; pointer-events: none; }
 

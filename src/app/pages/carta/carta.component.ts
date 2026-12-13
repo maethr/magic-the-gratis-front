@@ -10,6 +10,14 @@ import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service
 import { TinteService } from 'src/app/core/services/local/tinte.service';
 import { AvisoService } from 'src/app/core/services/local/aviso.service';
 import { PuertaService } from 'src/app/core/services/local/puerta.service';
+import { CopiasService } from 'src/app/core/services/data/copias.service';
+import { AlbumInfo, Copia, ESTADOS, IDIOMAS, ACABADOS, Acabado } from 'src/app/core/models/copia';
+
+const FORMATOS: { clave: string; nombre: string }[] = [
+  { clave: 'standard', nombre: 'Standard' }, { clave: 'pioneer', nombre: 'Pioneer' }, { clave: 'modern', nombre: 'Modern' },
+  { clave: 'legacy', nombre: 'Legacy' }, { clave: 'vintage', nombre: 'Vintage' }, { clave: 'pauper', nombre: 'Pauper' },
+  { clave: 'commander', nombre: 'Commander' }, { clave: 'brawl', nombre: 'Brawl' },
+];
 
 const RAREZAS: Record<string, string> = {
   common: 'Común', uncommon: 'Infrecuente', rare: 'Rara', mythic: 'Mítica', special: 'Especial', bonus: 'Extra',
@@ -30,7 +38,15 @@ export class CartaComponent implements OnInit, OnDestroy {
 
   carta: any;
   cara = 0;
-  albumes: { id: string; nombre: string }[] = [];
+  albumes: { id: string; nombre: string; tipo?: string }[] = [];
+  todosAlbumes: AlbumInfo[] = [];
+  copia: Copia | null = null;
+  /** Dónde tiene el usuario esta impresión. */
+  presencia: { album: AlbumInfo; cantidad: number; copia: Copia }[] = [];
+  foil = false;
+  readonly estados = ESTADOS;
+  readonly idiomas = IDIOMAS;
+  readonly formatos = FORMATOS;
   menuAbierto = false;
   guardando = false;
   fallo = false;
@@ -48,7 +64,8 @@ export class CartaComponent implements OnInit, OnDestroy {
     private aviso: AvisoService,
     private location: Location,
     private puerta: PuertaService,
-    private router: Router
+    private router: Router,
+    private copiasService: CopiasService
   ) {
     // La carta llega en el estado de la navegación desde la rejilla: así se pinta al instante
     // y la transición la hace volar desde su sitio.
@@ -65,6 +82,7 @@ export class CartaComponent implements OnInit, OnDestroy {
       this.carta_en_album = !!this.id_carta;
       this.cara = 0;
       this.obtenerCarta();
+      this.cargarPresencia();
       if (this.usuarioService.logueado && this.puerta.tomar(this.scryfall_id) === 'guardar') {
         this.menuAbierto = true;
         this.aviso.mostrar('Sesión iniciada. Elige dónde guardarla.');
@@ -89,9 +107,9 @@ export class CartaComponent implements OnInit, OnDestroy {
   crearYGuardar(): void {
     const nombre = this.nuevoAlbum.trim() || 'Mi colección';
     this.guardando = true;
-    this.albumesService.createAlbum(nombre, this.usuarioService.usuario.username).subscribe({
+    this.copiasService.crearAlbum({ nombre }).subscribe({
       next: album => {
-        const a = { id: String(album.id), nombre: album.nombre };
+        const a = { id: String(album.id), nombre: album.nombre, tipo: 'album' };
         this.albumes = [...this.albumes, a];
         this.nuevoAlbum = '';
         this.guardarEn(a);
@@ -183,18 +201,22 @@ export class CartaComponent implements OnInit, OnDestroy {
   obtenerAlbumes(): void {
     const usuario = this.usuarioService.usuario;
     if (!this.usuarioService.logueado) { return; }
-    this.albumesService.getAllAlbumes(usuario.username).subscribe(response => {
-      this.albumes = (response as any[]).map(a => ({ id: a.id, nombre: a.nombre }));
+    this.copiasService.albumes().subscribe(response => {
+      this.todosAlbumes = response;
+      this.albumes = response.filter(a => a.tipo !== 'mazo').map(a => ({ id: String(a.id), nombre: a.nombre, tipo: a.tipo }));
+      this.cargarPresencia();
     });
   }
 
   guardarEn(album: { id: string; nombre: string }): void {
     this.guardando = true;
-    this.albumService.putCartaInAlbum(this.carta.id, +album.id).subscribe({
+    const acabado: Acabado = this.foil && this.tieneFoil ? 'foil' : (this.soloFoil ? 'foil' : 'normal');
+    this.copiasService.anadir(+album.id, this.carta, { acabado }).subscribe({
       next: () => {
         this.guardando = false;
         this.menuAbierto = false;
-        this.aviso.mostrar(`Guardada en «${album.nombre}»`);
+        this.aviso.mostrar(`${acabado === 'foil' ? 'Foil guardada' : 'Guardada'} en «${album.nombre}»`);
+        this.cargarPresencia();
       },
       error: () => {
         this.guardando = false;
@@ -213,13 +235,74 @@ export class CartaComponent implements OnInit, OnDestroy {
       reverseButtons: true
     }).then(result => {
       if (result.isConfirmed) {
-        this.albumService.deleteCarta(this.id_carta).subscribe(() => {
+        this.copiasService.editar(this.id_carta, { cantidad: 0 }).subscribe(() => {
           this.aviso.mostrar(`${this.carta.name} ya no está en el álbum`);
           this.location.back();
         });
       }
     });
   }
+
+
+  get tieneFoil(): boolean { return (this.carta?.finishes ?? []).includes('foil'); }
+  get soloFoil(): boolean { const f = this.carta?.finishes ?? []; return f.length > 0 && !f.includes('nonfoil') && f.includes('foil'); }
+  get acabadosPosibles(): Acabado[] {
+    const f: string[] = this.carta?.finishes ?? ['nonfoil'];
+    return (['normal', 'foil', 'etched'] as Acabado[]).filter(a => f.includes(a === 'normal' ? 'nonfoil' : a) || a === this.copia?.acabado);
+  }
+  nombreAcabado(a: Acabado): string { return ACABADOS[a]; }
+
+  legalidad(clave: string): string { return this.carta?.legalities?.[clave] ?? 'not_legal'; }
+
+  /** En qué álbumes está esta impresión, y la copia concreta si la ficha se abrió desde un álbum. */
+  private cargarPresencia(): void {
+    if (!this.usuarioService.logueado || !this.scryfall_id) { return; }
+    this.copiasService.todas().subscribe(cs => {
+      const porId = new Map(this.todosAlbumes.map(a => [a.id, a]));
+      this.copia = this.id_carta ? cs.find(c => c.id === this.id_carta) ?? null : null;
+      this.presencia = cs.filter(c => c.scryfallId === this.scryfall_id && porId.has(c.albumId))
+        .map(c => ({ album: porId.get(c.albumId)!, cantidad: c.cantidad, copia: c }));
+    });
+  }
+
+  /** Guarda un cambio de la copia al momento. */
+  cambiarCopia(cambios: Partial<Copia> & { album?: number }): void {
+    if (!this.copia) { return; }
+    const antes = { ...this.copia };
+    Object.assign(this.copia, cambios);
+    this.copiasService.editar(this.copia.id, cambios).subscribe({
+      next: r => {
+        if (r?.borrada) {
+          this.aviso.mostrar(`${this.carta.name} ya no está en el álbum`);
+          this.location.back();
+          return;
+        }
+        if (cambios.album) {
+          const destino = this.todosAlbumes.find(a => a.id === cambios.album);
+          this.aviso.mostrar(`Movida a «${destino?.nombre ?? 'otro álbum'}»`);
+          this.router.navigate(['/carta', this.carta.id, r.id], { replaceUrl: true });
+          return;
+        }
+        this.aviso.mostrar('Guardado');
+      },
+      error: () => {
+        this.copia = antes;
+        this.aviso.mostrar('No se ha podido guardar el cambio.');
+      }
+    });
+  }
+
+  sumar(n: number): void {
+    if (!this.copia) { return; }
+    const nueva = this.copia.cantidad + n;
+    if (nueva <= 0) { this.borrarCarta(); return; }
+    this.cambiarCopia({ cantidad: nueva });
+  }
+
+  get albumDeLaCopia(): AlbumInfo | undefined { return this.todosAlbumes.find(a => a.id === this.copia?.albumId); }
+  get otrosAlbumes(): AlbumInfo[] { return this.todosAlbumes.filter(a => a.id !== this.copia?.albumId && a.tipo !== 'mazo'); }
+
+  get impresiones(): string { return `!"${this.carta?.name}"`; }
 
   @HostListener('document:click', ['$event'])
   cerrarMenu(e: MouseEvent): void {

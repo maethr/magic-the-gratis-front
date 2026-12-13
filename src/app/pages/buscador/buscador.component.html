@@ -32,7 +32,7 @@
 
   <ul class="rejilla" *ngIf="!cargando && cartas.length" [class.rejilla--compacta]="densidad === 'compacta'">
     <li *ngFor="let carta of cartas; let i = index" [style.--i]="i - desde">
-      <app-carta-mini [carta]="carta"></app-carta-mini>
+      <app-carta-mini [carta]="carta" [rapido]="true" [tengo]="tengo(carta)" (anadir)="anadir($event)"></app-carta-mini>
     </li>
   </ul>
 
@@ -61,5 +61,19 @@
     <h2>Scryfall no responde</h2>
     <p>La búsqueda no ha llegado a Scryfall. Comprueba la conexión y vuelve a buscar.</p>
     <button class="boton" type="button" (click)="buscar()">Volver a buscar</button>
+  </div>
+
+  <div class="destino" *ngIf="usuarios.logueado && destinos.length" [class.destino--latido]="latido">
+    <span class="destino__icono" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="6.5" y="3.5" width="12" height="16" rx="1.6"/><path d="M4.5 6.5v12.4a1.6 1.6 0 0 0 1.6 1.6h9.4"/></svg>
+      <b *ngIf="anadidas">{{ anadidas }}</b>
+    </span>
+    <label>
+      <span>El botón + guarda en</span>
+      <select [(ngModel)]="destino" (ngModelChange)="cambiarDestino()">
+        <option *ngFor="let a of destinos" [ngValue]="a.id">{{ a.nombre }}{{ a.tipo === 'deseos' ? ' (deseos)' : '' }}</option>
+      </select>
+    </label>
+    <a class="destino__ver" *ngIf="destino" [routerLink]="['/album', destino]">Ver</a>
   </div>
 </section>

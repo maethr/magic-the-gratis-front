@@ -3,50 +3,103 @@
     <div>
       <a class="miga" routerLink="/coleccion">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        Tus álbumes
+        Tu colección
       </a>
-      <h1 class="cabecera__titulo">{{ album?.nombre || ' ' }}</h1>
-      <p class="cabecera__sub" *ngIf="paginador">
-        {{ paginador.totalElements }} {{ paginador.totalElements === 1 ? 'carta' : 'cartas' }}
+      <h1 class="cabecera__titulo">{{ album?.nombre || ' ' }}</h1>
+      <p class="resumen" *ngIf="!cargando">
+        <span><strong>{{ copiasTotales }}</strong> {{ copiasTotales === 1 ? 'carta' : 'cartas' }}</span>
+        <span *ngIf="valor > 0"><strong>{{ valor | number:'1.2-2':'es' }} €</strong> {{ esDeseos ? 'te costaría completarla' : 'de valor' }}</span>
+        <span class="resumen__nota" *ngIf="sinPrecio">{{ sinPrecio }} sin precio en Cardmarket</span>
       </p>
+      <p class="cabecera__sub" *ngIf="album?.descripcion">{{ album?.descripcion }}</p>
     </div>
     <div class="acciones">
-      <div class="segmentos" role="radiogroup" aria-label="Tamaño de las cartas" *ngIf="cartas?.length">
-        <input type="radio" id="a-comoda" name="densidad" value="comoda" [(ngModel)]="densidad" (change)="cambiarDensidad()"><label for="a-comoda">Grandes</label>
-        <input type="radio" id="a-compacta" name="densidad" value="compacta" [(ngModel)]="densidad" (change)="cambiarDensidad()"><label for="a-compacta">Pequeñas</label>
-      </div>
-      <a class="boton boton--fantasma" [routerLink]="['/album', album?.id, 'config']">Opciones</a>
-      <a class="boton" routerLink="/buscar">
+      <a class="boton boton--fantasma" [routerLink]="['/album', id, 'config']">Opciones</a>
+      <a class="boton" routerLink="/buscar" [queryParams]="{ en: id }">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         Añadir cartas
       </a>
     </div>
   </header>
 
-  <ul class="rejilla" *ngIf="cargando" [class.rejilla--compacta]="densidad === 'compacta'" aria-hidden="true">
+  <div class="mandos" *ngIf="lineas.length">
+    <label class="mandos__buscar">
+      <span class="solo-lector">Filtrar el álbum</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+      <input [(ngModel)]="filtro" (ngModelChange)="filtrar()" placeholder="Filtrar por nombre, tipo o edición" autocomplete="off">
+    </label>
+    <label class="mandos__orden">
+      <span>Ordenar por</span>
+      <select [(ngModel)]="orden" (ngModelChange)="cambiarOrden()">
+        <option *ngFor="let o of ordenes" [value]="o.valor">{{ o.nombre }}</option>
+      </select>
+    </label>
+    <div class="segmentos" role="radiogroup" aria-label="Vista">
+      <input type="radio" id="v-rejilla" name="vista" value="rejilla" [ngModel]="vista" (ngModelChange)="cambiarVista($event)"><label for="v-rejilla">Rejilla</label>
+      <input type="radio" id="v-carpeta" name="vista" value="carpeta" [ngModel]="vista" (ngModelChange)="cambiarVista($event)"><label for="v-carpeta">Carpeta</label>
+    </div>
+  </div>
+
+  <ul class="rejilla" *ngIf="cargando" aria-hidden="true">
     <li *ngFor="let e of esqueletos; let i = index" [style.--i]="i"><div class="reverso"></div></li>
   </ul>
 
-  <ul class="rejilla" *ngIf="!cargando && cartas?.length" [class.rejilla--compacta]="densidad === 'compacta'">
-    <li *ngFor="let carta of cartas; let i = index" [style.--i]="i">
-      <app-carta-mini [carta]="carta"></app-carta-mini>
-    </li>
-  </ul>
+  <!-- Rejilla -->
+  <ng-container *ngIf="!cargando && lineas.length && vista === 'rejilla'">
+    <ul class="rejilla">
+      <li *ngFor="let l of deEstaPagina; let i = index; trackBy: porId" [style.--i]="i">
+        <app-carta-mini [carta]="l.carta" [cantidad]="l.copia.cantidad" [acabado]="l.copia.acabado" [localId]="l.copia.id"></app-carta-mini>
+      </li>
+    </ul>
+    <p class="vacio vacio--corto" *ngIf="!visibles.length">Nada coincide con «{{ filtro }}».</p>
+    <nav *ngIf="paginas > 1" aria-label="Páginas del álbum">
+      <ul class="paginas">
+        <li><button type="button" [disabled]="pagina === 0" (click)="irPagina(pagina - 1)" aria-label="Página anterior">‹</button></li>
+        <li *ngFor="let p of [].constructor(paginas); let n = index">
+          <span *ngIf="n === pagina" aria-current="page">{{ n + 1 }}</span>
+          <button *ngIf="n !== pagina" type="button" (click)="irPagina(n)">{{ n + 1 }}</button>
+        </li>
+        <li><button type="button" [disabled]="pagina === paginas - 1" (click)="irPagina(pagina + 1)" aria-label="Página siguiente">›</button></li>
+      </ul>
+    </nav>
+  </ng-container>
 
-  <div class="vacio" *ngIf="!cargando && cartas?.length === 0">
-    <h2>Este álbum está vacío</h2>
-    <p>Busca una carta, ábrela y pulsa «Guardar en un álbum» para traerla aquí.</p>
-    <a class="boton" routerLink="/buscar">Buscar cartas</a>
+  <!-- Carpeta de nueve bolsillos -->
+  <div class="carpeta" *ngIf="!cargando && lineas.length && vista === 'carpeta'">
+    <div class="carpeta__libro" [class.carpeta__libro--adelante]="pasando === 'adelante'" [class.carpeta__libro--atras]="pasando === 'atras'">
+      <div class="hoja hoja--izq">
+        <ng-container *ngTemplateOutlet="bolsillos; context: { $implicit: izquierda }"></ng-container>
+        <span class="hoja__numero">{{ hoja * 2 + 1 }}</span>
+      </div>
+      <div class="carpeta__anillas" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="hoja hoja--der">
+        <ng-container *ngTemplateOutlet="bolsillos; context: { $implicit: derecha }"></ng-container>
+        <span class="hoja__numero">{{ hoja * 2 + 2 }}</span>
+      </div>
+    </div>
+    <div class="carpeta__mando">
+      <button type="button" class="flecha" (click)="pasar(-1)" [disabled]="hoja === 0" aria-label="Páginas anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+      <span>Páginas {{ hoja * 2 + 1 }} y {{ hoja * 2 + 2 }} de {{ hojas.length }}</span>
+      <button type="button" class="flecha" (click)="pasar(1)" [disabled]="hoja >= dobles - 1" aria-label="Páginas siguientes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+    </div>
   </div>
 
-  <nav *ngIf="paginador?.totalPages > 1" aria-label="Páginas del álbum">
-    <ul class="paginas">
-      <li><a [class.inactivo]="paginador.first" [routerLink]="['/album', album?.id, 'page', paginador.number - 1]" aria-label="Página anterior">‹</a></li>
-      <li *ngFor="let p of paginasLista">
-        <span *ngIf="p === paginador.number" aria-current="page">{{ p + 1 }}</span>
-        <a *ngIf="p !== paginador.number" [routerLink]="['/album', album?.id, 'page', p]">{{ p + 1 }}</a>
+  <ng-template #bolsillos let-celdas>
+    <ul class="bolsillos">
+      <li *ngFor="let l of celdas" class="bolsillo" [class.bolsillo--vacio]="!l">
+        <a *ngIf="l" [routerLink]="['/carta', l.carta.id, l.copia.id]" [state]="{ carta: l.carta }"
+           (pointerenter)="tinte.set(tinte.deCarta(l.carta))" (pointerleave)="tinte.reset()" [attr.aria-label]="l.carta.name">
+          <img [src]="l.carta.image_uris?.normal ?? l.carta.card_faces?.[0]?.image_uris?.normal" [alt]="l.carta.name" loading="lazy" width="488" height="680">
+          <span class="mini__sello mini__sello--cantidad" *ngIf="l.copia.cantidad > 1">&times;{{ l.copia.cantidad }}</span>
+          <span class="bolsillo__foil" *ngIf="l.copia.acabado !== 'normal'" aria-hidden="true"></span>
+        </a>
       </li>
-      <li><a [class.inactivo]="paginador.last" [routerLink]="['/album', album?.id, 'page', paginador.number + 1]" aria-label="Página siguiente">›</a></li>
     </ul>
-  </nav>
+  </ng-template>
+
+  <div class="vacio" *ngIf="!cargando && lineas.length === 0">
+    <h2>{{ esDeseos ? 'Tu lista de deseos está vacía' : 'Este álbum está vacío' }}</h2>
+    <p>Busca cartas y pulsa el botón + de cada una para traerlas aquí de un toque.</p>
+    <a class="boton" routerLink="/buscar" [queryParams]="{ en: id }">Buscar cartas</a>
+  </div>
 </section>

@@ -69,7 +69,62 @@
         <dt>Precio orientativo</dt>
         <dd>{{ +carta.prices.eur | number:'1.2-2':'es' }} €</dd>
       </div>
+      <div *ngIf="carta.prices?.eur_foil">
+        <dt>Precio en foil</dt>
+        <dd>{{ +carta.prices.eur_foil | number:'1.2-2':'es' }} €</dd>
+      </div>
     </dl>
+
+    <div class="legal" aria-label="Legalidad por formato">
+      <span *ngFor="let f of formatos" class="legal__f" [attr.data-l]="legalidad(f.clave)"
+            [attr.title]="legalidad(f.clave) === 'legal' ? 'Legal' : legalidad(f.clave) === 'banned' ? 'Prohibida' : legalidad(f.clave) === 'restricted' ? 'Restringida' : 'No legal'">
+        {{ f.nombre }}<span class="solo-lector">: {{ legalidad(f.clave) === 'legal' ? 'legal' : legalidad(f.clave) === 'banned' ? 'prohibida' : legalidad(f.clave) === 'restricted' ? 'restringida' : 'no legal' }}</span>
+      </span>
+    </div>
+
+    <section class="copia" *ngIf="copia" aria-labelledby="t-copia">
+      <h2 id="t-copia">Tu copia en «{{ albumDeLaCopia?.nombre }}»</h2>
+      <div class="copia__fila">
+        <span class="copia__etiqueta">Cantidad</span>
+        <div class="paso">
+          <button type="button" (click)="sumar(-1)" aria-label="Una menos">−</button>
+          <output>{{ copia.cantidad }}</output>
+          <button type="button" (click)="sumar(1)" aria-label="Una más">+</button>
+        </div>
+      </div>
+      <div class="copia__fila" *ngIf="acabadosPosibles.length > 1">
+        <span class="copia__etiqueta">Acabado</span>
+        <div class="segmentos" role="radiogroup" aria-label="Acabado">
+          <ng-container *ngFor="let a of acabadosPosibles">
+            <input type="radio" [id]="'ac-' + a" name="acabado" [value]="a" [ngModel]="copia.acabado" (ngModelChange)="cambiarCopia({ acabado: $event })"><label [for]="'ac-' + a">{{ nombreAcabado(a) }}</label>
+          </ng-container>
+        </div>
+      </div>
+      <label class="copia__fila">
+        <span class="copia__etiqueta">Estado</span>
+        <select class="selector" [ngModel]="copia.estado" (ngModelChange)="cambiarCopia({ estado: $event })">
+          <option *ngFor="let e of estados" [value]="e.valor">{{ e.nombre }} ({{ e.valor }})</option>
+        </select>
+      </label>
+      <label class="copia__fila">
+        <span class="copia__etiqueta">Idioma</span>
+        <select class="selector" [ngModel]="copia.idioma" (ngModelChange)="cambiarCopia({ idioma: $event })">
+          <option *ngFor="let i of idiomas" [value]="i.valor">{{ i.nombre }}</option>
+        </select>
+      </label>
+      <label class="copia__fila" *ngIf="otrosAlbumes.length">
+        <span class="copia__etiqueta">Mover a</span>
+        <select class="selector" [ngModel]="''" (ngModelChange)="$event && cambiarCopia({ album: +$event })">
+          <option value="" disabled>Elige un álbum</option>
+          <option *ngFor="let a of otrosAlbumes" [value]="a.id">{{ a.nombre }}{{ a.tipo === 'deseos' ? ' (deseos)' : '' }}</option>
+        </select>
+      </label>
+    </section>
+
+    <p class="presencia" *ngIf="!copia && presencia.length">
+      <span>La tienes en</span>
+      <a *ngFor="let p of presencia" [routerLink]="['/carta', carta.id, p.copia.id]">{{ p.album.nombre }}<b *ngIf="p.cantidad > 1"> &times;{{ p.cantidad }}</b></a>
+    </p>
 
     <div class="acciones ficha__acciones">
       <div class="guardar" #guardar>
@@ -78,7 +133,12 @@
           Guardar en un álbum
         </button>
         <div class="guardar__menu" *ngIf="menuAbierto" role="menu">
-          <button *ngFor="let a of albumes" type="button" role="menuitem" (click)="guardarEn(a)" [disabled]="guardando">{{ a.nombre }}</button>
+          <label class="guardar__foil" *ngIf="tieneFoil && !soloFoil">
+            <input type="checkbox" [(ngModel)]="foil" name="foil"> <span>Es foil</span>
+          </label>
+          <button *ngFor="let a of albumes" type="button" role="menuitem" (click)="guardarEn(a)" [disabled]="guardando">
+            {{ a.nombre }}<small *ngIf="a.tipo === 'deseos'">Deseos</small>
+          </button>
           <p *ngIf="!albumes.length" class="guardar__vacio">Aún no tienes álbumes. Crea el primero aquí mismo.</p>
           <form class="guardar__nuevo" (ngSubmit)="crearYGuardar()">
             <label class="solo-lector" for="nuevo-album">Nombre del álbum nuevo</label>
@@ -88,6 +148,7 @@
         </div>
       </div>
       <button *ngIf="carta_en_album" type="button" class="boton boton--fantasma" (click)="borrarCarta()">Quitar del álbum</button>
+      <a class="boton boton--fantasma" [routerLink]="['/buscar', 'prints', impresiones]">Otras impresiones</a>
       <a *ngIf="carta.scryfall_uri" class="boton boton--fantasma" [href]="carta.scryfall_uri" target="_blank" rel="noopener">Ver en Scryfall</a>
     </div>
   </div>

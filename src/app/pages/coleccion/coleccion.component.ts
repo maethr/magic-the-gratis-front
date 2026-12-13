@@ -1,14 +1,11 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import Swal from 'sweetalert2';
-import { Album } from '../album/album';
-import { ColeccionService } from '../../core/services/data/coleccion.service';
-import { AlbumService } from 'src/app/core/services/data/album.service';
-import { Usuario } from '../../core/models/usuario';
+import { Component, OnInit, ChangeDetectionStrategy, ElementRef, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { CopiasService } from 'src/app/core/services/data/copias.service';
 import { UsuarioService } from '../../core/services/data/usuario.service';
-import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
 import { TinteService } from 'src/app/core/services/local/tinte.service';
 import { AvisoService } from 'src/app/core/services/local/aviso.service';
+import { AlbumInfo, Copia, TipoAlbum } from 'src/app/core/models/copia';
+import { FORMATOS_MAZO } from 'src/app/core/models/formatos';
 
 @Component({
   standalone: false,
@@ -19,89 +16,97 @@ import { AvisoService } from 'src/app/core/services/local/aviso.service';
 })
 export class ColeccionComponent implements OnInit {
 
-  usuario: Usuario;
-  albums: Album[];
-  paginador: any;
-  paginasLista: number[] = [];
+  @ViewChild('nuevo') nuevo!: ElementRef<HTMLDialogElement>;
 
-  /** Arte de la primera carta de cada álbum; null si el álbum está vacío. */
-  portadas: Record<string, string | null> = {};
-  colores: Record<string, string[]> = {};
-  totales: Record<string, number> = {};
+  todos: AlbumInfo[] = [];
+  cargando = true;
+  /** Ilustración de portada y colores de cada álbum. */
+  portadas: Record<number, string | null> = {};
+  colores: Record<number, string[]> = {};
+  copiasPor: Record<number, number> = {};
+  valorPor: Record<number, number> = {};
+
+  cartasTotales = 0;
+  valorTotal = 0;
+
+  // Diálogo de creación
+  nombreNuevo = '';
+  tipoNuevo: TipoAlbum = 'album';
+  formatoNuevo = 'commander';
+  readonly formatos = FORMATOS_MAZO;
 
   constructor(
-    private activatedRoute: ActivatedRoute,
-    private coleccionService: ColeccionService,
-    private albumService: AlbumService,
-    private usuarioService: UsuarioService,
-    private scryfallService: ScryfallService,
+    private copias: CopiasService,
+    public usuarios: UsuarioService,
     private router: Router,
     public tinte: TinteService,
     private aviso: AvisoService
-  ) {
-    this.usuario = this.usuarioService.usuario;
-  }
+  ) { }
+
+  get albumes(): AlbumInfo[] { return this.todos.filter(a => a.tipo === 'album'); }
+  get deseos(): AlbumInfo[] { return this.todos.filter(a => a.tipo === 'deseos'); }
+  get mazos(): AlbumInfo[] { return this.todos.filter(a => a.tipo === 'mazo'); }
 
   ngOnInit(): void {
-    if (!this.usuario?.username) {
-      this.router.navigate(['/login']);
-      return;
+    this.copias.albumes().subscribe(as => {
+      this.todos = as;
+      this.copias.todas().subscribe(cs => this.calcular(cs));
+    });
+  }
+
+  private calcular(cs: Copia[]): void {
+    const primeras = new Map<number, string>();
+    for (const c of cs) {
+      this.copiasPor[c.albumId] = (this.copiasPor[c.albumId] ?? 0) + c.cantidad;
+      if (!primeras.has(c.albumId)) { primeras.set(c.albumId, c.scryfallId); }
     }
-    this.activatedRoute.paramMap.subscribe(params => {
-      this.obtenerAlbumes(+params.get('page') || 0);
-    });
-  }
-
-  cuantas(id: string): string {
-    const n = this.totales[id];
-    if (n === undefined) { return ' '; }
-    return n === 0 ? 'Vacío' : `${n} ${n === 1 ? 'carta' : 'cartas'}`;
-  }
-
-  obtenerAlbumes(pagina: number): void {
-    this.coleccionService.getAlbumes(this.usuario.username, pagina.toString()).subscribe(response => {
-      this.albums = response.content as Album[];
-      this.paginador = response;
-      this.paginasLista = Array.from({ length: response.totalPages ?? 0 }, (_, i) => i);
-      this.albums.forEach(a => this.cargarPortada(a));
-    });
-  }
-
-  /** Pide la primera carta del álbum y usa su ilustración como tapa. */
-  private cargarPortada(album: Album): void {
-    this.albumService.getPaginaAlbum(+album.id, 0, 1).subscribe(r => {
-      this.totales[album.id] = r.totalElements ?? 0;
-      const primera = r.content?.[0];
-      if (!primera) { this.portadas[album.id] = null; return; }
-      this.scryfallService.getCard(primera.scryfallId ?? primera.id).subscribe({
-        next: c => {
-          this.portadas[album.id] = c.image_uris?.art_crop ?? c.card_faces?.[0]?.image_uris?.art_crop ?? null;
-          this.colores[album.id] = this.tinte.deCarta(c);
-        },
-        error: () => this.portadas[album.id] = null
+    const portadaDe = (a: AlbumInfo) => a.portada || primeras.get(a.id);
+    this.copias.conCartas(cs).subscribe(lineas => {
+      const deColeccion = new Set(this.albumes.map(a => a.id));
+      this.cartasTotales = 0; this.valorTotal = 0;
+      for (const a of this.todos) {
+        const suyas = lineas.filter(l => l.copia.albumId === a.id);
+        this.valorPor[a.id] = this.copias.valor(suyas).total;
+        if (deColeccion.has(a.id)) {
+          this.valorTotal += this.valorPor[a.id];
+          this.cartasTotales += suyas.reduce((n, l) => n + l.copia.cantidad, 0);
+        }
+      }
+      // Portadas: la elegida o la primera carta; se piden juntas
+      const ids = this.todos.map(portadaDe).filter(Boolean) as string[];
+      this.copias.conCartas(ids.map((id, i) => ({ id: -i, scryfallId: id } as Copia))).subscribe(ps => {
+        const porId = new Map(ps.map(p => [p.carta.id, p.carta]));
+        for (const a of this.todos) {
+          const c = porId.get(portadaDe(a) ?? '');
+          this.portadas[a.id] = c ? (c.image_uris?.art_crop ?? c.card_faces?.[0]?.image_uris?.art_crop ?? null) : null;
+          this.colores[a.id] = c ? this.tinte.deCarta(c) : [];
+        }
+        this.cargando = false;
       });
     });
   }
 
-  crearAlbum(): void {
-    Swal.fire({
-      title: 'Nuevo álbum',
-      input: 'text',
-      inputLabel: 'Ponle un nombre',
-      inputPlaceholder: 'Por ejemplo, Dragones',
-      showCancelButton: true,
-      confirmButtonText: 'Crear álbum',
-      cancelButtonText: 'Cancelar',
-      reverseButtons: true,
-      inputValidator: value => value?.trim() ? null : 'El álbum necesita un nombre.'
-    }).then(result => {
-      if (result.isConfirmed) {
-        const nombre = result.value.trim();
-        this.coleccionService.createAlbum(nombre, this.usuario.username).subscribe(response => {
-          this.router.navigate(['album', response.id]);
-          this.aviso.mostrar(`Álbum «${nombre}» creado`);
-        });
-      }
+  cuantas(a: AlbumInfo): string {
+    const n = this.copiasPor[a.id] ?? 0;
+    return n === 0 ? 'Vacío' : `${n} ${n === 1 ? 'carta' : 'cartas'}`;
+  }
+
+  enlace(a: AlbumInfo): any[] { return a.tipo === 'mazo' ? ['/mazo', a.id] : ['/album', a.id]; }
+
+  nombreFormato(clave?: string): string { return this.formatos.find(f => f.clave === clave)?.nombre ?? 'Libre'; }
+
+  abrirNuevo(tipo: TipoAlbum = 'album'): void {
+    this.tipoNuevo = tipo;
+    this.nombreNuevo = '';
+    this.nuevo.nativeElement.showModal();
+  }
+
+  crear(): void {
+    const nombre = this.nombreNuevo.trim() || (this.tipoNuevo === 'deseos' ? 'Lo que busco' : this.tipoNuevo === 'mazo' ? 'Mazo nuevo' : 'Álbum nuevo');
+    this.copias.crearAlbum({ nombre, tipo: this.tipoNuevo, formato: this.tipoNuevo === 'mazo' ? this.formatoNuevo : undefined }).subscribe(a => {
+      this.nuevo.nativeElement.close();
+      this.aviso.mostrar(`«${a.nombre}» creado`);
+      this.router.navigate(this.enlace(a));
     });
   }
 }

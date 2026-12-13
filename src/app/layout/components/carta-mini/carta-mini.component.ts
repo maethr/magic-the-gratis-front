@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Carta } from 'src/app/core/models/carta';
 import { TinteService } from 'src/app/core/services/local/tinte.service';
 
@@ -11,7 +11,28 @@ import { TinteService } from 'src/app/core/services/local/tinte.service';
 })
 export class CartaMiniComponent {
 
-  @Input('carta') carta: Carta;
+  @Input('carta') carta: Carta & { printed_name?: string; [k: string]: any };
+  /** Copias que representa esta miniatura (en un álbum). */
+  @Input() cantidad?: number;
+  @Input() acabado?: string;
+  /** Id de la copia en la colección: abre la ficha en modo «tu copia». */
+  @Input() localId?: number;
+  /** Copias que ya tienes de esta impresión (en el buscador). */
+  @Input() tengo = 0;
+  /** Muestra el botón de añadir rápido. */
+  @Input() rapido = false;
+  @Output() anadir = new EventEmitter<{ carta: any; origen: HTMLElement }>();
+
+  get enlace(): any[] {
+    const local = this.localId ?? (this.carta as any)?.local_id;
+    return local ? ['/carta', this.carta.id, local] : ['/carta', this.carta.id];
+  }
+
+  pulsarAnadir(e: Event): void {
+    e.preventDefault();
+    e.stopPropagation();
+    this.anadir.emit({ carta: this.carta, origen: this.cuerpo?.nativeElement });
+  }
   @ViewChild('cuerpo', { read: ElementRef }) cuerpo: ElementRef<HTMLElement>;
 
   constructor(public tinte: TinteService) { }

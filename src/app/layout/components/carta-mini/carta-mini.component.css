@@ -31,3 +31,40 @@
 
 .mini__coste { flex: none; display: inline-flex; gap: 1px; translate: 0 2px; }
 .mini__coste ::ng-deep img { display: inline-block; }
+
+/* Sellos sobre la carta */
+.mini__carta { position: relative; }
+.mini__sello {
+  position: absolute; z-index: 3; bottom: 7%; padding: .2rem .55rem; border-radius: 999px;
+  font-family: var(--f-titulo); font-size: .95rem; line-height: 1.2; pointer-events: none;
+  box-shadow: 0 .4rem 1rem -.3rem rgb(0 0 0 / .8);
+}
+.mini__sello--cantidad { right: 6%; background: var(--pergamino); color: var(--eter); }
+.mini__sello--foil {
+  left: 6%; font-family: var(--f-texto); font-size: .72rem; font-weight: 600; color: #1b1630;
+  background: linear-gradient(115deg, #f7d6ff, #bfe9ff 30%, #fff6c4 55%, #c9ffd9 75%, #f7d6ff);
+  background-size: 200% 100%; animation: tornasol 4s linear infinite;
+}
+@keyframes tornasol { to { background-position: -200% 0; } }
+.mini__carta--foil::after {
+  content: ''; position: absolute; inset: 0; border-radius: var(--radio-carta); pointer-events: none; z-index: 2;
+  background: linear-gradient(115deg, transparent 20%, rgb(255 180 255 / .16) 35%, rgb(160 230 255 / .18) 45%, rgb(255 250 190 / .14) 55%, transparent 70%);
+  mix-blend-mode: color-dodge;
+}
+.mini__tengo {
+  position: absolute; z-index: 3; bottom: 6%; left: 50%; translate: -50% 0; white-space: nowrap; padding: .15rem .6rem; border-radius: 999px;
+  font-size: .72rem; font-weight: 600; color: var(--eter); background: color-mix(in oklab, var(--mana-g) 70%, white);
+  box-shadow: 0 .3rem .8rem -.2rem rgb(0 0 0 / .7); pointer-events: none;
+}
+.mini__anadir {
+  position: absolute; z-index: 4; top: 4%; right: 5%; width: 2.4rem; height: 2.4rem; border-radius: 50%;
+  border: 0; cursor: pointer; display: grid; place-items: center;
+  background: var(--pergamino); color: var(--eter);
+  box-shadow: 0 .5rem 1.2rem -.3rem rgb(0 0 0 / .8);
+  opacity: 0; transform: scale(.8); transition: opacity .2s, transform .25s var(--curva);
+}
+.mini__anadir svg { width: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.mini:hover .mini__anadir, .mini:focus-within .mini__anadir { opacity: 1; transform: scale(1); }
+.mini__anadir:hover { transform: scale(1.1); }
+.mini__anadir:active { transform: scale(.92); }
+@media (hover: none) { .mini__anadir { opacity: 1; transform: scale(.9); } }

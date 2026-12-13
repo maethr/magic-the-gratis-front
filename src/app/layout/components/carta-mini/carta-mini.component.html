@@ -1,12 +1,18 @@
-<a class="mini" [routerLink]="carta.local_id ? ['/carta', carta.id, carta.local_id] : ['/carta', carta.id]" [state]="{ carta: carta }"
+<a class="mini" [routerLink]="enlace" [state]="{ carta: carta }"
    (pointerdown)="elegir()" (keydown.enter)="elegir()"
    (pointerenter)="tinte.set(tinte.deCarta(carta))" (pointerleave)="tinte.reset()">
-  <div appLamina class="mini__carta" #cuerpo>
+  <div appLamina class="mini__carta" #cuerpo [class.mini__carta--foil]="acabado === 'foil' || acabado === 'etched'">
     <img *ngIf="imagen; else reverso" [src]="imagen" [alt]="carta.name" loading="lazy" decoding="async" width="488" height="680">
     <ng-template #reverso><div class="reverso"></div></ng-template>
+    <span class="mini__sello mini__sello--cantidad" *ngIf="cantidad && cantidad > 1">&times;{{ cantidad }}</span>
+    <span class="mini__sello mini__sello--foil" *ngIf="acabado === 'foil' || acabado === 'etched'">{{ acabado === 'foil' ? 'Foil' : 'Etched' }}</span>
+    <span class="mini__tengo" *ngIf="tengo > 0" [attr.aria-label]="'Tienes ' + tengo">Tienes {{ tengo }}</span>
+    <button *ngIf="rapido" type="button" class="mini__anadir" (click)="pulsarAnadir($event)" (pointerdown)="$event.stopPropagation()" [attr.aria-label]="'Añadir ' + carta.name">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
   </div>
   <div class="mini__pie">
-    <span class="mini__nombre">{{ carta.name }}</span>
+    <span class="mini__nombre">{{ carta.printed_name || carta.name }}</span>
     <span class="mini__coste" *ngIf="coste" [innerHTML]="coste | simbolos:'15px'"></span>
   </div>
 </a>
