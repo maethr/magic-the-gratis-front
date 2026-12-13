@@ -4,7 +4,7 @@
 .populares__buscar .entrada { flex: 1; min-width: 0; }
 .populares__estado, .populares__fuente { color: var(--ceniza); }
 .populares__fuente { margin-top: 3rem; font-size: var(--s-1); }
-.populares__fuente a { color: var(--bruma); }
+.populares__fuente a { color: var(--ceniza); }
 
 .rejilla-mazos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1.75rem 1.25rem; transition: opacity .3s; }
 .rejilla-mazos--cargando { opacity: .4; }

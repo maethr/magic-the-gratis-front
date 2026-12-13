@@ -161,5 +161,5 @@
 .recientes li button { all: unset; cursor: pointer; padding: .35rem .85rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--linea); font-family: ui-monospace, monospace; font-size: var(--s-1); }
 .recientes li button:hover, .recientes li button:focus-visible { background: rgb(238 231 215 / .06); }
 .recientes__borrar { all: unset; cursor: pointer; font-size: var(--s-1); color: var(--ceniza); text-decoration: underline; }
-.solo-mias { display: inline-flex; align-items: center; gap: .5rem; margin: 0 0 1rem; color: var(--bruma); font-size: var(--s-1); cursor: pointer; }
+.solo-mias { display: inline-flex; align-items: center; gap: .5rem; margin: 0 0 1rem; color: var(--ceniza); font-size: var(--s-1); cursor: pointer; }
 .solo-mias input { accent-color: var(--tinte); width: 1.05rem; height: 1.05rem; }

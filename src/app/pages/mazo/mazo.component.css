@@ -220,7 +220,7 @@
 
 .tipos-mazo { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .3rem; font-size: var(--s-1); }
 .tipos-mazo li { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px dotted var(--linea); padding-bottom: .25rem; }
-.tipos-mazo span { color: var(--bruma); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tipos-mazo span { color: var(--ceniza); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tipos-mazo strong { font-weight: 500; font-variant-numeric: tabular-nums; }
 
 .mano-prueba { width: min(64rem, 96vw); }

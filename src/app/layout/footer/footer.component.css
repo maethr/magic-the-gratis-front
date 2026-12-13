@@ -1,5 +1,5 @@
 .pie { margin-top: clamp(4rem, 8vw, 7rem); padding: 2rem 0 2.5rem; border-top: 1px solid var(--linea); color: var(--ceniza); font-size: .8rem; line-height: 1.6; display: grid; gap: .6rem; max-width: 72ch; }
 .pie p { margin: 0; }
-.pie__marca { font-family: var(--f-titulo); font-size: 1rem; color: var(--bruma); }
-.pie a { color: var(--bruma); text-underline-offset: .2em; }
+.pie__marca { font-family: var(--f-titulo); font-size: 1rem; color: var(--pergamino); }
+.pie a { color: var(--pergamino); text-underline-offset: .2em; }
 .pie a:hover { color: var(--pergamino); }
