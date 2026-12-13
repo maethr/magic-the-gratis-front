@@ -208,6 +208,14 @@
   .ficha { grid-template-columns: 1fr; }
   .ficha__carta { position: static; max-width: 22rem; margin: 0 auto; width: 100%; }
 }
+/* Móvil: primero lo que se busca (nombre y Guardar), después las reglas y los datos */
+@media (max-width: 640px) {
+  .ficha__carta { max-width: min(64vw, 15.5rem); }
+  .ficha__texto { display: flex; flex-direction: column; }
+  .ficha__texto > .miga { order: -3; align-self: flex-start; }
+  .ficha__texto > .ficha__titular { order: -2; }
+  .ficha__texto > .ficha__acciones { order: -1; margin: .4rem 0 1.4rem; }
+}
 
 /* Legalidad */
 .legal { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.5rem 0 0; }

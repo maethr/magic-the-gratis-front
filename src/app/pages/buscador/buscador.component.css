@@ -187,3 +187,7 @@
 /* Hueco de carpeta: la carta que falta se ve apagada, como un bolsillo vacío */
 .rejilla li.hueco { filter: grayscale(1) brightness(.55); opacity: .7; transition: filter .3s, opacity .3s; }
 .rejilla li.hueco:hover, .rejilla li.hueco:focus-within { filter: none; opacity: 1; }
+
+/* Que la barra flotante del álbum no tape los últimos resultados */
+:host:has(.destino) .rejilla { padding-bottom: 5.5rem; }
+@media (max-width: 640px) { .destino { gap: .6rem; padding-block: .4rem; } }
