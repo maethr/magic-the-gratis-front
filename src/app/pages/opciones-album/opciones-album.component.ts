@@ -5,6 +5,7 @@ import { AvisoService } from '../../core/services/local/aviso.service';
 import { CopiasService } from 'src/app/core/services/data/copias.service';
 import { AlbumInfo } from 'src/app/core/models/copia';
 import { FORMATOS_MAZO } from 'src/app/core/models/formatos';
+import { aCsv, aTexto, descargar } from 'src/app/core/models/importar';
 
 @Component({
   standalone: false,
@@ -22,6 +23,7 @@ export class OpcionesAlbumComponent implements OnInit {
   formato = '';
   /** Ilustraciones disponibles para la portada, sin repetir carta. */
   candidatas: { id: string; arte: string; nombre: string }[] = [];
+  private lineas: { copia: any; carta: any }[] = [];
   readonly formatos = FORMATOS_MAZO;
 
   constructor(
@@ -41,6 +43,7 @@ export class OpcionesAlbumComponent implements OnInit {
         this.formato = a.formato ?? 'commander';
       });
       this.copias.copiasDeAlbum(this.id).subscribe(cs => this.copias.conCartas(cs).subscribe(ls => {
+        this.lineas = ls;
         const vistas = new Set<string>();
         this.candidatas = ls.filter(l => !vistas.has(l.carta.id) && vistas.add(l.carta.id)).slice(0, 60).map(l => ({
           id: l.carta.id, nombre: l.carta.name,
@@ -76,6 +79,11 @@ export class OpcionesAlbumComponent implements OnInit {
   }
 
   cambiarFormato(): void { this.guardar({ formato: this.formato }, 'Formato cambiado'); }
+
+  get hayCartas(): boolean { return this.lineas.length > 0; }
+  private get archivo(): string { return (this.album?.nombre ?? 'coleccion').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'coleccion'; }
+  exportarCsv(): void { descargar(this.archivo + '.csv', aCsv(this.lineas)); }
+  exportarTexto(): void { descargar(this.archivo + '.txt', aTexto(this.lineas), 'text/plain'); }
 
   borrar(): void {
     const n = this.album?.numCartas ?? 0;

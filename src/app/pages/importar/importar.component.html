@@ -1,0 +1,102 @@
+<section class="pagina pagina--media">
+  <header class="cabecera">
+    <div>
+      <a class="miga" routerLink="/coleccion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        Tu colección
+      </a>
+      <h1 class="cabecera__titulo">Trae tu colección</h1>
+      <p class="cabecera__sub">Desde el archivo que exporta tu aplicación o desde una lista pegada. Nada se guarda hasta que lo confirmas.</p>
+    </div>
+  </header>
+
+  <!-- 1. Origen -->
+  <ng-container *ngIf="paso === 'origen'">
+    <label class="soltar" [class.soltar--encima]="arrastrando"
+           (dragover)="$event.preventDefault(); arrastrando = true" (dragleave)="arrastrando = false" (drop)="soltar($event)">
+      <input type="file" accept=".csv,.txt,.dek,text/csv,text/plain" (change)="elegir($event)" class="solo-lector">
+      <span class="soltar__abanico" aria-hidden="true"><i></i><i></i><i></i></span>
+      <strong>Suelta aquí tu archivo o pulsa para elegirlo</strong>
+      <span>CSV o lista de texto. Reconocemos estos formatos:</span>
+      <span class="apps"><span *ngFor="let a of apps">{{ a }}</span></span>
+    </label>
+
+    <div class="o"><span>o pega la lista</span></div>
+
+    <form class="pegado" (ngSubmit)="leerPegado()">
+      <label class="solo-lector" for="texto">Lista de cartas</label>
+      <textarea id="texto" name="texto" class="entrada" rows="8" [(ngModel)]="texto" spellcheck="false"
+                placeholder="4 Lightning Bolt&#10;1 Sol Ring (CMM) 400&#10;2 Counterspell *F*"></textarea>
+      <div class="acciones">
+        <button class="boton" type="submit" [disabled]="!texto.trim()">Revisar la lista</button>
+      </div>
+    </form>
+  </ng-container>
+
+  <!-- 2. Revisar -->
+  <ng-container *ngIf="paso === 'revisar'">
+    <div class="revision" *ngIf="buscando">
+      <div class="barajar" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p>Buscando {{ resueltas.length || '' }} cartas en Scryfall…</p>
+    </div>
+
+    <ng-container *ngIf="!buscando">
+      <div class="resumen-importar">
+        <div class="abanico-muestra" aria-hidden="true">
+          <img *ngFor="let c of muestra; let i = index" [src]="imagen(c)" alt="" [style.--i]="i" [style.--n]="muestra.length">
+        </div>
+        <div>
+          <p class="resumen-importar__origen">{{ origen }}<ng-container *ngIf="nombreArchivo">, {{ nombreArchivo }}</ng-container></p>
+          <p class="resumen-importar__cifra"><strong>{{ totalCartas | number:'1.0-0':'es' }}</strong> {{ totalCartas === 1 ? 'carta lista' : 'cartas listas' }} para guardar</p>
+          <p class="resumen-importar__valor" *ngIf="valor > 0">Unos {{ valor | number:'1.0-0':'es' }} € en Cardmarket</p>
+        </div>
+      </div>
+
+      <section class="aviso-importar aviso-importar--perdidas" *ngIf="perdidas.length">
+        <h2>{{ perdidas.length }} {{ perdidas.length === 1 ? 'línea no se ha encontrado' : 'líneas no se han encontrado' }}</h2>
+        <p>Corrige el nombre en inglés y pulsa Buscar, o quítalas. Las demás se importan igual.</p>
+        <ul>
+          <li *ngFor="let r of perdidas">
+            <input #n class="entrada" [value]="r.entrada.nombre" (keydown.enter)="$event.preventDefault(); reintentar(r, n.value)" [attr.aria-label]="'Nombre de ' + r.entrada.nombre">
+            <button type="button" class="boton boton--fantasma" (click)="reintentar(r, n.value)">Buscar</button>
+            <button type="button" class="quitar" (click)="quitarPerdida(r)" [attr.aria-label]="'Quitar ' + r.entrada.nombre">Quitar</button>
+          </li>
+        </ul>
+      </section>
+
+      <details class="aviso-importar" *ngIf="aproximadas.length">
+        <summary><strong>{{ aproximadas.length }}</strong> sin edición en el archivo: guardamos la impresión que Scryfall da por defecto. Puedes cambiarla en la ficha de cada carta.</summary>
+        <p class="aproximadas">{{ aproximadas.slice(0, 80).map(r => r.carta.name).join(', ') }}<ng-container *ngIf="aproximadas.length > 80"> y {{ aproximadas.length - 80 }} más</ng-container>.</p>
+      </details>
+
+      <form class="destino-importar" (ngSubmit)="importar()">
+        <h2>¿Dónde las guardamos?</h2>
+        <div class="destino-importar__fila">
+          <select class="selector" name="destino" [(ngModel)]="destino" aria-label="Destino">
+            <option value="nuevo">En un álbum nuevo</option>
+            <option *ngFor="let a of albumes" [ngValue]="a.id">{{ a.nombre }}{{ a.tipo === 'deseos' ? ' (deseos)' : a.tipo === 'mazo' ? ' (mazo)' : '' }}</option>
+          </select>
+          <input *ngIf="destino === 'nuevo'" class="entrada" name="nombre" [(ngModel)]="nombreNuevo" placeholder="Nombre del álbum" aria-label="Nombre del álbum nuevo" maxlength="60">
+        </div>
+        <div class="acciones">
+          <button class="boton boton--fantasma" type="button" (click)="volver()">Empezar de nuevo</button>
+          <button class="boton" type="submit" [disabled]="importando || !encontradas.length">
+            {{ importando ? 'Guardando…' : 'Guardar ' + (totalCartas | number:'1.0-0':'es') + ' cartas' }}
+          </button>
+        </div>
+      </form>
+    </ng-container>
+  </ng-container>
+
+  <!-- 3. Hecho -->
+  <div class="hecho" *ngIf="paso === 'hecho'">
+    <div class="abanico-muestra abanico-muestra--grande" aria-hidden="true">
+      <img *ngFor="let c of muestra; let i = index" [src]="imagen(c)" alt="" [style.--i]="i" [style.--n]="muestra.length">
+    </div>
+    <h2>{{ totalCartas | number:'1.0-0':'es' }} cartas en «{{ creado?.nombre }}»</h2>
+    <div class="acciones">
+      <button class="boton" type="button" (click)="abrir()">Ver {{ creado?.tipo === 'mazo' ? 'el mazo' : 'el álbum' }}</button>
+      <button class="boton boton--fantasma" type="button" (click)="otra()">Importar otra</button>
+    </div>
+  </div>
+</section>

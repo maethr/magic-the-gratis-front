@@ -149,6 +149,7 @@ p { margin: 0; text-wrap: pretty; }
 
 .pagina { max-width: 92rem; margin: 0 auto; }
 .pagina--estrecha { max-width: 46rem; }
+.pagina--media { max-width: 58rem; }
 
 .cabecera {
   display: flex;

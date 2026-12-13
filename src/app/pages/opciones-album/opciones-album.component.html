@@ -74,6 +74,17 @@
       </ul>
     </div>
 
+    <div class="ajuste" *ngIf="hayCartas">
+      <div>
+        <h2>Exportar</h2>
+        <p>El CSV lleva edición, número, acabado, estado, idioma y el identificador de Scryfall: Moxfield, ManaBox, Archidekt y Deckbox lo leen tal cual.</p>
+      </div>
+      <div class="ajuste__control">
+        <button class="boton boton--fantasma" type="button" (click)="exportarCsv()">Descargar CSV</button>
+        <button class="boton boton--fantasma" type="button" (click)="exportarTexto()">Descargar lista de texto</button>
+      </div>
+    </div>
+
     <div class="ajuste">
       <div>
         <h2>Imágenes</h2>

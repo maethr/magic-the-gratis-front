@@ -56,6 +56,27 @@ export class ScryfallService {
     return (peticiones.length ? forkJoin(peticiones) : of([])).pipe(map(resultado));
   }
 
+  /**
+   * Resuelve identificadores en el mismo orden: carta o null si Scryfall no la encuentra.
+   * Scryfall devuelve las encontradas en orden y aparte las que no; se emparejan recorriendo ambas.
+   */
+  public resolver(ids: any[]): Observable<(any | null)[]> {
+    const lotes: any[][] = [];
+    for (let i = 0; i < ids.length; i += 75) { lotes.push(ids.slice(i, i + 75)); }
+    if (!lotes.length) { return of([]); }
+    const igual = (a: any, b: any) => Object.keys(a).every(k => String(a[k]).toLowerCase() === String(b[k] ?? '').toLowerCase());
+    return forkJoin(lotes.map(l => this.http.post<any>(this.url + 'cards/collection', { identifiers: l }).pipe(map(r => {
+      const datos = [...r.data]; const fuera = [...(r.not_found ?? [])];
+      return l.map(id => {
+        const i = fuera.findIndex(f => igual(f, id));
+        if (i >= 0) { fuera.splice(i, 1); return null; }
+        const c = datos.shift() ?? null;
+        if (c) { this.cache.set(c.id, c); }
+        return c;
+      });
+    })))).pipe(map(rs => rs.flat()));
+  }
+
   /** Busca por nombre exacto o aproximado (para importar listas). */
   public porNombres(nombres: { name: string; set?: string; collector_number?: string }[]): Observable<{ data: any[]; not_found: any[] }> {
     const lotes: any[][] = [];

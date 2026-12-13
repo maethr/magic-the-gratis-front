@@ -44,6 +44,7 @@ import { SimbolosService } from './core/services/scryfall/simbolos.service';
 import { CartaMiniComponent } from './layout/components/carta-mini/carta-mini.component';
 import { LaminaDirective } from './core/directives/lamina.directive';
 import { EmblemaComponent } from './layout/components/emblema/emblema.component';
+import { ImportarComponent } from './pages/importar/importar.component';
 import { MazoComponent } from './pages/mazo/mazo.component';
 import { AbanicoComponent } from './layout/components/abanico/abanico.component';
 
@@ -69,6 +70,7 @@ const routes: Routes = [
   { path: 'album/:id/page/:page', component: AlbumComponent, canActivate: [sesionGuard] },
   { path: 'album/:id/config', component: OpcionesAlbumComponent, canActivate: [sesionGuard] },
   { path: 'mazo/:id', component: MazoComponent, canActivate: [sesionGuard] },
+  { path: 'importar', component: ImportarComponent, canActivate: [sesionGuard] },
   { path: 'usuarios', component: UsuariosComponent, canActivate: [sesionGuard, adminGuard] },
   { path: 'usuarios/page/:page', component: UsuariosComponent, canActivate: [sesionGuard, adminGuard] },
   { path: 'buscarUsuarios', component: BuscadorUsuariosComponent, canActivate: [sesionGuard, adminGuard] },
@@ -102,6 +104,7 @@ export function initializeApp(simbolosService: SimbolosService, usuarios: Usuari
     BuscadorComponent,
     OpcionesAlbumComponent,
     MazoComponent,
+    ImportarComponent,
 
     PaginadorAlbumesComponent,
     PaginadorAlbumComponent,

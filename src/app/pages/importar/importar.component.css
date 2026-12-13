@@ -1,0 +1,83 @@
+.soltar {
+  position: relative; display: grid; justify-items: center; gap: .6rem; text-align: center; cursor: pointer;
+  padding: clamp(2.5rem, 6vw, 4rem) 1.5rem; border-radius: 1.6rem;
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in oklab, var(--t1) 14%, transparent), transparent 70%), rgb(238 231 215 / .025);
+  outline: 1.5px dashed color-mix(in oklab, var(--pergamino) 22%, transparent); outline-offset: -1.5px;
+  transition: outline-color .3s, background .3s, transform .4s var(--curva);
+}
+.soltar:hover, .soltar:focus-within, .soltar--encima { outline-color: var(--tinte); }
+.soltar--encima { transform: scale(1.01); background-color: rgb(238 231 215 / .05); }
+.soltar strong { font-family: var(--f-titulo); font-weight: 400; font-size: var(--s3); line-height: 1.15; }
+.soltar > span { color: var(--ceniza); }
+.soltar__abanico { position: relative; width: 6rem; height: 5.5rem; margin-bottom: .5rem; }
+.soltar__abanico i {
+  position: absolute; left: 50%; bottom: 0; width: 3.3rem; aspect-ratio: 488 / 680; margin-left: -1.65rem; border-radius: .25rem;
+  background: linear-gradient(160deg, #3b2b1d, #1d140d); box-shadow: inset 0 0 0 2px #120c08, inset 0 0 0 3px rgb(255 255 255 / .1), 0 .6rem 1rem -.4rem rgb(0 0 0 / .8);
+  transform-origin: 50% 120%; transition: transform .6s var(--curva);
+}
+.soltar__abanico i:nth-child(1) { transform: rotate(-14deg); }
+.soltar__abanico i:nth-child(3) { transform: rotate(14deg); }
+.soltar:hover .soltar__abanico i:nth-child(1), .soltar--encima .soltar__abanico i:nth-child(1) { transform: rotate(-24deg); }
+.soltar:hover .soltar__abanico i:nth-child(3), .soltar--encima .soltar__abanico i:nth-child(3) { transform: rotate(24deg); }
+.soltar:hover .soltar__abanico i:nth-child(2), .soltar--encima .soltar__abanico i:nth-child(2) { transform: translateY(-.5rem); }
+.apps { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-top: .4rem; }
+.apps span { padding: .25rem .75rem; border-radius: 999px; font-size: var(--s-1); color: var(--pergamino); box-shadow: inset 0 0 0 1px var(--linea); }
+
+.o { display: flex; align-items: center; gap: 1rem; margin: 2rem 0; color: var(--ceniza); }
+.o::before, .o::after { content: ''; flex: 1; height: 1px; background: var(--linea); }
+.pegado { display: grid; gap: 1rem; }
+.pegado textarea { width: 100%; resize: vertical; font: inherit; line-height: 1.55; }
+.pegado .acciones { justify-content: flex-end; }
+
+/* Buscando */
+.revision { display: grid; justify-items: center; gap: 1.5rem; padding: 4rem 0; color: var(--ceniza); }
+.barajar { position: relative; width: 4rem; height: 5.6rem; }
+.barajar i { position: absolute; inset: 0; border-radius: .3rem; background: linear-gradient(160deg, #3b2b1d, #1d140d); box-shadow: inset 0 0 0 2px #120c08, 0 .6rem 1rem -.4rem rgb(0 0 0 / .8); animation: barajar 1.2s var(--curva) infinite; }
+.barajar i:nth-child(2) { animation-delay: .4s; }
+.barajar i:nth-child(3) { animation-delay: .8s; }
+@keyframes barajar { 0%, 100% { transform: none; } 30% { transform: translateX(2.4rem) rotate(10deg); z-index: 2; } 60% { transform: none; z-index: 3; } }
+
+/* Resumen */
+.resumen-importar { display: grid; grid-template-columns: minmax(12rem, 18rem) 1fr; gap: 2rem; align-items: center; margin: 0 0 2rem; }
+.resumen-importar__origen { color: var(--ceniza); margin: 0; }
+.resumen-importar__cifra { margin: .3rem 0; font-size: var(--s1); color: var(--ceniza); }
+.resumen-importar__cifra strong { display: block; font-family: var(--f-titulo); font-weight: 400; font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1; color: var(--pergamino); }
+.resumen-importar__valor { margin: 0; color: var(--pergamino); }
+.abanico-muestra { position: relative; height: 11rem; }
+.abanico-muestra img {
+  position: absolute; left: 50%; bottom: 0; width: 6.2rem; margin-left: -3.1rem; border-radius: .3rem;
+  box-shadow: 0 .8rem 1.4rem -.6rem rgb(0 0 0 / .9);
+  transform-origin: 50% 160%; transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 7deg));
+  animation: abrir-abanico .9s var(--curva) backwards; animation-delay: calc(var(--i) * 40ms);
+}
+@keyframes abrir-abanico { from { transform: rotate(0); opacity: 0; } }
+.abanico-muestra--grande { height: 15rem; margin: 0 auto 1rem; width: 100%; }
+.abanico-muestra--grande img { width: 8.5rem; margin-left: -4.25rem; }
+
+.aviso-importar { margin: 0 0 1.5rem; padding: 1.2rem 1.4rem; border-radius: 1rem; background: rgb(238 231 215 / .03); box-shadow: inset 0 0 0 1px var(--linea); }
+.aviso-importar h2 { font-size: var(--s1); margin: 0 0 .3rem; }
+.aviso-importar p { color: var(--ceniza); margin: 0; }
+.aviso-importar--perdidas { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mana-w) 40%, var(--linea)); }
+.aviso-importar ul { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.aviso-importar li { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.aviso-importar li .entrada { flex: 1 1 14rem; }
+.quitar { all: unset; cursor: pointer; color: var(--ceniza); padding: .5rem .7rem; border-radius: .6rem; }
+.quitar:hover, .quitar:focus-visible { color: var(--pergamino); background: rgb(238 231 215 / .06); }
+.aviso-importar summary { cursor: pointer; color: var(--ceniza); }
+.aviso-importar summary strong { color: var(--pergamino); }
+.aproximadas { margin-top: .8rem !important; line-height: 1.6; font-size: var(--s-1); }
+
+.destino-importar { display: grid; gap: 1rem; padding: 1.5rem 0 0; border-top: 1px solid var(--linea); }
+.destino-importar h2 { font-size: var(--s2); margin: 0; }
+.destino-importar__fila { display: flex; flex-wrap: wrap; gap: .75rem; }
+.destino-importar__fila > * { flex: 1 1 14rem; }
+.destino-importar .acciones { justify-content: flex-end; }
+
+.hecho { display: grid; justify-items: center; text-align: center; gap: 1rem; padding: 2rem 0; }
+.hecho h2 { font-size: var(--s3); }
+
+@media (max-width: 700px) {
+  .resumen-importar { grid-template-columns: 1fr; text-align: center; }
+  .abanico-muestra img { width: 5rem; margin-left: -2.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .barajar i, .abanico-muestra img { animation: none; } }
