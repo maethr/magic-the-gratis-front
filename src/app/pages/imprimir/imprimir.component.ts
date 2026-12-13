@@ -1,3 +1,5 @@
+import { forkJoin, of } from 'rxjs';
+import { ArchidektService } from 'src/app/core/services/data/archidekt.service';
 import { PreferenciasService } from 'src/app/core/services/local/preferencias.service';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -54,13 +56,15 @@ export class ImprimirComponent implements OnInit {
 
   readonly separaciones = [{ v: 0, es: 'Juntas' }, { v: 0.2, es: '0,2 mm' }, { v: 1, es: '1 mm' }, { v: 3, es: '3 mm' }];
 
+  /** Si se imprime un mazo popular: su id y si solo lo que falta. */
+  private popular: { aid: string; faltan: boolean } | null = null;
   hojas: Pieza[][] = [];
   /** Para cada hoja, si es de dorsos (se pinta en espejo). */
   esDorso: boolean[] = [];
   preparando = false;
   total = 0;
 
-  constructor(private aviso: AvisoService, private preferencias: PreferenciasService, private ruta: ActivatedRoute, private copias: CopiasService, private scryfall: ScryfallService) { }
+  constructor(private aviso: AvisoService, private preferencias: PreferenciasService, private ruta: ActivatedRoute, private copias: CopiasService, private scryfall: ScryfallService, private archidekt: ArchidektService) { }
 
   ngOnInit(): void {
     this.papel = this.preferencias.valor.papel;
@@ -76,6 +80,8 @@ export class ImprimirComponent implements OnInit {
       });
       return;
     }
+    const aid = this.ruta.snapshot.paramMap.get('aid');
+    if (aid) { this.cargarPopular(aid, this.ruta.snapshot.queryParamMap.get('faltan') === '1'); return; }
     const id = +this.ruta.snapshot.paramMap.get('id')!;
     this.copias.album(id).subscribe(a => {
       this.titulo = a.nombre; this.volver = [a.tipo === 'mazo' ? '/mazo' : '/album', a.id];
@@ -87,6 +93,29 @@ export class ImprimirComponent implements OnInit {
         this.banquillo = false;
         this.cargando = false; this.componer();
       }));
+    });
+  }
+
+  /** Un mazo popular de Archidekt; con «faltan», solo las copias que no tienes en tus álbumes. */
+  private cargarPopular(aid: string, faltan: boolean): void {
+    this.popular = { aid, faltan };
+    forkJoin([this.archidekt.mazo(aid), faltan ? this.copias.todas() : of([]), faltan ? this.copias.albumes() : of([])]).subscribe({
+      next: ([m, , albumes]) => {
+        this.titulo = faltan ? `${m.nombre}: lo que te falta` : m.nombre;
+        this.volver = ['/mazos-populares', m.id];
+        const cuantas = m.cartas.map(c => ({ c, n: faltan ? Math.max(0, c.cantidad - this.copias.cuantasDeOracle(c.oracleId, albumes)) : c.cantidad })).filter(x => x.n > 0);
+        this.scryfall.porNombres(cuantas.map(x => ({ id: x.c.scryfallId })) as any).subscribe(r => {
+          const porId = new Map(r.data.map((c: any) => [c.id, c]));
+          const orden = ['comandante', 'principal', 'banquillo'];
+          this.todas = cuantas.filter(x => porId.has(x.c.scryfallId))
+            .sort((a, b) => orden.indexOf(a.c.zona) - orden.indexOf(b.c.zona))
+            .flatMap(x => Array.from({ length: x.n }, () => this.piezas(porId.get(x.c.scryfallId), x.c.zona)).flat());
+          this.idsFichas = new Set(r.data.flatMap((c: any) => (c.all_parts ?? []).filter((x: any) => x.component === 'token').map((x: any) => x.id)));
+          this.banquillo = false;
+          this.cargando = false; this.componer();
+        });
+      },
+      error: () => { this.cargando = false; this.aviso.mostrar('No se ha podido cargar el mazo de Archidekt.'); }
     });
   }
 
@@ -154,6 +183,7 @@ export class ImprimirComponent implements OnInit {
 
   /** Recalcula las imágenes cuando cambia la calidad. */
   cambiarCalidad(): void {
+    if (this.popular) { this.cargando = true; this.cargarPopular(this.popular.aid, this.popular.faltan); return; }
     if (!this.unaCarta) {
       const id = +this.ruta.snapshot.paramMap.get('id')!;
       this.cargando = true;

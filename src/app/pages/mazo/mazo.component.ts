@@ -260,6 +260,30 @@ export class MazoComponent implements OnInit {
   }
 
   /** Pasa una sola copia a otra zona (p. ej. 1 de 4 al banquillo). */
+  // Notas por carta (se guardan en la primera línea de la fila)
+  notaEditando: Fila | null = null;
+  /** En móvil, la fila con los mandos (− + zona) a la vista. */
+  abierta: Fila | null = null;
+  notaTexto = '';
+  notaDe(f: Fila): string { return f.lineas.find(l => l.copia.nota)?.copia.nota ?? ''; }
+  editarNota(f: Fila): void { this.notaEditando = f; this.notaTexto = this.notaDe(f); }
+  guardarNota(f: Fila, texto: string): void {
+    if (this.notaEditando !== f) { return; }
+    this.notaEditando = null;
+    const nota = texto.trim().slice(0, 140);
+    if (nota === this.notaDe(f)) { return; }
+    const conNota = f.lineas.filter(l => l.copia.nota);
+    const l = f.lineas[0];
+    // Una sola nota por fila: se quita de las otras líneas si la tenían
+    conNota.filter(x => x !== l).forEach(x => { x.copia.nota = null; this.copias.editar(x.copia.id, { nota: '' }).subscribe(); });
+    const antes = l.copia.nota ?? '';
+    l.copia.nota = nota || null;
+    this.copias.editar(l.copia.id, { nota }).subscribe({
+      next: () => this.aviso.mostrar(nota ? `Nota guardada en ${f.nombre}` : `Nota quitada de ${f.nombre}`),
+      error: () => { l.copia.nota = antes || null; this.aviso.mostrar('No se ha podido guardar la nota.'); }
+    });
+  }
+
   moverUna(f: Fila, zona: Zona): void {
     const l = f.lineas[f.lineas.length - 1];
     const op = l.copia.cantidad > 1 ? this.copias.editar(l.copia.id, { zona, separar: 1 } as any) : this.copias.editar(l.copia.id, { zona });

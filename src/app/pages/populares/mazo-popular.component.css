@@ -38,3 +38,20 @@
   .detalle-pop__cuerpo { grid-template-columns: 1fr; }
   .detalle-pop__lado { position: static; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
 }
+
+/* Lo que ya tienes de este mazo */
+.tengo { margin: 1.25rem 0 0; max-width: 34rem; display: grid; gap: .55rem; }
+.tengo__texto { margin: 0; color: var(--ceniza); }
+.tengo__texto b { color: var(--pergamino); font-weight: 600; }
+.tengo__barra { display: block; height: 4px; border-radius: 4px; background: rgb(238 231 215 / .12); overflow: hidden; }
+.tengo__barra span { display: block; height: 100%; background: var(--tinte); transition: width .8s var(--curva); }
+.tengo__acciones { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; font-size: var(--s-1); }
+.tengo__filtro { display: inline-flex; gap: .45rem; align-items: center; color: var(--ceniza); cursor: pointer; }
+.tengo__filtro input { accent-color: var(--tinte); width: 1rem; height: 1rem; }
+.tengo__imprimir { color: var(--pergamino); text-underline-offset: .2em; }
+.grupo__cartas a { position: relative; }
+.grupo__tengo { position: absolute; top: .35rem; left: .35rem; width: 1.35rem; height: 1.35rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--tinte); color: var(--eter); box-shadow: 0 1px 4px rgb(0 0 0 / .5); }
+.grupo__tengo svg { width: .85rem; height: .85rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.grupo__parte { position: absolute; top: .35rem; left: .35rem; padding: .1rem .4rem; border-radius: 999px; font-size: .7rem; font-variant-numeric: tabular-nums;
+  background: rgb(23 19 43 / .85); color: var(--pergamino); box-shadow: inset 0 0 0 1px var(--tinte); }

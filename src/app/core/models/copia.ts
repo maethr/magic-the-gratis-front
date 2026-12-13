@@ -15,6 +15,8 @@ export interface Copia {
   zona: Zona;
   nombre?: string;
   oracleId?: string;
+  /** Nota corta en el mazo («entra por Atraxa»). */
+  nota?: string | null;
   fechaAlta?: string;
 }
 

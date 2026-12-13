@@ -37,6 +37,27 @@ export class InicioComponent implements OnInit, OnDestroy {
   edicion: Edicion | null = null;
   novedades: any[] = [];
   cotizadas: any[] = [];
+  readonly formatosCaras = [
+    { clave: 'standard', nombre: 'Standard' }, { clave: 'pioneer', nombre: 'Pioneer' }, { clave: 'modern', nombre: 'Modern' },
+    { clave: 'commander', nombre: 'Commander' }, { clave: 'pauper', nombre: 'Pauper' }, { clave: 'legacy', nombre: 'Legacy' },
+  ];
+  formatoCaras = this.formatosCaras.find(f => f.clave === localStorage.getItem('magic.inicio.caras')) ?? this.formatosCaras[0];
+  private carasPorFormato = new Map<string, any[]>();
+
+  /** Cambia el formato de las más cotizadas; cada formato se pide una vez. */
+  elegirCaras(f: { clave: string; nombre: string }, riel?: HTMLElement): void {
+    this.formatoCaras = f;
+    localStorage.setItem('magic.inicio.caras', f.clave);
+    riel?.scrollTo({ left: 0 });
+    const guardadas = this.carasPorFormato.get(f.clave);
+    if (guardadas) { this.cotizadas = guardadas; return; }
+    this.cotizadas = [];
+    this.buscarCartas(`f:${f.clave} ${SIN_RAREZAS}`, 'eur').subscribe(c => {
+      const caras = c.filter(x => x.prices?.eur).slice(0, 12);
+      this.carasPorFormato.set(f.clave, caras);
+      if (this.formatoCaras === f) { this.cotizadas = caras; }
+    });
+  }
 
   readonly ejemplos = ['Sheoldred', 'Dragones legendarios', 'Contrahechizos baratos', 'Tierras dobles'];
   private readonly consultas: Record<string, string> = {
@@ -86,7 +107,7 @@ export class InicioComponent implements OnInit, OnDestroy {
     this.archidekt.mazos(3).subscribe({ next: r => this.populares = r.mazos.filter(m => m.imagen).slice(0, 12), error: () => { /* sin franja */ } });
     this.cargarDelDia();
     this.cargarNovedades();
-    this.buscarCartas(`f:standard ${SIN_RAREZAS}`, 'eur').subscribe(c => this.cotizadas = c.filter(x => x.prices?.eur).slice(0, 12));
+    this.elegirCaras(this.formatoCaras);
   }
 
   buscar(q = this.busquedaCartas.trim()): void {

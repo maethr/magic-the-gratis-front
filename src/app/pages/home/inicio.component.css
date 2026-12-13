@@ -226,3 +226,5 @@
 .mazo-riel:hover img, .mazo-riel:focus-visible img { transform: translateY(-4px); }
 .mazo-riel:focus-visible { outline: 2px solid var(--tinte); outline-offset: 4px; border-radius: .9rem; }
 @media (max-width: 560px) { .riel--mazos { grid-auto-columns: 12rem; } }
+
+.segmentos--franja { margin: 0 0 1.25rem; overflow-x: auto; max-width: 100%; scrollbar-width: none; }

@@ -78,9 +78,10 @@
 .grupo h3 { font-size: var(--s1); margin: 0 0 .4rem; display: flex; gap: .5rem; align-items: baseline; padding-bottom: .4rem; border-bottom: 1px solid var(--linea); }
 .grupo ul { list-style: none; margin: 0; padding: 0; }
 
-.fila { position: relative; display: flex; align-items: center; gap: .6rem; padding: .35rem .5rem; margin: 0 -.5rem; border-radius: .6rem; min-height: 2.4rem; }
+.fila { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .35rem .5rem; margin: 0 -.5rem; border-radius: .6rem; min-height: 2.4rem; }
 .fila:hover, .fila:focus-within { background: rgb(238 231 215 / .045); }
-.fila__n { width: 1.4rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--ceniza); flex: none; }
+.fila__n { all: unset; width: 1.4rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--ceniza); flex: none; cursor: default; border-radius: .3rem; }
+.fila__n:focus-visible { outline: 2px solid var(--tinte); }
 .fila__nombre { flex: 1; min-width: 0; color: var(--pergamino); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fila__nombre:hover { text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--linea); }
 .fila__coste { flex: none; display: inline-flex; gap: 1px; }
@@ -104,7 +105,7 @@
   .fila__coste { display: none; }
 }
 @media (max-width: 860px) {
-  .mazo__cuerpo { grid-template-columns: 1fr; }
+  .mazo__cuerpo { grid-template-columns: minmax(0, 1fr); }
   .visor { position: static; grid-template-columns: 8rem 1fr; align-items: start; }
   .visor__enlace { display: none; }
   .estad { padding: 0; }
@@ -228,3 +229,28 @@
 .mano-prueba__cartas li { width: clamp(6.5rem, 12vw, 9rem); animation: robar .45s var(--curva) both; animation-delay: calc(var(--i) * 40ms); }
 .mano-prueba__cartas img { width: 100%; height: auto; border-radius: 4.5% / 3.2%; display: block; box-shadow: 0 .6rem 1.2rem -.6rem rgb(0 0 0 / .8); }
 @keyframes robar { from { transform: translateY(1.5rem) rotate(-3deg); opacity: 0; } }
+
+/* Notas por carta */
+.fila__nota-boton { all: unset; cursor: pointer; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: .4rem; color: var(--ceniza); opacity: 0; transition: opacity .2s; }
+.fila:hover .fila__nota-boton, .fila:focus-within .fila__nota-boton, .fila__nota-boton--con { opacity: 1; }
+.fila__nota-boton--con { color: var(--tinte); }
+.fila__nota-boton:focus-visible { outline: 2px solid var(--tinte); }
+.fila__nota-boton svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.fila__nota, .fila__nota-form { flex-basis: 100%; margin: -.15rem 0 .15rem 2rem; }
+.fila__nota { font-style: italic; color: var(--ceniza); font-size: var(--s-1); line-height: 1.4; }
+.fila__nota-entrada { width: 100%; box-sizing: border-box; background: rgb(238 231 215 / .06); border: 0; border-bottom: 1px solid var(--tinte); color: var(--pergamino);
+  font: italic var(--s-1) var(--f-texto); padding: .35rem .5rem; border-radius: .3rem .3rem 0 0; outline: none; }
+@media (hover: none) { .fila__nota-boton { opacity: 1; } }
+
+/* Móvil: la fila cabe en una línea; los mandos salen al tocar el número */
+@media (max-width: 640px) {
+  .contador__fila { flex-wrap: wrap; row-gap: .5rem; }
+  .contador__estado { flex-basis: 9rem; }
+  .contador__ver { margin-left: auto; }
+  .fila { gap: .4rem; }
+  .fila__n { cursor: pointer; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; text-align: center; background: rgb(238 231 215 / .06); border-radius: 50%; }
+  .fila__mandos, .fila:hover .fila__mandos, .fila:focus-within .fila__mandos { display: none; }
+  .fila--abierta .fila__mandos, .fila--abierta:hover .fila__mandos { display: flex; flex-basis: 100%; justify-content: flex-end; gap: .5rem; padding: .25rem 0 .1rem; }
+  .fila__mandos button { width: 2.4rem; height: 2.4rem; background: rgb(238 231 215 / .06); }
+  .fila__coste, .fila:hover .fila__coste { display: inline-flex; }
+}

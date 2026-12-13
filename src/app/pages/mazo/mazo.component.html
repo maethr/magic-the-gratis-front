@@ -127,9 +127,10 @@
             <div class="grupo" *ngFor="let g of v.grupos; trackBy: porGrupo">
               <h3 *ngIf="g.grupo">{{ g.grupo }} <span>{{ g.n }}</span></h3>
               <ul>
-                <li *ngFor="let fila of g.filas; trackBy: porNombre" class="fila" [class.fila--problema]="fila.problema"
+                <li *ngFor="let fila of g.filas; trackBy: porNombre" class="fila" [class.fila--problema]="fila.problema" [class.fila--abierta]="abierta === fila"
                     (pointerenter)="ver(fila.carta)" (focusin)="ver(fila.carta)">
-                  <span class="fila__n">{{ fila.cantidad }}</span>
+                  <button type="button" class="fila__n" (click)="abierta = abierta === fila ? null : fila" [attr.aria-expanded]="abierta === fila"
+                          [attr.aria-label]="fila.cantidad + ' copias de ' + fila.nombre + '. Mostrar u ocultar cantidad y zona'">{{ fila.cantidad }}</button>
                   <a class="fila__nombre" [routerLink]="['/carta', fila.carta.id, fila.lineas[0].copia.id]">{{ fila.nombre }}</a>
                   <span class="fila__tengo" *ngIf="fila.tienes >= fila.cantidad" title="La tienes en tu colección" aria-label="La tienes"></span>
                   <span class="fila__falta" *ngIf="fila.tienes < fila.cantidad" [title]="fila.tienes ? 'Tienes ' + fila.tienes + ', faltan ' + (fila.cantidad - fila.tienes) : 'No la tienes en tu colección'" [attr.aria-label]="fila.tienes ? 'Faltan ' + (fila.cantidad - fila.tienes) : 'No la tienes'"></span>
@@ -138,6 +139,10 @@
                           [title]="fila.artes > 1 ? fila.artes + ' ilustraciones distintas' : 'Cambiar la ilustración'" [attr.aria-label]="'Ilustraciones de ' + fila.nombre">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="13" height="15" rx="1.5"/><path d="M7.5 3h11a2 2 0 0 1 2 2v13"/><path d="m6 17 3.5-4 2.5 3 1.5-1.5L15 17"/></svg>
                     <span *ngIf="fila.artes > 1">{{ fila.artes }}</span>
+                  </button>
+                  <button type="button" class="fila__nota-boton" (click)="editarNota(fila)" [class.fila__nota-boton--con]="notaDe(fila)"
+                          [title]="notaDe(fila) ? 'Cambiar la nota' : 'Añadir una nota'" [attr.aria-label]="(notaDe(fila) ? 'Cambiar la nota de ' : 'Añadir una nota a ') + fila.nombre">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5h4l10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="m14.5 8 3 3"/></svg>
                   </button>
                   <span class="fila__mandos">
                     <button type="button" (click)="sumar(fila, -1)" [attr.aria-label]="'Una ' + fila.nombre + ' menos'">−</button>
@@ -152,6 +157,12 @@
                       </ng-container>
                     </select>
                   </span>
+                  <form *ngIf="notaEditando === fila" class="fila__nota-form" (ngSubmit)="guardarNota(fila, notaTexto)">
+                    <label class="solo-lector" [for]="'nota-' + fila.lineas[0].copia.id">Nota sobre {{ fila.nombre }}</label>
+                    <input class="fila__nota-entrada" [id]="'nota-' + fila.lineas[0].copia.id" name="nota" [(ngModel)]="notaTexto" maxlength="140" autocomplete="off"
+                           placeholder="Por qué está, qué cambiar…" (keydown.escape)="notaEditando = null" (blur)="guardarNota(fila, notaTexto)" appAutofoco>
+                  </form>
+                  <p class="fila__nota" *ngIf="notaDe(fila) && notaEditando !== fila">{{ notaDe(fila) }}</p>
                 </li>
               </ul>
             </div>

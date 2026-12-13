@@ -59,6 +59,12 @@ export class CopiasService {
     return (this.indice.get(scryfallId) ?? []).filter(c => !mazos.has(c.albumId)).reduce((n, c) => n + c.cantidad, 0);
   }
 
+  /** Cuántas copias tiene de una carta en cualquier impresión (solo en álbumes, no en mazos). */
+  cuantasDeOracle(oracleId: string, albumes?: AlbumInfo[]): number {
+    const mazos = new Set((albumes ?? []).filter(a => a.tipo !== 'album').map(a => a.id));
+    return (this.indiceOracle.get(oracleId) ?? []).filter(c => !mazos.has(c.albumId)).reduce((n, c) => n + c.cantidad, 0);
+  }
+
   copiasDeAlbum(id: number): Observable<Copia[]> {
     return this.http.get<Copia[]>(`${this.url}/album/${id}/copias`);
   }

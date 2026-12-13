@@ -5,6 +5,7 @@ import { CopiasService } from 'src/app/core/services/data/copias.service';
 import { UsuarioService } from 'src/app/core/services/data/usuario.service';
 import { AvisoService } from 'src/app/core/services/local/aviso.service';
 import { Zona } from 'src/app/core/models/copia';
+import { forkJoin } from 'rxjs';
 
 interface Grupo { titulo: string; cartas: CartaPopular[]; total: number; }
 
@@ -40,9 +41,26 @@ export class MazoPopularComponent implements OnInit {
 
   get formatoNombre(): string { return FORMATOS_ARCHIDEKT.find(f => f.id === this.mazo?.formato)?.nombre ?? 'Otro formato'; }
 
+  /** Con sesión: cuántas copias de cada carta tienes ya en tus álbumes (en cualquier impresión). */
+  tienes = new Map<CartaPopular, number>();
+  tengo = 0;
+  faltan = 0;
+  soloFaltan = false;
+  tieneDe(c: CartaPopular): number { return Math.min(c.cantidad, this.tienes.get(c) ?? 0); }
+
   ngOnInit(): void {
     this.archidekt.mazo(this.ruta.snapshot.paramMap.get('id')!).subscribe({
-      next: m => { this.mazo = m; this.ordenar(m); document.title = `${m.nombre} · Mazos populares`; },
+      next: m => {
+        this.mazo = m; this.ordenar(m); document.title = `${m.nombre} · Mazos populares`;
+        if (this.usuarios.logueado) {
+          forkJoin([this.copias.todas(), this.copias.albumes()]).subscribe(([, albumes]) => {
+            for (const c of m.cartas) { this.tienes.set(c, this.copias.cuantasDeOracle(c.oracleId, albumes)); }
+            const cuentan = m.cartas.filter(c => c.zona !== 'banquillo');
+            this.tengo = cuentan.reduce((n, c) => n + this.tieneDe(c), 0);
+            this.faltan = this.total - this.tengo;
+          });
+        }
+      },
       error: () => this.error = true
     });
   }
