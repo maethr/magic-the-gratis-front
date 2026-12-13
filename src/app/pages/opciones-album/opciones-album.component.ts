@@ -85,6 +85,16 @@ export class OpcionesAlbumComponent implements OnInit {
   exportarCsv(): void { descargar(this.archivo + '.csv', aCsv(this.lineas)); }
   exportarTexto(): void { descargar(this.archivo + '.txt', aTexto(this.lineas), 'text/plain'); }
 
+  get enlacePublico(): string { return this.album?.enlace ? `${location.origin}/p/${this.album.enlace}` : ''; }
+
+  compartir(si: boolean): void {
+    this.guardar({ publico: si }, si ? 'Enlace activado: quien lo tenga puede verlo' : 'Ya no se comparte');
+  }
+
+  copiarEnlace(): void {
+    navigator.clipboard.writeText(this.enlacePublico).then(() => this.aviso.mostrar('Enlace copiado'));
+  }
+
   borrar(): void {
     const n = this.album?.numCartas ?? 0;
     Swal.fire({

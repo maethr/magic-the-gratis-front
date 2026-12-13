@@ -1,0 +1,36 @@
+:host { display: block; position: relative; }
+.portada-publica {
+  position: absolute; inset: 0 0 auto 0; height: 34rem; z-index: -1; pointer-events: none;
+  background-size: cover; background-position: center 30%; opacity: .35; filter: saturate(1.1) blur(1px);
+  mask-image: radial-gradient(ellipse 65% 100% at 50% 0%, #000 25%, transparent 80%);
+}
+.compartido { color: var(--ceniza); margin: 0 0 .5rem; }
+.compartido strong { color: var(--pergamino); font-weight: 600; }
+.resumen-publico { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.3rem; margin: .9rem 0 0; color: var(--ceniza); }
+.resumen-publico strong { color: var(--pergamino); font-family: var(--f-titulo); font-weight: 400; font-size: var(--s2); margin-right: .2rem; }
+.formato { padding: .25rem .8rem; border-radius: 999px; background: var(--pergamino); color: var(--eter); font-size: var(--s-1); }
+.sello-legal { padding: .25rem .8rem; border-radius: 999px; font-size: var(--s-1); color: var(--pergamino);
+  background: color-mix(in oklab, var(--mana-g) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mana-g) 55%, transparent); }
+.sello-legal--no { background: color-mix(in oklab, var(--mana-w) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mana-w) 45%, transparent); }
+
+.mazo-publico { display: grid; grid-template-columns: minmax(13rem, 18rem) 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+.visor { position: sticky; top: 2rem; }
+.visor__carta { border-radius: var(--radio-carta); overflow: hidden; aspect-ratio: 488 / 680; box-shadow: 0 2rem 3rem -1.5rem rgb(0 0 0 / .9), 0 0 4rem -2rem var(--t1); }
+.visor__carta img { width: 100%; height: 100%; display: block; }
+.columnas { columns: 2 17rem; column-gap: 2.5rem; }
+.grupo, .zona { break-inside: avoid; margin: 0 0 1.6rem; }
+.grupo h2, .zona h2 { font-size: var(--s1); margin: 0 0 .4rem; padding-bottom: .4rem; border-bottom: 1px solid var(--linea); display: flex; gap: .5rem; align-items: baseline; }
+.grupo h2 span { font-family: var(--f-texto); font-size: var(--s0); color: var(--ceniza); }
+.grupo ul, .zona ul { list-style: none; margin: 0; padding: 0; }
+.fila { display: flex; align-items: center; gap: .6rem; padding: .3rem .5rem; margin: 0 -.5rem; border-radius: .6rem; }
+.fila:hover { background: rgb(238 231 215 / .045); }
+.fila__n { width: 1.4rem; text-align: right; color: var(--ceniza); font-variant-numeric: tabular-nums; }
+.fila a { flex: 1; min-width: 0; color: var(--pergamino); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila__coste { display: inline-flex; gap: 1px; }
+
+.invitacion-publica { margin: 4rem 0 0; padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 1.5rem; text-align: center; display: grid; justify-items: center; gap: .6rem;
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in oklab, var(--t1) 18%, transparent), transparent 70%), rgb(238 231 215 / .03); box-shadow: inset 0 0 0 1px var(--linea); }
+.invitacion-publica h2 { font-size: var(--s3); margin: 0; }
+.invitacion-publica p { color: var(--ceniza); margin: 0 0 .6rem; }
+.cargando { color: var(--ceniza); }
+@media (max-width: 760px) { .mazo-publico { grid-template-columns: 1fr; } .visor { position: static; max-width: 14rem; } }

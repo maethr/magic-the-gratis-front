@@ -1,0 +1,80 @@
+<section class="pagina">
+  <header class="cabecera">
+    <div>
+      <a class="miga" routerLink="/coleccion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        Tu colección
+      </a>
+      <h1 class="cabecera__titulo">Progreso</h1>
+      <p class="cabecera__sub">Cuenta lo que tienes en tus álbumes; mazos y listas de deseos se quedan fuera.</p>
+    </div>
+  </header>
+
+  <p class="cargando" *ngIf="cargando">Contando cartas…</p>
+
+  <ng-container *ngIf="!cargando">
+    <div class="vacio" *ngIf="!cartas">
+      <h2>Aún no hay nada que contar</h2>
+      <p>Guarda cartas en un álbum o trae tu colección desde otra aplicación.</p>
+      <div class="acciones"><a class="boton" routerLink="/importar">Importar</a><a class="boton boton--fantasma" routerLink="/buscar">Buscar cartas</a></div>
+    </div>
+
+    <ng-container *ngIf="cartas">
+      <dl class="cifras">
+        <div><dt>Cartas</dt><dd>{{ cartas | number:'1.0-0':'es' }}</dd></div>
+        <div><dt>Distintas</dt><dd>{{ distintas | number:'1.0-0':'es' }}</dd></div>
+        <div><dt>Ediciones</dt><dd>{{ ediciones.length }}</dd></div>
+        <div><dt>Valor en Cardmarket</dt><dd>{{ valor | number:'1.0-0':'es' }} €</dd></div>
+      </dl>
+
+      <div class="espectro" aria-label="Reparto por color">
+        <span *ngFor="let c of colores" [attr.data-c]="c.c" [style.flex]="c.n" [attr.title]="nombreColor(c.c) + ': ' + c.n"></span>
+      </div>
+      <ul class="espectro__leyenda">
+        <li *ngFor="let c of colores" [attr.data-c]="c.c">{{ nombreColor(c.c) }} <span>{{ c.n / coloresTotal * 100 | number:'1.0-0' }} %</span></li>
+      </ul>
+
+      <section class="bloque">
+        <h2>Ediciones</h2>
+        <p class="bloque__sub">Cuántas cartas distintas de cada edición tienes, sobre las que trae impresas.</p>
+        <ul class="ediciones">
+          <li *ngFor="let e of edicionesVisibles">
+            <a [routerLink]="['/buscar', 'cards', 'e:' + e.code]" class="edicion">
+              <img *ngIf="e.icono" [src]="e.icono" alt="" class="edicion__icono" width="28" height="28">
+              <span class="edicion__nombre">{{ e.nombre }}</span>
+              <span class="edicion__cuenta">{{ e.tengo }} / {{ e.total }}</span>
+              <span class="edicion__barra" [attr.aria-label]="porcentaje(e) + ' %'"><i [style.width.%]="porcentaje(e)" [class.completa]="e.tengo >= e.total"></i></span>
+            </a>
+          </li>
+        </ul>
+        <button *ngIf="ediciones.length > 12" type="button" class="boton boton--fantasma" (click)="verTodas = !verTodas">
+          {{ verTodas ? 'Ver menos' : 'Ver las ' + ediciones.length + ' ediciones' }}
+        </button>
+      </section>
+
+      <section class="bloque" *ngIf="valiosas.length">
+        <h2>Las más valiosas</h2>
+        <ol class="valiosas">
+          <li *ngFor="let v of valiosas; let i = index">
+            <a [routerLink]="['/carta', v.carta.id, v.copia.id]" class="valiosa">
+              <img [src]="imagen(v.carta)" [alt]="v.carta.name" loading="lazy" width="488" height="680">
+              <span class="valiosa__precio">{{ v.precio | number:'1.2-2':'es' }} €<small *ngIf="v.copia.acabado !== 'normal'"> foil</small></span>
+            </a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="bloque">
+        <h2>Para cambiar</h2>
+        <p class="bloque__sub">Lo que pasa de cuatro copias, un juego completo. Las tierras básicas no cuentan.</p>
+        <p class="nada" *ngIf="!sobrantes.length">No te sobra nada: ninguna carta pasa de cuatro copias.</p>
+        <ul class="sobrantes" *ngIf="sobrantes.length">
+          <li *ngFor="let s of sobrantes">
+            <a [routerLink]="['/carta', s.carta.id]">{{ s.carta.name }}</a>
+            <span>te sobran <strong>{{ s.sobran }}</strong> de {{ s.tienes }}</span>
+          </li>
+        </ul>
+      </section>
+    </ng-container>
+  </ng-container>
+</section>

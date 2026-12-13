@@ -1,0 +1,73 @@
+<div class="portada-publica" *ngIf="arte" [style.background-image]="'url(' + arte + ')'" aria-hidden="true"></div>
+
+<section class="pagina" *ngIf="datos; else espera">
+  <header class="cabecera">
+    <div>
+      <p class="compartido">Compartido por <strong>{{ datos.usuario }}</strong></p>
+      <h1 class="cabecera__titulo">{{ datos.nombre }}</h1>
+      <p class="resumen-publico">
+        <span *ngIf="esMazo" class="formato">{{ f.nombre }}</span>
+        <span><strong>{{ cartas }}</strong> {{ cartas === 1 ? 'carta' : 'cartas' }}</span>
+        <span *ngIf="valor > 0"><strong>{{ valor | number:'1.0-0':'es' }} €</strong> en Cardmarket</span>
+        <span *ngIf="esMazo && lineas.length" class="sello-legal" [class.sello-legal--no]="!legal">
+          {{ legal ? 'Legal en ' + f.nombre : problemas ? problemas + (problemas === 1 ? ' problema' : ' problemas') + ' para ' + f.nombre : 'En construcción' }}
+        </span>
+      </p>
+      <p class="cabecera__sub" *ngIf="datos.descripcion">{{ datos.descripcion }}</p>
+    </div>
+  </header>
+
+  <!-- Álbum -->
+  <ul class="rejilla" *ngIf="!esMazo">
+    <li *ngFor="let l of lineas; let i = index" [style.--i]="i">
+      <app-carta-mini [carta]="l.carta" [cantidad]="l.copia.cantidad" [acabado]="l.copia.acabado"></app-carta-mini>
+    </li>
+  </ul>
+
+  <!-- Mazo -->
+  <div class="mazo-publico" *ngIf="esMazo">
+    <aside class="visor">
+      <div class="visor__carta" appLamina *ngIf="visor"><img [src]="imagen(visor)" [alt]="visor.name" width="488" height="680"></div>
+    </aside>
+    <div>
+      <section class="zona" *ngIf="comandantes.length">
+        <h2>Comandante</h2>
+        <ul><li *ngFor="let c of comandantes" class="fila" (pointerenter)="ver(c)"><span class="fila__n">1</span><a [routerLink]="['/carta', c.id]">{{ c.name }}</a>
+          <span class="fila__coste" *ngIf="c.mana_cost" [innerHTML]="c.mana_cost | simbolos:'14px'"></span></li></ul>
+      </section>
+      <div class="columnas">
+        <section class="grupo" *ngFor="let g of grupos">
+          <h2>{{ g.grupo }} <span>{{ g.n }}</span></h2>
+          <ul><li *ngFor="let fila of g.filas" class="fila" (pointerenter)="ver(fila.carta)">
+            <span class="fila__n">{{ fila.n }}</span><a [routerLink]="['/carta', fila.carta.id]">{{ fila.nombre }}</a>
+            <span class="fila__coste" *ngIf="fila.carta.mana_cost" [innerHTML]="fila.carta.mana_cost | simbolos:'14px'"></span></li></ul>
+        </section>
+        <section class="grupo" *ngIf="banquillo.length">
+          <h2>Banquillo <span>{{ banquillo.length }}</span></h2>
+          <ul><li *ngFor="let fila of banquillo" class="fila" (pointerenter)="ver(fila.carta)">
+            <span class="fila__n">{{ fila.n }}</span><a [routerLink]="['/carta', fila.carta.id]">{{ fila.nombre }}</a></li></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <aside class="invitacion-publica" *ngIf="!usuarios.logueado">
+    <h2>Guarda la tuya igual de bien</h2>
+    <p>Álbumes, mazos que avisan si algo no cuadra y el valor de todo, gratis.</p>
+    <div class="acciones">
+      <a class="boton" routerLink="/crearCuenta">Crear cuenta gratis</a>
+      <a class="boton boton--fantasma" routerLink="/">Explorar cartas</a>
+    </div>
+  </aside>
+</section>
+
+<ng-template #espera>
+  <section class="pagina">
+    <p class="cargando" *ngIf="cargando">Abriendo…</p>
+    <div class="vacio" *ngIf="falta">
+      <h2>Este enlace ya no está compartido</h2>
+      <p>Puede que su dueño haya dejado de compartirlo o que el enlace esté incompleto.</p>
+      <a class="boton" routerLink="/">Explorar cartas</a>
+    </div>
+  </section>
+</ng-template>

@@ -1,0 +1,44 @@
+.cargando { color: var(--ceniza); }
+.cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0 0 2rem; }
+.cifras div { padding: 1.2rem 1.3rem; border-radius: 1.1rem; background: rgb(238 231 215 / .03); box-shadow: inset 0 0 0 1px var(--linea); }
+.cifras dt { color: var(--ceniza); font-size: var(--s-1); }
+.cifras dd { margin: .3rem 0 0; font-family: var(--f-titulo); font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1; font-variant-numeric: lining-nums; }
+
+.espectro { display: flex; gap: 3px; height: .7rem; border-radius: 999px; overflow: hidden; }
+.espectro__leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: .8rem 0 3rem; padding: 0; color: var(--pergamino); font-size: var(--s-1); }
+.espectro__leyenda li::before { content: ''; display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .4rem; background: var(--k); }
+.espectro__leyenda span { color: var(--ceniza); }
+[data-c="W"] { --k: var(--mana-w); } [data-c="U"] { --k: var(--mana-u); } [data-c="B"] { --k: var(--mana-b); }
+[data-c="R"] { --k: var(--mana-r); } [data-c="G"] { --k: var(--mana-g); }
+[data-c="M"] { --k: linear-gradient(90deg, var(--mana-w), var(--mana-u), var(--mana-b), var(--mana-r), var(--mana-g)); }
+[data-c="C"] { --k: var(--plata); }
+.espectro span { background: var(--k); }
+
+.bloque { margin: 0 0 3.5rem; }
+.bloque h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0 0 .3rem; }
+.bloque__sub { color: var(--ceniza); margin: 0 0 1.3rem; }
+.ediciones { list-style: none; margin: 0 0 1.2rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); gap: .3rem 2rem; }
+.edicion { display: grid; grid-template-columns: 1.75rem 1fr auto; grid-template-areas: 'i n c' 'i b b'; gap: .3rem .8rem; align-items: center; padding: .7rem .6rem; margin: 0 -.6rem; border-radius: .8rem; text-decoration: none; color: var(--pergamino); }
+.edicion:hover { background: rgb(238 231 215 / .04); }
+.edicion__icono { grid-area: i; width: 1.6rem; height: 1.6rem; filter: invert(.9) sepia(.15); }
+.edicion__nombre { grid-area: n; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.edicion__cuenta { grid-area: c; color: var(--ceniza); font-size: var(--s-1); font-variant-numeric: tabular-nums; }
+.edicion__barra { grid-area: b; height: .3rem; border-radius: 999px; background: rgb(238 231 215 / .08); overflow: hidden; }
+.edicion__barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in oklab, var(--t1) 70%, white), var(--t1)); min-width: .3rem; }
+.edicion__barra i.completa { background: linear-gradient(90deg, #f7e6b0, #d9b45a); box-shadow: 0 0 .6rem #d9b45a; }
+
+.valiosas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1.2rem; }
+.valiosa { position: relative; display: block; border-radius: var(--radio-carta); transition: transform .5s var(--curva); }
+.valiosa:hover { transform: translateY(-6px); }
+.valiosa img { width: 100%; height: auto; display: block; border-radius: var(--radio-carta); box-shadow: 0 1.2rem 2rem -1rem rgb(0 0 0 / .9); }
+.valiosa__precio { position: absolute; left: 50%; bottom: -.7rem; translate: -50% 0; white-space: nowrap; padding: .25rem .75rem; border-radius: 999px;
+  font-weight: 600; font-variant-numeric: lining-nums; background: var(--pergamino); color: var(--eter); box-shadow: 0 .5rem 1rem -.4rem rgb(0 0 0 / .8); }
+.valiosa__precio small { font-family: var(--f-texto); font-size: .7rem; }
+
+.nada { color: var(--ceniza); }
+.sobrantes { list-style: none; margin: 0; padding: 0; columns: 2 18rem; column-gap: 2.5rem; }
+.sobrantes li { break-inside: avoid; display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--linea); }
+.sobrantes a { color: var(--pergamino); text-decoration: none; }
+.sobrantes span { color: var(--ceniza); font-size: var(--s-1); white-space: nowrap; }
+.sobrantes strong { color: var(--pergamino); }
+@media (max-width: 760px) { .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

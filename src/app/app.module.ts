@@ -45,6 +45,8 @@ import { CartaMiniComponent } from './layout/components/carta-mini/carta-mini.co
 import { LaminaDirective } from './core/directives/lamina.directive';
 import { EmblemaComponent } from './layout/components/emblema/emblema.component';
 import { ImportarComponent } from './pages/importar/importar.component';
+import { PublicoComponent } from './pages/publico/publico.component';
+import { ProgresoComponent } from './pages/progreso/progreso.component';
 import { MazoComponent } from './pages/mazo/mazo.component';
 import { AbanicoComponent } from './layout/components/abanico/abanico.component';
 
@@ -71,6 +73,8 @@ const routes: Routes = [
   { path: 'album/:id/config', component: OpcionesAlbumComponent, canActivate: [sesionGuard] },
   { path: 'mazo/:id', component: MazoComponent, canActivate: [sesionGuard] },
   { path: 'importar', component: ImportarComponent, canActivate: [sesionGuard] },
+  { path: 'progreso', component: ProgresoComponent, canActivate: [sesionGuard] },
+  { path: 'p/:enlace', component: PublicoComponent },
   { path: 'usuarios', component: UsuariosComponent, canActivate: [sesionGuard, adminGuard] },
   { path: 'usuarios/page/:page', component: UsuariosComponent, canActivate: [sesionGuard, adminGuard] },
   { path: 'buscarUsuarios', component: BuscadorUsuariosComponent, canActivate: [sesionGuard, adminGuard] },
@@ -105,6 +109,8 @@ export function initializeApp(simbolosService: SimbolosService, usuarios: Usuari
     OpcionesAlbumComponent,
     MazoComponent,
     ImportarComponent,
+    PublicoComponent,
+    ProgresoComponent,
 
     PaginadorAlbumesComponent,
     PaginadorAlbumComponent,

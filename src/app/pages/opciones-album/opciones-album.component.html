@@ -74,6 +74,23 @@
       </ul>
     </div>
 
+    <div class="ajuste" *ngIf="album">
+      <div>
+        <h2>Compartir</h2>
+        <p>Con el enlace se ve sin cuenta y sin poder tocar nada. Solo aparece tu nombre de usuario.</p>
+      </div>
+      <label class="interruptor">
+        <input type="checkbox" [ngModel]="album.publico" (ngModelChange)="compartir($event)">
+        <span class="interruptor__pista" aria-hidden="true"></span>
+        <span>{{ album.publico ? 'Compartido por enlace' : 'Privado' }}</span>
+      </label>
+      <div class="ajuste__control" *ngIf="album.publico && enlacePublico">
+        <input class="entrada" [value]="enlacePublico" readonly aria-label="Enlace público" (focus)="$any($event.target).select()">
+        <button class="boton" type="button" (click)="copiarEnlace()">Copiar enlace</button>
+        <a class="boton boton--fantasma" [routerLink]="['/p', album.enlace]" target="_blank">Abrir</a>
+      </div>
+    </div>
+
     <div class="ajuste" *ngIf="hayCartas">
       <div>
         <h2>Exportar</h2>

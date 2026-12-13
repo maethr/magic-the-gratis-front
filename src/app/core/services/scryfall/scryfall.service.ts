@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, forkJoin, of } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { map, shareReplay, tap } from 'rxjs/operators';
 import { Carta } from 'src/app/core/models/carta';
 import { SearchParams } from './search-params';
 
@@ -96,6 +96,16 @@ export class ScryfallService {
     }
     url += "&" + this.serialize(params);
     return this.http.get(url);
+  }
+
+  private sets$: Observable<Map<string, any>> | null = null;
+
+  /** Todas las ediciones por código, pedidas una vez por sesión. */
+  public ediciones(): Observable<Map<string, any>> {
+    if (!this.sets$) {
+      this.sets$ = this.http.get<any>(this.url + 'sets').pipe(map(r => new Map((r.data as any[]).map(e => [e.code, e]))), shareReplay(1));
+    }
+    return this.sets$;
   }
 
   public getSymbols(): Observable<any> {
