@@ -6,6 +6,9 @@ export const PAGINAS = [
   { nombre: 'mazos-populares', ruta: '/mazos-populares' },
   { nombre: 'entrar', ruta: '/login' },
   { nombre: 'partida', ruta: '/partida' },
+  { nombre: 'mazos', ruta: '/mazos' },
+  { nombre: 'imprimir', ruta: '/imprimir' },
+  { nombre: 'jugar', ruta: '/jugar' },
 ];
 export const ANCHOS = [390, 1440];
 
@@ -15,4 +18,6 @@ export const PAGINAS_CON_SESION = [
   { nombre: 'perfil', ruta: '/perfil' },
   { nombre: 'mazo', ruta: '/mazo/6' },
   { nombre: 'mazo-popular', ruta: '/mazos-populares/7031486' },
+  { nombre: 'mazos-con-sesion', ruta: '/mazos' },
+  { nombre: 'jugar-con-sesion', ruta: '/jugar' },
 ];

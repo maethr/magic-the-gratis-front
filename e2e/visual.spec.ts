@@ -9,6 +9,9 @@ for (const ancho of ANCHOS) {
       await page.goto(p.ruta);
       await page.waitForLoadState('networkidle');
       if (p.ruta === '/') {
+        // Las secciones se cargan al acercarse: se baja poco a poco hasta el final para que aparezcan
+        for (let y = 0; y < 12; y++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(250); }
+        await page.waitForLoadState('networkidle');
         // Secciones que llegan de Archidekt y Scryfall: se esperan para que la altura no varíe
         for (const s of ['.semana', '#t-comandantes', '#t-populares', '#t-novedades']) {
           await page.locator(s).first().waitFor({ timeout: 15000 }).catch(() => { });
@@ -17,7 +20,7 @@ for (const ancho of ANCHOS) {
       await page.waitForTimeout(800);
       await expect(page).toHaveScreenshot(`${p.nombre}-${ancho}.png`, {
         fullPage: true,
-        mask: [page.locator('img, .riel, .atril, .rejilla-mazos, .ediciones__lista, .franja, .semana')],
+        mask: [page.locator('img, .tira, .riel, .atril, .rejilla-mazos, .ediciones__lista, .franja, .semana')],
       });
     });
   }
