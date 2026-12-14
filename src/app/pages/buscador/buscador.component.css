@@ -30,11 +30,12 @@
 
 .resultado { color: var(--ceniza); margin-bottom: 1.5rem; font-variant-numeric: lining-nums; }
 
-.busqueda { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.busqueda { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: .6rem; align-items: end; }
 .busqueda__form { grid-column: 1; }
 .busqueda__opciones { grid-column: 1 / -1; }
 
-/* Botón del buscador avanzado */
+/* Botón del buscador avanzado y enlace a ediciones */
+.afinar.afinar--ediciones { grid-column: 3; text-decoration: none; }
 .afinar {
   grid-column: 2; grid-row: 1; align-self: center;
   display: inline-flex; align-items: center; gap: .55rem; font: inherit; font-size: var(--s-1); color: var(--pergamino);
@@ -76,7 +77,7 @@
 
 @media (max-width: 640px) {
   .busqueda { grid-template-columns: minmax(0, 1fr); }
-  .afinar { grid-column: 1; grid-row: auto; justify-self: start; }
+  .afinar, .afinar.afinar--ediciones { grid-column: 1; grid-row: auto; justify-self: start; }
   .leyenda { margin-top: 0; }
 }
 
