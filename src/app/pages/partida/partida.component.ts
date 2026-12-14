@@ -23,6 +23,8 @@ export class PartidaComponent implements OnInit, OnDestroy {
   /** Jugador cuyo daño de comandante se está viendo. */
   danoDe: number | null = null;
   sorteando = false;
+  /** Nombre de quien empieza, al acabar el sorteo. */
+  empieza: string | null = null;
   elegido: number | null = null;
   /** Cambio reciente por jugador, para enseñar «−3» un momento. */
   cambio: (number | null)[] = [];
@@ -36,9 +38,13 @@ export class PartidaComponent implements OnInit, OnDestroy {
       const g = JSON.parse(localStorage.getItem(CLAVE) ?? 'null');
       if (g?.jugadores?.length >= 2) { this.estado = g; }
     } catch { /* partida nueva */ }
+    document.addEventListener('visibilitychange', this.alVolver);
   }
 
-  ngOnDestroy(): void { this.soltarPantalla(); }
+  /** Al volver a la pestaña el navegador suelta el bloqueo de pantalla: se pide otra vez. */
+  private alVolver = () => { if (this.jugando && document.visibilityState === 'visible') { this.mantenerPantalla(); } };
+
+  ngOnDestroy(): void { this.soltarPantalla(); document.removeEventListener('visibilitychange', this.alVolver); }
 
   private nueva(n: number, formato: 20 | 40): Estado {
     return { formato, jugadores: Array.from({ length: n }, (_, i) => ({ nombre: `Jugador ${i + 1}`, color: COLORES[i % COLORES.length], vidas: formato, veneno: 0, dano: Array(n).fill(0) })) };
@@ -95,6 +101,9 @@ export class PartidaComponent implements OnInit, OnDestroy {
     this.relojes[i] = setTimeout(() => { this.cambio[i] = null; this.cd.detectChanges(); }, 1600);
   }
 
+  /** El mayor daño de comandante recibido de un solo rival. */
+  maxDano(j: Jugador): number { return Math.max(0, ...j.dano); }
+
   fuera(j: Jugador): boolean { return j.vidas <= 0 || j.veneno >= 10 || j.dano.some(d => d >= 21); }
 
   motivo(j: Jugador): string {
@@ -106,13 +115,16 @@ export class PartidaComponent implements OnInit, OnDestroy {
   /** Sorteo de quién empieza: el foco pasa de jugador en jugador y se para en uno. */
   sortear(): void {
     if (this.sorteando) { return; }
-    this.sorteando = true;
+    this.sorteando = true; this.empieza = null;
     const final = crypto.getRandomValues(new Uint32Array(1))[0] % this.n;
     const vueltas = this.n * 3 + final;
     let paso = 0;
     const tic = () => {
       this.elegido = paso % this.n; this.cd.detectChanges();
-      if (paso++ < vueltas) { setTimeout(tic, 60 + paso * 9); } else { this.sorteando = false; navigator.vibrate?.([30, 40, 30]); this.cd.detectChanges(); setTimeout(() => { this.elegido = null; this.cd.detectChanges(); }, 2600); }
+      if (paso++ < vueltas) { setTimeout(tic, 60 + paso * 9); } else {
+        this.sorteando = false; this.empieza = this.estado.jugadores[final].nombre; navigator.vibrate?.([30, 40, 30]); this.cd.detectChanges();
+        setTimeout(() => { this.elegido = null; this.empieza = null; this.cd.detectChanges(); }, 4000);
+      }
     };
     tic();
   }

@@ -13,8 +13,9 @@
   <div class="imprimir__cuerpo">
     <aside class="ajustes no-imprimir" aria-label="Ajustes de impresión">
       <div class="ajustes__cifra">
-        <strong>{{ total }}</strong> {{ total === 1 ? 'carta' : 'cartas' }}
-        <span>en {{ hojas.length }} {{ hojas.length === 1 ? 'hoja' : 'hojas' }}</span>
+        <ng-container *ngIf="!cargando; else contando"><strong>{{ total }}</strong> {{ total === 1 ? 'carta' : 'cartas' }}
+        <span>en {{ hojas.length }} {{ hojas.length === 1 ? 'hoja' : 'hojas' }}</span></ng-container>
+        <ng-template #contando><strong>…</strong> <span>Contando las cartas</span></ng-template>
       </div>
 
       <label class="ajuste" *ngIf="unaCarta">
@@ -72,7 +73,7 @@
       <p class="ajustes__nota">Para jugar en casa o probar un mazo. Imprime en papel de 120 g o más y enfúndalas delante de una carta común.</p>
     </aside>
 
-    <div class="hojas" [attr.data-papel]="papel" [class.hojas--montando]="montando">
+    <div class="hojas" [attr.data-papel]="papel" [class.hojas--montando]="montando" [class.hojas--esperando]="esperando">
       <p class="cargando no-imprimir" *ngIf="cargando">Preparando las hojas…</p>
       <div class="hoja" *ngFor="let h of hojas; let n = index; trackBy: porIndice" [class.hoja--marcas]="marcas && !esDorso[n]" [class.hoja--dorsos]="esDorso[n]" [style.--sep.mm]="separacion" [style.--sangre.mm]="sangrado">
         <div class="hoja__rejilla">
@@ -102,7 +103,7 @@
       <li *ngFor="let c of impresiones">
         <button type="button" (click)="usarArte(c)">
           <img [src]="miniatura(c)" alt="" width="244" height="340" loading="lazy">
-          <span>{{ c.set_name }}<small>{{ c.artist }}</small></span>
+          <span>{{ c.set_name }}<small>{{ c.lang === 'es' ? 'En español · ' : '' }}{{ c.artist }}</small></span>
         </button>
       </li>
     </ul>

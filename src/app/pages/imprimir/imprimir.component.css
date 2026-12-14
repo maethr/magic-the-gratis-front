@@ -50,6 +50,8 @@
 .hoja__carta:hover .hoja__arte, .hoja__arte:focus-visible { opacity: 1; }
 @media (hover: none) { .hoja__arte { opacity: .9; font-size: .95rem; } }
 
+/* Hasta que llegan las imágenes, la hoja en blanco */
+.hojas--esperando .hoja__carta:not(.hoja__carta--vacia) { opacity: 0; }
 /* La primera vez, las cartas se posan en la hoja una a una, como al repartir */
 .hojas--montando .hoja__carta:not(.hoja__carta--vacia) { animation: posar .55s var(--curva) both; animation-delay: calc(var(--i) * 70ms); }
 @keyframes posar { from { opacity: 0; transform: translateY(-40mm) rotate(-7deg) scale(1.08); box-shadow: 0 12mm 18mm rgb(0 0 0 / .35); } 70% { box-shadow: 0 2mm 4mm rgb(0 0 0 / .3); } }
@@ -67,7 +69,7 @@
 .arte-dlg__lista small { display: block; color: var(--ceniza); }
 
 @media print {
-  .hoja__carta { animation: none !important; }
+  .hoja__carta { animation: none !important; opacity: 1 !important; }
   .imprimir__cuerpo { display: block; margin: 0; }
   .hojas { zoom: 1; gap: 0; display: block; }
   .hoja { box-shadow: none; border-radius: 0; break-after: page; page-break-after: always; margin: 0; }

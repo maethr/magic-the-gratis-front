@@ -125,10 +125,13 @@ export class InicioComponent implements OnInit, OnDestroy {
 
   /** Un mazo popular distinto cada semana, para imprimirlo de un clic. */
   get mazoSemana(): MazoPopular | null {
-    if (!this.populares.length) { return null; }
+    // Uno que no tengas ya entre tus mazos
+    const mios = new Set(this.misMazos.map(m => m.album.nombre.trim().toLowerCase()));
+    const lista = this.populares.filter(m => !mios.has(m.nombre.trim().toLowerCase()));
+    if (!lista.length) { return null; }
     const d = this.hoy;
     const semana = Math.floor((+d - +new Date(d.getFullYear(), 0, 1)) / (7 * 864e5));
-    return this.populares[semana % this.populares.length];
+    return lista[semana % lista.length];
   }
 
   /** Nombre corto del comandante para buscar mazos («Atraxa, Praetors' Voice» → «Atraxa»). */
@@ -137,7 +140,7 @@ export class InicioComponent implements OnInit, OnDestroy {
   /** Qué te apetece jugar: cada tema filtra los comandantes (texto de reglas en Scryfall). */
   readonly temas = [
     { nombre: 'Lo más jugado', q: '' },
-    { nombre: 'Fichas', q: 'o:create o:token' },
+    { nombre: 'Fichas', q: 'o:"creature token"' },
     { nombre: 'Sacrificar', q: 'o:sacrifice' },
     { nombre: 'Contadores +1/+1', q: 'o:"+1/+1 counter"' },
     { nombre: 'Hechizos', q: 'o:"instant or sorcery"' },

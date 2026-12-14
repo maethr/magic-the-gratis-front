@@ -11,7 +11,7 @@
     <div class="mazo__acciones">
       <a class="boton" [routerLink]="['/imprimir', principal.album.id]">Imprimir proxies</a>
       <a class="boton boton--fantasma" [routerLink]="['/mazo', principal.album.id]">Abrir y probar</a>
-      <a class="boton boton--fantasma" routerLink="/partida">Contador de partida</a>
+      <a class="boton boton--fantasma" routerLink="/partida">Contador</a>
     </div>
     <nav class="mazo__otros" *ngIf="otros.length" aria-label="Tus otros mazos">
       <a *ngFor="let m of otros" [routerLink]="['/mazo', m.album.id]">
@@ -41,7 +41,7 @@
   </article>
 
   <footer class="valor" *ngIf="numCartas">
-    <span>Tu colección: <strong>{{ numCartas | number:'1.0-0':'es' }} cartas</strong>, unos {{ valor | number:'1.0-0':'es' }} €<ng-container *ngIf="variacion !== null"> (<span [class.sube]="variacion > 0" [class.baja]="variacion < 0">{{ variacion > 0 ? '+' : '' }}{{ variacion * 100 | number:'1.0-1':'es' }} %</span> en una semana)</ng-container>.</span>
+    <span>Tu colección: <strong>{{ numCartas | number:'1.0-0':'es' }} cartas</strong>, unos {{ valor | number:'1.0-0':'es' }} €<ng-container *ngIf="variacion !== null && (variacion * 1000 | number:'1.0-0') !== '0'"> (<span [class.sube]="variacion > 0" [class.baja]="variacion < 0">{{ variacion > 0 ? '+' : '' }}{{ variacion * 100 | number:'1.0-1':'es' }} %</span> desde el {{ desdeVariacion | date:"d 'de' MMMM":'':'es' }})</ng-container>.</span>
     <span class="valor__movidas" *ngIf="movidas.length">
       Se mueven:
       <a *ngFor="let m of movidas.slice(0, 3)" [routerLink]="['/carta', m.carta.id]" [state]="{ carta: m.carta }">{{ m.carta.printed_name || m.carta.name }}

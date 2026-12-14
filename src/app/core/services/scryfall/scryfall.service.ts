@@ -106,12 +106,20 @@ export class ScryfallService {
     const resultado = () => new Map(oracleIds.filter(o => this.espanol.get(o)).map(o => [o, this.espanol.get(o)]));
     if (!lotes.length) { return of(resultado()); }
     return from(lotes).pipe(
-      concatMap((l, i) => this.search(`lang:es (${l.map(o => 'oracleid:' + o).join(' or ')})`, { unique: 'cards', order: 'released', dir: 'desc' } as any).pipe(
+      concatMap((l, i) => this.search(`lang:es (${l.map(o => 'oracleid:' + o).join(' or ')})`, { unique: 'prints', order: 'released', dir: 'desc' } as any).pipe(
         delay(i ? 110 : 0),
         catchError(() => of({ data: [] })),
         tap((r: any) => {
           l.forEach(o => this.espanol.set(o, null));
-          for (const c of r.data ?? []) { if (c.oracle_id && !this.espanol.get(c.oracle_id)) { this.espanol.set(c.oracle_id, c); } }
+          // De cada carta, la mejor impresión en español: nunca una imagen de relleno,
+          // y mejor una edición normal que una colaboración (Universes Beyond, Secret Lair)
+          const nota = (c: any) => (c.image_status === 'placeholder' || c.image_status === 'missing') ? -1
+            : (c.image_status === 'highres_scan' ? 2 : 1) + (c.security_stamp === 'triangle' || c.set === 'sld' || c.promo ? 0 : 3);
+          for (const c of r.data ?? []) {
+            if (!c.oracle_id || nota(c) < 0) { continue; }
+            const actual = this.espanol.get(c.oracle_id);
+            if (!actual || nota(c) > nota(actual)) { this.espanol.set(c.oracle_id, c); }
+          }
         }))),
       toArray(),
       map(resultado)

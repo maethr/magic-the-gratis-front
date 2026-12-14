@@ -8,7 +8,7 @@ import { map } from 'rxjs/operators';
 })
 export class SimbolosService {
 
-  private url: string = "http://api.scryfall.com/";
+  private url: string = "https://api.scryfall.com/";
   constructor(
     private http: HttpClient
   ) { }

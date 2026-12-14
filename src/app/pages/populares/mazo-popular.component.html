@@ -23,7 +23,8 @@
         </div>
       </div>
       <div class="acciones">
-        <button type="button" class="boton" (click)="copiar()" [disabled]="copiando">{{ copiando ? 'Copiando…' : (usuarios.logueado ? 'Copiar a mis mazos' : 'Entra para copiarlo') }}</button>
+        <a class="boton" [routerLink]="['/imprimir/popular', mazo.id]">Imprimir en proxies</a>
+        <button type="button" class="boton boton--fantasma" (click)="copiar()" [disabled]="copiando">{{ copiando ? 'Copiando…' : (usuarios.logueado ? 'Copiar a mis mazos' : 'Entra para copiarlo') }}</button>
         <a class="boton boton--fantasma" [href]="mazo.enlace" target="_blank" rel="noopener">Ver en Archidekt</a>
       </div>
       <div class="tengo" *ngIf="usuarios.logueado && (tengo || faltan)" aria-live="polite">
@@ -35,7 +36,7 @@
           <a class="tengo__imprimir" routerLink="/comparar" [queryParams]="{ a: 'coleccion', b: 'popular:' + mazo.id }">Comparar con lo mío</a>
         </div>
       </div>
-      <p class="detalle-pop__nota">Al copiarlo tendrás tu propia versión: podrás cambiar artes, ver qué cartas te faltan e imprimirlo en proxies.</p>
+      <p class="detalle-pop__nota">Puedes imprimirlo tal cual, sin cuenta. Si lo copias a tus mazos tendrás tu versión: podrás cambiar cartas y ver cuáles te faltan.</p>
     </div>
   </header>
 

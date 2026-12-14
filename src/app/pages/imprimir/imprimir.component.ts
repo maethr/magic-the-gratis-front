@@ -1,4 +1,5 @@
 import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { ArchidektService } from 'src/app/core/services/data/archidekt.service';
 import { PreferenciasService } from 'src/app/core/services/local/preferencias.service';
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
@@ -66,15 +67,30 @@ export class ImprimirComponent implements OnInit {
   /** La primera vez que aparecen las hojas, las cartas se van posando una a una. */
   montando = false;
   private montada = false;
+  /** Cartas ocultas hasta que las imágenes de la primera hoja están listas. */
+  esperando = false;
+
+  /** Espera a la primera hoja (como mucho 5 s) y entonces las cartas se posan una a una. */
+  private async posar(): Promise<void> {
+    const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('.hoja:first-child .hoja__carta img'));
+    await Promise.race([Promise.all(imgs.map(i => i.decode().catch(() => null))), new Promise(r => setTimeout(r, 5000))]);
+    this.esperando = false; this.montando = true; this.cd.detectChanges();
+    setTimeout(() => { this.montando = false; this.cd.detectChanges(); }, 1500 + imgs.length * 70);
+  }
 
   /** Abre el selector de arte de una carta de la hoja. */
   elegirArte(p: Pieza): void {
     if (!p.oracle) { return; }
     this.arteDe = p; this.impresiones = []; this.buscandoArtes = true;
     this.arteDlg?.nativeElement.showModal();
-    this.scryfall.search(`oracleid:${p.oracle} game:paper`, { unique: 'art', page: 1 } as any).subscribe({
-      next: (r: any) => { this.impresiones = (r.data as any[]).filter(c => c.image_uris || c.card_faces?.[0]?.image_uris).slice(0, 60); this.buscandoArtes = false; this.cd.detectChanges(); },
-      error: () => { this.buscandoArtes = false; this.cd.detectChanges(); }
+    // Primero las impresas en español (si las prefieres), luego cada ilustración en inglés
+    const vacio = of({ data: [] });
+    forkJoin([
+      this.espanol ? this.scryfall.search(`oracleid:${p.oracle} lang:es game:paper`, { unique: 'prints', page: 1 } as any).pipe(catchError(() => vacio)) : vacio,
+      this.scryfall.search(`oracleid:${p.oracle} game:paper`, { unique: 'art', page: 1 } as any).pipe(catchError(() => vacio))
+    ]).subscribe(([es, en]: any[]) => {
+      this.impresiones = [...es.data, ...en.data].filter((c: any) => (c.image_uris || c.card_faces?.[0]?.image_uris) && c.image_status !== 'placeholder' && c.image_status !== 'missing').slice(0, 60);
+      this.buscandoArtes = false; this.cd.detectChanges();
     });
   }
 
@@ -85,7 +101,7 @@ export class ImprimirComponent implements OnInit {
     this.artes.set(this.arteDe.oracle, c);
     this.arteDlg?.nativeElement.close();
     this.componer();
-    this.aviso.mostrar(`Arte cambiado: todas las copias de ${this.arteDe.nombre}`);
+    this.aviso.mostrar(`Arte cambiado: todas las copias de ${this.arteDe.nombre}${c.lang === 'es' ? ', en español' : this.espanol ? ', en inglés' : ''}`);
   }
 
   /** Cambia la pieza por la del arte elegido, si lo hay. */
@@ -234,10 +250,7 @@ export class ImprimirComponent implements OnInit {
     this.total = lista.length;
     if (!this.montada && lista.length) {
       this.montada = true;
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        this.montando = true;
-        setTimeout(() => { this.montando = false; this.cd.detectChanges(); }, 2600);
-      }
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { this.esperando = true; setTimeout(() => this.posar()); }
     }
     this.hojas = []; this.esDorso = [];
     for (let i = 0; i < lista.length; i += 9) {
