@@ -4,6 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { sesionGuard, adminGuard, sesionInterceptor } from './core/guards/sesion.guard';
+import { scryfallInterceptor } from './core/services/scryfall/intermediario.interceptor';
 import { PuertaComponent } from './layout/components/puerta/puerta.component';
 import { registerLocaleData } from '@angular/common';
 import localeES from '@angular/common/locales/es';
@@ -162,7 +163,7 @@ export function initializeApp(simbolosService: SimbolosService, usuarios: Usuari
     FormsModule
   ],
   providers: [
-    provideHttpClient(withInterceptors([sesionInterceptor])),
+    provideHttpClient(withInterceptors([sesionInterceptor, scryfallInterceptor])),
     UsuarioService,
     EdicionService,
     ScryfallService,
