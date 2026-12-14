@@ -248,6 +248,7 @@ export class CartaComponent implements OnInit, OnDestroy {
     this.copiasService.albumes().subscribe(response => {
       this.todosAlbumes = response;
       this.albumes = response.filter(a => a.tipo !== 'mazo').map(a => ({ id: String(a.id), nombre: a.nombre, tipo: a.tipo }));
+      this.mazosUsuario = response.filter(a => a.tipo === 'mazo').map(a => ({ id: String(a.id), nombre: a.nombre, tipo: a.tipo }));
       this.cargarPresencia();
     });
   }
@@ -392,6 +393,8 @@ export class CartaComponent implements OnInit, OnDestroy {
   /** Cuenta de cada carta dentro de la base actual. */
   private cuenta = new Map<string, number>();
   montando = false;
+  /** Tus mazos, para añadir la carta desde el mismo menú que los álbumes. */
+  mazosUsuario: { id: string; nombre: string; tipo: string }[] = [];
   get baseTam(): number { return this.base.size; }
   get logueado(): boolean { return this.usuarioService.logueado; }
   faltanCargando = false;

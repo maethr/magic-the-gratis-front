@@ -139,19 +139,26 @@
     </p>
 
     <div class="acciones ficha__acciones">
+      <button type="button" class="boton" (click)="aLaHoja()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
+        {{ enCola ? 'En la hoja (' + enCola + ') · otra' : 'Añadir a la hoja' }}
+      </button>
       <div class="guardar" #guardar>
-        <button type="button" class="boton" (click)="abrirGuardar()" [attr.aria-expanded]="menuAbierto" aria-haspopup="menu">
+        <button type="button" class="boton boton--fantasma" (click)="abrirGuardar()" [attr.aria-expanded]="menuAbierto" aria-haspopup="menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          {{ presencia.length ? 'Guardar otra copia' : 'Guardar en un álbum' }}
+          {{ presencia.length ? 'Añadir otra copia' : 'Añadir a un mazo o álbum' }}
         </button>
         <div class="guardar__menu" *ngIf="menuAbierto" role="menu">
           <label class="guardar__foil" *ngIf="tieneFoil && !soloFoil">
             <input type="checkbox" [(ngModel)]="foil" name="foil"> <span>Es foil</span>
           </label>
+          <p class="guardar__grupo" *ngIf="mazosUsuario.length">Tus mazos</p>
+          <button *ngFor="let a of mazosUsuario" type="button" role="menuitem" (click)="guardarEn(a)" [disabled]="guardando">{{ a.nombre }}</button>
+          <p class="guardar__grupo" *ngIf="albumes.length && mazosUsuario.length">Tus álbumes</p>
           <button *ngFor="let a of albumes" type="button" role="menuitem" (click)="guardarEn(a)" [disabled]="guardando">
             {{ a.nombre }}<small *ngIf="a.tipo === 'deseos'">Deseos</small>
           </button>
-          <p *ngIf="!albumes.length" class="guardar__vacio">Aún no tienes álbumes. Crea el primero aquí mismo.</p>
+          <p *ngIf="!albumes.length && !mazosUsuario.length" class="guardar__vacio">Aún no tienes álbumes. Crea el primero aquí mismo.</p>
           <form class="guardar__nuevo" (ngSubmit)="crearYGuardar()">
             <label class="solo-lector" for="nuevo-album">Nombre del álbum nuevo</label>
             <input id="nuevo-album" name="nuevo" [(ngModel)]="nuevoAlbum" placeholder="Álbum nuevo" autocomplete="off">
@@ -160,13 +167,14 @@
         </div>
       </div>
       <button *ngIf="carta_en_album" type="button" class="boton boton--fantasma" (click)="borrarCarta()">Quitar del álbum</button>
-      <a class="boton boton--fantasma" [routerLink]="['/buscar', 'prints', impresiones]">Otras impresiones</a>
-      <a *ngIf="carta.scryfall_uri" class="boton boton--fantasma" [href]="carta.scryfall_uri" target="_blank" rel="noopener">Ver en Scryfall</a>
-      <a *ngIf="carta.purchase_uris?.cardmarket" class="boton boton--fantasma" [href]="carta.purchase_uris.cardmarket" target="_blank" rel="noopener">Ver en Cardmarket</a>
-      <button type="button" class="boton boton--fantasma" (click)="aLaHoja()">{{ enCola ? 'En la hoja (' + enCola + ')' : 'Añadir a la hoja' }}</button>
-      <a class="boton boton--fantasma" [routerLink]="['/imprimir', 'carta', carta.id]">Imprimir 1:1</a>
-      <a class="boton boton--fantasma" [routerLink]="['/poster', carta.id]">Póster</a>
     </div>
+    <nav class="ficha__mas" aria-label="Más sobre esta carta">
+      <a [routerLink]="['/buscar', 'prints', impresiones]">Otras impresiones</a>
+      <a [routerLink]="['/imprimir', 'carta', carta.id]">Imprimir solo esta</a>
+      <a [routerLink]="['/poster', carta.id]">Póster</a>
+      <a *ngIf="carta.purchase_uris?.cardmarket" [href]="carta.purchase_uris.cardmarket" target="_blank" rel="noopener">Cardmarket<span class="solo-lector"> (se abre en otra pestaña)</span> ↗</a>
+      <a *ngIf="carta.scryfall_uri" [href]="carta.scryfall_uri" target="_blank" rel="noopener">Scryfall<span class="solo-lector"> (se abre en otra pestaña)</span> ↗</a>
+    </nav>
   </div>
 
   <dialog #zoom class="zoom" (click)="zoom.close()" aria-label="Carta a tamaño completo">

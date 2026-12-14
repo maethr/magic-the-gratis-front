@@ -52,7 +52,12 @@ export class CartaMiniComponent {
   }
 
   get imagen(): string | undefined {
-    return this.carta?.image_uris?.normal ?? this.carta?.card_faces?.[0]?.image_uris?.normal;
+    const c = this.carta;
+    // Scryfall pone una imagen de relleno a las impresiones sin escanear (muchas en español): se enseña la inglesa
+    if (c && (c.image_status === 'placeholder' || c.image_status === 'missing') && c.lang !== 'en' && c.set && c.collector_number) {
+      return `https://api.scryfall.com/cards/${encodeURIComponent(c.set)}/${encodeURIComponent(c.collector_number)}/en?format=image&version=normal`;
+    }
+    return c?.image_uris?.normal ?? c?.card_faces?.[0]?.image_uris?.normal;
   }
 
   get coste(): string | undefined {

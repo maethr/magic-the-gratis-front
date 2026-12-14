@@ -44,7 +44,7 @@
 .toque--menos { bottom: 0; height: 50%; }
 .toque:active { background: rgb(255 255 255 / .06); }
 .toque:focus-visible { outline: 3px solid #fbf6ea; outline-offset: -6px; border-radius: 1rem; }
-.toque--mas::after, .toque--menos::after { position: absolute; left: 8%; font-size: clamp(1.2rem, 10cqmin, 2.2rem); opacity: .35; }
+.toque--mas::after, .toque--menos::after { position: absolute; left: 7%; font-size: clamp(1.8rem, 16cqmin, 3.4rem); line-height: 1; font-weight: 300; opacity: .55; }
 .toque--mas::after { content: '+'; top: 30%; }
 .toque--menos::after { content: '−'; bottom: 30%; }
 

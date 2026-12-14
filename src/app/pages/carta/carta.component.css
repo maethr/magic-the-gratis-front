@@ -256,7 +256,7 @@
 .guardar__foil input { accent-color: var(--t1); width: 1rem; height: 1rem; }
 .guardar__menu button small { margin-left: .6rem; font-family: var(--f-texto); font-size: .72rem; color: var(--ceniza); }
 
-.idioma { display: flex; flex-wrap: wrap; gap: .35rem .5rem; align-items: baseline; margin: 0 0 1rem; color: var(--ceniza); font-size: var(--s-1); }
+.idioma { display: flex; flex-wrap: wrap; gap: .35rem .5rem; align-items: baseline; margin: 1rem 0; color: var(--ceniza); font-size: var(--s-1); }
 .idioma a { color: var(--pergamino); text-decoration: underline; text-decoration-color: var(--tinte); text-underline-offset: .2em; }
 .idioma i { font-style: italic; color: var(--pergamino); }
 .traza-precio { width: 7.5rem; height: 1.75rem; overflow: visible; }
@@ -289,3 +289,7 @@
 .comandante__estilos .chip--activo { background: color-mix(in oklab, var(--tinte) 30%, transparent); box-shadow: inset 0 0 0 1px var(--tinte); }
 .comandante__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
 .comandante__acciones .bloque__nota { flex-basis: 100%; margin: 0; color: var(--ceniza); font-size: var(--s-1); }
+.guardar__grupo { margin: .4rem .9rem .1rem; font-size: .78rem; color: var(--ceniza); }
+.ficha__mas { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; margin-top: 1.1rem; font-size: .95rem; }
+.ficha__mas a { color: var(--ceniza); text-underline-offset: .25em; }
+.ficha__mas a:hover { color: var(--hueso); }
