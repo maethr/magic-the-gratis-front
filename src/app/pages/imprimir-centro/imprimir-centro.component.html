@@ -1,0 +1,49 @@
+<section class="pagina centro">
+  <header class="centro__cabeza">
+    <div>
+      <h1 class="cabecera__titulo">Imprimir proxies</h1>
+      <p>Hojas A4 o carta con nueve cartas a tamaño real, listas para recortar y meter en fundas. Imprime un mazo entero o junta cartas sueltas en tu cola.</p>
+    </div>
+  </header>
+
+  <section class="bloque" aria-labelledby="t-cola">
+    <div class="bloque__titulo">
+      <h2 id="t-cola">Tu cola</h2>
+      <span class="bloque__nota" *ngIf="cola.total">{{ cola.total }} {{ cola.total === 1 ? 'carta' : 'cartas' }} · {{ cola.hojas }} {{ cola.hojas === 1 ? 'hoja' : 'hojas' }}</span>
+    </div>
+    <div class="vacio-centro" *ngIf="!cola.total">
+      <p>Aún no has apartado ninguna carta. En cualquier carta, pulsa «Añadir a la hoja» y se queda aquí hasta que la imprimas.</p>
+      <a class="boton boton--fantasma" routerLink="/buscar">Buscar cartas</a>
+    </div>
+    <ng-container *ngIf="cola.total">
+      <ul class="cola">
+        <li *ngFor="let c of cola.lista">
+          <img [src]="c.imagen" [alt]="c.nombre" width="146" height="204" loading="lazy">
+          <div class="cola__n">
+            <button type="button" (click)="cola.cambiar(c.id, c.n - 1)" [attr.aria-label]="'Una copia menos de ' + c.nombre">−</button>
+            <span aria-live="polite">{{ c.n }}</span>
+            <button type="button" (click)="cola.cambiar(c.id, c.n + 1)" [attr.aria-label]="'Una copia más de ' + c.nombre">+</button>
+          </div>
+        </li>
+      </ul>
+      <div class="centro__acciones">
+        <a class="boton" routerLink="/imprimir/cola">Preparar la hoja</a>
+        <button type="button" class="boton boton--fantasma" (click)="vaciar()">Vaciar la cola</button>
+      </div>
+    </ng-container>
+  </section>
+
+  <section class="bloque" aria-labelledby="t-imp-mazos">
+    <div class="bloque__titulo"><h2 id="t-imp-mazos">Un mazo entero</h2><a routerLink="/mazos-populares">O uno popular</a></div>
+    <p class="bloque__nota" *ngIf="!usuarios.logueado">Entra para imprimir tus mazos. Sin cuenta, abre cualquier mazo popular y pulsa «Imprimir».</p>
+    <ul class="mazos" *ngIf="mazos.length">
+      <li class="mazo" *ngFor="let m of mazos">
+        <div class="mazo__arte" [style.background-image]="arte(m.portada) ? 'url(' + arte(m.portada) + ')' : null" aria-hidden="true"></div>
+        <div class="mazo__cuerpo">
+          <h3 class="mazo__nombre"><a [routerLink]="['/imprimir', m.album.id]">{{ m.album.nombre }}</a></h3>
+          <p class="mazo__dato">{{ m.cartas }} {{ m.cartas === 1 ? 'carta' : 'cartas' }} · {{ hojas(m.cartas) === 1 ? '1 hoja' : 'unas ' + hojas(m.cartas) + ' hojas' }}</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+</section>

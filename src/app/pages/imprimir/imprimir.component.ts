@@ -1,3 +1,4 @@
+import { ColaService } from '../../core/services/local/cola.service';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ArchidektService } from 'src/app/core/services/data/archidekt.service';
@@ -142,7 +143,7 @@ export class ImprimirComponent implements OnInit {
   preparando = false;
   total = 0;
 
-  constructor(private aviso: AvisoService, private preferencias: PreferenciasService, private ruta: ActivatedRoute, private copias: CopiasService, private scryfall: ScryfallService, private archidekt: ArchidektService, private cd: ChangeDetectorRef) { }
+  constructor(private aviso: AvisoService, private preferencias: PreferenciasService, private ruta: ActivatedRoute, private copias: CopiasService, private scryfall: ScryfallService, private archidekt: ArchidektService, private cd: ChangeDetectorRef, private cola: ColaService) { }
 
   ngOnInit(): void {
     this.papel = this.preferencias.valor.papel;
@@ -150,6 +151,7 @@ export class ImprimirComponent implements OnInit {
     const prefs = JSON.parse(localStorage.getItem('magic.imprimir') ?? '{}');
     Object.assign(this, { ...['separacion', 'marcas', 'papel', 'calidad', 'traseras', 'sangrado', 'dorsos'].reduce((o, k) => (k in prefs ? { ...o, [k]: prefs[k] } : o), {}) });
 
+    if (this.ruta.snapshot.data['cola']) { this.cargarCola(); return; }
     const sid = this.ruta.snapshot.paramMap.get('sid');
     if (sid) {
       this.unaCarta = true;
@@ -174,6 +176,25 @@ export class ImprimirComponent implements OnInit {
         this.banquillo = false;
         this.cargando = false; this.listo();
       }));
+    });
+  }
+
+  /** Si se imprime la cola de impresión (cartas sueltas apartadas desde cualquier sitio). */
+  deCola = false;
+
+  private cargarCola(): void {
+    this.deCola = true; this.titulo = 'Tu cola de impresión'; this.volver = ['/imprimir'];
+    const lista = this.cola.lista;
+    if (!lista.length) { this.todas = []; this.cargando = false; this.componer(); return; }
+    this.scryfall.porNombres(lista.map(c => ({ id: c.id })) as any).subscribe({
+      next: r => {
+        const porId = new Map(r.data.map((c: any) => [c.id, c]));
+        this.todas = lista.filter(c => porId.has(c.id)).flatMap(c => Array.from({ length: c.n }, () => this.piezas(porId.get(c.id), 'principal')).flat());
+        this.idsFichas = new Set(r.data.flatMap((c: any) => (c.all_parts ?? []).filter((x: any) => x.component === 'token').map((x: any) => x.id)));
+        this.fichas = false;
+        this.cargando = false; this.listo();
+      },
+      error: () => { this.cargando = false; this.aviso.mostrar('No se han podido cargar las cartas de la cola.'); }
     });
   }
 
@@ -306,6 +327,7 @@ export class ImprimirComponent implements OnInit {
 
   /** Recalcula las imágenes cuando cambia la calidad. */
   cambiarCalidad(): void {
+    if (this.deCola) { this.cargando = true; this.cargarCola(); return; }
     if (this.popular) { this.cargando = true; this.cargarPopular(this.popular.aid, this.popular.faltan); return; }
     if (!this.unaCarta) {
       const id = +this.ruta.snapshot.paramMap.get('id')!;

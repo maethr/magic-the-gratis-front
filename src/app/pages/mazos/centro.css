@@ -1,0 +1,34 @@
+/* Estilos comunes de las páginas de Mazos, Imprimir y Jugar */
+.centro { display: grid; gap: clamp(2rem, 5vw, 3.4rem); }
+.centro__cabeza { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; }
+.centro__cabeza p { margin: .5rem 0 0; color: var(--ceniza); max-width: 44rem; line-height: 1.55; }
+.centro__acciones { display: flex; flex-wrap: wrap; gap: .6rem; }
+.bloque { display: grid; gap: 1rem; }
+.bloque__titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.bloque__titulo h2 { margin: 0; font-size: var(--s3); }
+.bloque__titulo a { color: var(--ceniza); }
+.bloque__nota { margin: 0; color: var(--ceniza); }
+
+.mazos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+.mazo { position: relative; display: grid; grid-template-rows: 9.5rem auto; border-radius: 1.1rem; overflow: hidden;
+  background: linear-gradient(180deg, var(--bruma), var(--eter)); box-shadow: inset 0 0 0 1px var(--linea); }
+.mazo__arte { background: var(--eter-hondo) center 22% / cover no-repeat; }
+.mazo__arte::after { content: ''; display: block; height: 100%; background: linear-gradient(transparent 40%, var(--eter) 98%); }
+.mazo__cuerpo { display: grid; gap: .7rem; padding: 0 1.1rem 1.1rem; margin-top: -2.2rem; position: relative; }
+.mazo__nombre { margin: 0; font-family: var(--f-titulo); font-size: var(--s2); line-height: 1.1; }
+.mazo__nombre a { color: inherit; text-decoration: none; }
+.mazo__nombre a::after { content: ''; position: absolute; inset: 0; }
+.mazo__dato { margin: 0; color: var(--ceniza); font-size: var(--s-1); }
+.mazo__acciones { display: flex; flex-wrap: wrap; gap: .4rem; position: relative; z-index: 1; }
+.mazo__acciones .boton { padding: .45rem .9rem; font-size: .9rem; }
+.mazo:focus-within { box-shadow: inset 0 0 0 2px var(--tinte); }
+
+.vacio-centro { display: grid; gap: .8rem; justify-items: start; padding: 1.6rem; border-radius: 1.1rem; background: rgb(238 231 215 / .04); box-shadow: inset 0 0 0 1px var(--linea); }
+.vacio-centro p { margin: 0; color: var(--ceniza); max-width: 40rem; line-height: 1.55; }
+
+.tira { list-style: none; margin: 0; padding: 0 0 .4rem; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(13rem, 1fr); gap: .9rem; overflow-x: auto; scroll-snap-type: x mandatory; }
+.tira li { scroll-snap-align: start; }
+.tira a { display: grid; gap: .4rem; color: inherit; text-decoration: none; }
+.tira img { width: 100%; aspect-ratio: 320 / 234; object-fit: cover; border-radius: .8rem; background: var(--eter-hondo); }
+.tira span { font-size: var(--s-1); line-height: 1.3; }
+.tira a:focus-visible { outline: 2px solid var(--tinte); outline-offset: 3px; border-radius: .8rem; }

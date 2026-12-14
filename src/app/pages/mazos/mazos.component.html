@@ -1,0 +1,48 @@
+<section class="pagina centro">
+  <header class="centro__cabeza">
+    <div>
+      <h1 class="cabecera__titulo">Mazos</h1>
+      <p>Tus mazos, listos para abrir, imprimir en proxies o probar una mano. Si buscas ideas, debajo tienes los más vistos de la comunidad.</p>
+    </div>
+    <div class="centro__acciones" *ngIf="usuarios.logueado">
+      <a class="boton" routerLink="/coleccion">Crear un mazo</a>
+      <a class="boton boton--fantasma" routerLink="/importar">Importar una lista</a>
+    </div>
+  </header>
+
+  <section class="bloque" aria-labelledby="t-mios">
+    <div class="bloque__titulo"><h2 id="t-mios">Tus mazos</h2><a *ngIf="usuarios.logueado" routerLink="/coleccion">Toda tu colección</a></div>
+    <div class="vacio-centro" *ngIf="!usuarios.logueado">
+      <p>Entra para guardar tus mazos, ver qué cartas te faltan e imprimirlas. Sin cuenta puedes imprimir cualquier mazo popular.</p>
+      <a class="boton" routerLink="/login" [queryParams]="{ volver: '/mazos' }">Entrar o crear cuenta</a>
+    </div>
+    <p class="bloque__nota" *ngIf="usuarios.logueado && cargando">Cargando tus mazos…</p>
+    <div class="vacio-centro" *ngIf="usuarios.logueado && !cargando && !mios.length">
+      <p>Aún no tienes mazos. Crea uno desde tu colección, pega una lista que ya tengas o copia un mazo popular.</p>
+      <div class="centro__acciones"><a class="boton" routerLink="/importar">Importar una lista</a><a class="boton boton--fantasma" routerLink="/mazos-populares">Ver mazos populares</a></div>
+    </div>
+    <ul class="mazos" *ngIf="mios.length">
+      <li class="mazo" *ngFor="let m of mios">
+        <div class="mazo__arte" [style.background-image]="arte(m.portada) ? 'url(' + arte(m.portada) + ')' : null" aria-hidden="true"></div>
+        <div class="mazo__cuerpo">
+          <h3 class="mazo__nombre"><a [routerLink]="['/mazo', m.album.id]">{{ m.album.nombre }}</a></h3>
+          <p class="mazo__dato">{{ m.cartas }} {{ m.cartas === 1 ? 'carta' : 'cartas' }}{{ m.album.formato ? ' · ' + m.album.formato : '' }}</p>
+          <div class="mazo__acciones" *ngIf="m.cartas; else vacio">
+            <a class="boton" [routerLink]="['/imprimir', m.album.id]" [attr.aria-label]="'Imprimir ' + m.album.nombre">Imprimir</a>
+            <a class="boton boton--fantasma" routerLink="/jugar" [queryParams]="{ mazo: m.album.id }" [attr.aria-label]="'Probar una mano de ' + m.album.nombre">Probar mano</a>
+          </div>
+          <ng-template #vacio><div class="mazo__acciones"><a class="boton boton--fantasma" [routerLink]="['/mazo', m.album.id]">Añadir cartas</a></div></ng-template>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="bloque" aria-labelledby="t-pop" *ngIf="populares.length">
+    <div class="bloque__titulo"><h2 id="t-pop">Populares en Commander</h2><a routerLink="/mazos-populares">Ver todos y filtrar</a></div>
+    <ul class="tira">
+      <li *ngFor="let p of populares">
+        <a [routerLink]="['/mazos-populares', p.id]"><img [src]="p.imagen" alt="" loading="lazy" width="320" height="234"><span>{{ p.nombre }}</span></a>
+      </li>
+    </ul>
+  </section>
+</section>

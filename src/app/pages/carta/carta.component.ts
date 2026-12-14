@@ -1,3 +1,4 @@
+import { ColaService } from 'src/app/core/services/local/cola.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
@@ -70,7 +71,8 @@ export class CartaComponent implements OnInit, OnDestroy {
     private puerta: PuertaService,
     private router: Router,
     private copiasService: CopiasService,
-    private precios: PreciosService
+    private precios: PreciosService,
+    private cola: ColaService
   ) {
     // La carta llega en el estado de la navegación desde la rejilla: así se pinta al instante
     // y la transición la hace volar desde su sitio.
@@ -358,4 +360,14 @@ export class CartaComponent implements OnInit, OnDestroy {
   escape(): void {
     this.menuAbierto = false;
   }
+
+  /** Copias de esta carta en la cola de impresión. */
+  get enCola(): number { return this.carta ? this.cola.cuantas(this.carta.id) : 0; }
+
+  aLaHoja(): void {
+    this.cola.anadir(this.carta);
+    this.aviso.mostrar(`Añadida a la hoja: llevas ${this.cola.total} ${this.cola.total === 1 ? 'carta' : 'cartas'}.`, 6000,
+      { texto: 'Ver la cola', hacer: () => this.router.navigateByUrl('/imprimir') });
+  }
+
 }

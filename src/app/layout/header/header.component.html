@@ -6,31 +6,36 @@
   <div class="rail__enlaces">
     <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" class="rail__enlace">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 20 8v8l-8 4.8L4 16V8z"/><path d="M12 3.2v17.6M4 8l8 4.8L20 8"/></svg>
-      <span>Explorar</span>
+      <span>{{ logueado ? 'Tu mesa' : 'Inicio' }}</span>
     </a>
-    <a routerLink="/buscar" routerLinkActive="activo" class="rail__enlace">
+    <a routerLink="/mazos" routerLinkActive="activo" class="rail__enlace" [class.activo]="enMazos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="11" height="15" rx="1.5" transform="rotate(8 12 12)"/><rect x="5" y="5" width="11" height="15" rx="1.5"/></svg>
+      <span>Mazos</span>
+    </a>
+    <a routerLink="/buscar" routerLinkActive="activo" class="rail__enlace" [class.activo]="enBuscar">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
       <span>Buscar</span>
     </a>
-    <a routerLink="/ediciones" routerLinkActive="activo" class="rail__enlace">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19.5 7v4.5c0 4.3-3.2 7.6-7.5 9-4.3-1.4-7.5-4.7-7.5-9V7z"/><path d="M9 11.5h6M12 8.5v6"/></svg>
-      <span>Ediciones</span>
+    <a routerLink="/imprimir" routerLinkActive="activo" class="rail__enlace rail__enlace--cola">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="7.5" rx="1.6"/><path d="M7 14h10v6.5H7z"/></svg>
+      <span>Imprimir</span>
+      <b class="rail__contador" *ngIf="cola.total" [attr.aria-label]="cola.total + ' en la cola'">{{ cola.total > 99 ? '99+' : cola.total }}</b>
     </a>
-    <a routerLink="/mazos-populares" routerLinkActive="activo" class="rail__enlace rail__enlace--ancho">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="11" height="15" rx="1.5" transform="rotate(8 12 12)"/><rect x="5" y="5" width="11" height="15" rx="1.5"/></svg>
-      <span>Mazos</span>
+    <a routerLink="/jugar" routerLinkActive="activo" class="rail__enlace" [class.activo]="enJugar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg>
+      <span>Jugar</span>
     </a>
     <ng-container *ngIf="logueado">
       <a routerLink="/coleccion" routerLinkActive="activo" class="rail__enlace">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3.5" width="12" height="16" rx="1.6"/><path d="M4.5 6.5v12.4a1.6 1.6 0 0 0 1.6 1.6h9.4"/></svg>
         <span>Colección</span>
       </a>
-      <a routerLink="/perfil" routerLinkActive="activo" class="rail__enlace">
+      <a routerLink="/perfil" routerLinkActive="activo" class="rail__enlace rail__enlace--escritorio">
         <img *ngIf="avatar; else figura" class="rail__avatar" [src]="avatar" alt="" width="26" height="26">
         <ng-template #figura><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></ng-template>
         <span>Perfil</span>
       </a>
-      <a *ngIf="admin" routerLink="/usuarios" routerLinkActive="activo" class="rail__enlace">
+      <a *ngIf="admin" routerLink="/usuarios" routerLinkActive="activo" class="rail__enlace rail__enlace--escritorio">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.6"/><path d="M3.5 19c.9-3 2.9-4.4 5.5-4.4s4.6 1.4 5.5 4.4M14.8 15c2.6-.4 4.6.8 5.7 3.6"/></svg>
         <span>Usuarios</span>
       </a>

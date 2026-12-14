@@ -1,0 +1,8 @@
+.cola { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1rem; }
+.cola li { display: grid; gap: .5rem; justify-items: center; }
+.cola img { width: 100%; height: auto; aspect-ratio: 488 / 680; border-radius: 4.75% / 3.5%; background: var(--eter-hondo); box-shadow: 0 10px 24px -14px rgb(0 0 0 / .8); }
+.cola__n { display: inline-flex; align-items: center; gap: .2rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--linea); }
+.cola__n button { width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%; background: none; color: var(--hueso); font-size: 1.15rem; cursor: pointer; }
+.cola__n button:hover { background: rgb(238 231 215 / .08); }
+.cola__n button:focus-visible { outline: 2px solid var(--tinte); }
+.cola__n span { min-width: 1.6rem; text-align: center; font-variant-numeric: tabular-nums; }

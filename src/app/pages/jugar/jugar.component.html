@@ -1,0 +1,45 @@
+<section class="pagina centro">
+  <header class="centro__cabeza">
+    <div>
+      <h1 class="cabecera__titulo">Jugar</h1>
+      <p>Pon el móvil en el centro de la mesa para llevar las vidas, o prueba cómo roba uno de tus mazos antes de la partida.</p>
+    </div>
+  </header>
+
+  <a class="partida-cta" routerLink="/partida">
+    <span class="partida-cta__simbolos" aria-hidden="true">
+      <img *ngFor="let c of ['W','U','B','R','G']" [src]="'https://svgs.scryfall.io/card-symbols/' + c + '.svg'" alt="" width="34" height="34">
+    </span>
+    <span class="partida-cta__texto">
+      <strong>Empezar una partida</strong>
+      <span>De 2 a 6 jugadores, vidas, veneno y daño de comandante. Cada jugador lee su marcador desde su asiento.</span>
+    </span>
+  </a>
+
+  <section class="bloque" aria-labelledby="t-probar">
+    <div class="bloque__titulo"><h2 id="t-probar">Probar una mano</h2></div>
+    <div class="vacio-centro" *ngIf="!usuarios.logueado">
+      <p>Entra para robar manos de prueba con tus mazos: barajar, mulligan, robar y bajar tierras sin cartas físicas.</p>
+      <a class="boton" routerLink="/login" [queryParams]="{ volver: '/jugar' }">Entrar o crear cuenta</a>
+    </div>
+    <p class="bloque__nota" *ngIf="usuarios.logueado && !mazos.length">Cuando tengas un mazo con cartas, podrás probarlo aquí.</p>
+    <ul class="mazos" *ngIf="mazos.length">
+      <li class="mazo" *ngFor="let m of mazos">
+        <div class="mazo__arte" [style.background-image]="arte(m.portada) ? 'url(' + arte(m.portada) + ')' : null" aria-hidden="true"></div>
+        <div class="mazo__cuerpo">
+          <h3 class="mazo__nombre"><a [routerLink]="['/mazo', m.album.id]">{{ m.album.nombre }}</a></h3>
+          <p class="mazo__dato">{{ m.cartas }} {{ m.cartas === 1 ? 'carta' : 'cartas' }}</p>
+          <div class="mazo__acciones">
+            <button type="button" class="boton" (click)="probar(m)" [disabled]="abriendo === m.album.id" [attr.aria-label]="'Robar una mano de ' + m.album.nombre">
+              {{ abriendo === m.album.id ? 'Barajando…' : 'Robar una mano' }}
+            </button>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </section>
+</section>
+
+<dialog #mesaDlg class="mesa-dlg" aria-label="Mesa de prueba">
+  <app-mesa-prueba *ngIf="mesa" [cartas]="mesa.cartas" [comandantes]="mesa.comandantes" [vidasIniciales]="mesa.vidas" (cerrar)="mesaDlg.close()"></app-mesa-prueba>
+</dialog>

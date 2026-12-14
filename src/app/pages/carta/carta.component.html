@@ -163,6 +163,7 @@
       <a class="boton boton--fantasma" [routerLink]="['/buscar', 'prints', impresiones]">Otras impresiones</a>
       <a *ngIf="carta.scryfall_uri" class="boton boton--fantasma" [href]="carta.scryfall_uri" target="_blank" rel="noopener">Ver en Scryfall</a>
       <a *ngIf="carta.purchase_uris?.cardmarket" class="boton boton--fantasma" [href]="carta.purchase_uris.cardmarket" target="_blank" rel="noopener">Ver en Cardmarket</a>
+      <button type="button" class="boton boton--fantasma" (click)="aLaHoja()">{{ enCola ? 'En la hoja (' + enCola + ')' : 'Añadir a la hoja' }}</button>
       <a class="boton boton--fantasma" [routerLink]="['/imprimir', 'carta', carta.id]">Imprimir 1:1</a>
       <a class="boton boton--fantasma" [routerLink]="['/poster', carta.id]">Póster</a>
     </div>
