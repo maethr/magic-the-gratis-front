@@ -35,7 +35,7 @@
 .hoja-centro__lista { display: grid; gap: 1.2rem; align-content: start; }
 .hoja-centro__previa { display: grid; gap: .8rem; padding: 1.2rem; border-radius: 1.1rem; background: rgb(238 231 215 / .04); box-shadow: inset 0 0 0 1px var(--linea); }
 .hoja-centro__previa h3 { margin: 0; font-size: var(--s2); }
-.a4s { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .8rem; max-height: 34rem; overflow-y: auto; }
+.a4s { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 40%), 1fr)); gap: .8rem; max-height: 34rem; overflow-y: auto; }
 /* Proporción real: A4 (210 × 297 mm) con nueve cartas de 63 × 88 mm centradas */
 .a4 { aspect-ratio: 210 / 297; background: #f4f1ea; border-radius: 3px; padding: 5.6% 5%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 1px; box-shadow: 0 8px 20px -10px rgb(0 0 0 / .8); }
 .a4__hueco { display: block; border-radius: 4.75% / 3.5%; overflow: hidden; }

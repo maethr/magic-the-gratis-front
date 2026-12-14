@@ -52,7 +52,7 @@
 
       <aside class="hoja-centro__previa" *ngIf="cola.total" aria-labelledby="t-previa">
         <h3 id="t-previa">Así saldrán</h3>
-        <p class="bloque__nota">{{ huecos ? (huecos === 1 ? 'Queda 1 hueco' : 'Quedan ' + huecos + ' huecos') + ' en la última hoja: puedes llenarlo con otras cartas.' : 'Las hojas van completas, sin huecos.' }}</p>
+        <p class="bloque__nota">{{ huecos ? (huecos === 1 ? 'Queda 1 hueco en la última hoja: puedes llenarlo' : 'Quedan ' + huecos + ' huecos en la última hoja: puedes llenarlos') + ' con otras cartas.' : 'Las hojas van completas, sin huecos.' }}</p>
         <ol class="a4s">
           <li class="a4" *ngFor="let h of paginas; let i = index" [attr.aria-label]="'Hoja ' + (i + 1)">
             <span class="a4__hueco" *ngFor="let x of h" [class.a4__hueco--vacio]="!x">
