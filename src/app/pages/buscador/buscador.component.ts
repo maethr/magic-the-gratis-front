@@ -293,7 +293,8 @@ export class BuscadorComponent implements OnInit {
     this.textoBuscado = partirConsulta(q).nombre;
     this.piezas = this.explicar(q).filter(p => !(p.que === 'Nombre' && !p.trozo));
     this.traducciones = [];
-    this.exactaEs = null;
+    this.delanteEs = [];
+    this.palabraBuscada = null;
     this.prepararCarpeta(q);
     const nombreSuelto = partirConsulta(q).nombre;
     if (this.pagina === 1 && nombreSuelto && nombreSuelto.length >= 3 && this.prefs.valor.espanol && !/lang:/i.test(q)) {
@@ -306,10 +307,12 @@ export class BuscadorComponent implements OnInit {
           const buscado = llano(nombreSuelto);
           // Primero la que se llama exactamente así, luego las que empiezan así, luego el resto
           const peso = (c: any) => llano(c.printed_name ?? '') === buscado ? 0 : llano(c.printed_name ?? '').startsWith(buscado) ? 1 : 2;
-          // Si una se llama exactamente así en español, encabeza los resultados («rayo» → Rayo)
-          const exacta = (r.data as any[]).find(c => peso(c) === 0);
-          this.exactaEs = exacta ?? null;
-          this.traducciones = (r.data as any[]).sort((a, b2) => peso(a) - peso(b2)).filter(c => c.printed_name && c.printed_name.toLowerCase() !== c.name.toLowerCase()
+          // Las que en español llevan esa palabra encabezan la rejilla («rayo» → Rayo, Rayo de calor…)
+          const palabra = new RegExp('(^|[^a-z0-9])' + buscado.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+          this.palabraBuscada = q.trim() === nombreSuelto.trim() ? palabra : null;
+          const ordenadas = (r.data as any[]).sort((a, b2) => peso(a) - peso(b2));
+          this.delanteEs = ordenadas.filter(c => palabra.test(llano(c.printed_name ?? '')) && !vistos.has(c.oracle_id) && vistos.add(c.oracle_id)).slice(0, 12);
+          this.traducciones = ordenadas.filter(c => c.printed_name && c.printed_name.toLowerCase() !== c.name.toLowerCase()
             && !vistos.has(c.oracle_id) && vistos.add(c.oracle_id)).slice(0, 4)
             .map(c => ({ es: c.printed_name, en: c.name, id: c.id }));
           this.encabezar();
@@ -335,18 +338,29 @@ export class BuscadorComponent implements OnInit {
     });
   }
 
-  /** Carta que se llama en español exactamente como lo buscado. */
-  private exactaEs: any = null;
+  /** Cartas cuyo nombre en español lleva la palabra buscada: van delante. */
+  private delanteEs: any[] = [];
+  /** Si se buscó solo un nombre: la palabra, para dejar al final las inglesas que la llevan a mitad de palabra. */
+  private palabraBuscada: RegExp | null = null;
 
-  /** Pone delante la carta cuyo nombre en español es justo lo buscado. */
+  /**
+   * En la primera página: delante, las cartas que en español llevan la palabra; después, las inglesas
+   * que la llevan como palabra; al final, las que solo la llevan dentro de otra («rayo» en «Gray Ogre»).
+   */
   private encabezar(): void {
-    const e = this.exactaEs;
-    if (!e || this.cargando || this.enEspanol || this.pagina !== 1) { return; }
-    const resto = this.cartas.filter((c: any) => c.oracle_id !== e.oracle_id);
-    if (resto.length === this.cartas.length) { this.total++; }
-    this.cartas = [e as Carta, ...resto];
-    this.exactaEs = null;
-    this.traducciones = this.traducciones.filter(t => t.id !== e.id);
+    const delante = this.delanteEs;
+    if (!delante.length || this.cargando || this.enEspanol || this.pagina !== 1) { return; }
+    const ids = new Set(delante.map(c => c.oracle_id));
+    let resto = this.cartas.filter((c: any) => !ids.has(c.oracle_id));
+    this.total += delante.length - (this.cartas.length - resto.length);
+    const p = this.palabraBuscada;
+    if (p) {
+      const llano = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const entera = (c: any) => p.test(llano(c.name ?? ''));
+      resto = [...resto.filter(entera), ...resto.filter(c => !entera(c))];
+    }
+    this.cartas = [...delante as Carta[], ...resto];
+    this.delanteEs = [];
   }
 
   private mostrar(r: any): void {
