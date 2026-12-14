@@ -18,8 +18,13 @@
         <ng-template #contando><strong>…</strong> <span>Contando las cartas</span></ng-template>
       </div>
       <div class="ajustes__pie">
-      <button class="boton ajustes__imprimir" type="button" (click)="imprimir()" [disabled]="!total || cargando || preparando">{{ preparando ? 'Preparando imágenes…' : 'Imprimir ' + hojas.length + (hojas.length === 1 ? ' hoja' : ' hojas') }}</button>
+      <button class="boton ajustes__imprimir" type="button" (click)="imprimir()" [disabled]="!total || cargando || preparando">{{ preparando ? 'Preparando imágenes…' : cargando ? 'Imprimir' : 'Imprimir ' + hojas.length + (hojas.length === 1 ? ' hoja' : ' hojas') }}</button>
       <button class="boton boton--fantasma ajustes__imprimir" type="button" (click)="descargarPdf()" [disabled]="!total || cargando || !!generandoPdf">{{ generandoPdf ? 'Creando PDF… ' + generandoPdf + ' %' : 'Descargar PDF' }}</button>
+      </div>
+
+      <div class="ajustes__alerta" *ngIf="fueraDeIdentidad.length" role="note">
+        <strong>{{ fueraDeIdentidad.length === 1 ? 'Una carta se sale' : fueraDeIdentidad.length + ' cartas se salen' }} de los colores de tu comandante</strong>
+        <span>En Commander no valen: {{ fueraDeIdentidad.slice(0, 6).join(', ') }}{{ fueraDeIdentidad.length > 6 ? ' y ' + (fueraDeIdentidad.length - 6) + ' más' : '' }}. Se imprimen igual, por si es a propósito.</span>
       </div>
 
       <label class="ajuste" *ngIf="unaCarta">
@@ -69,14 +74,16 @@
       <label class="casilla" *ngIf="hayBasicas"><input type="checkbox" [(ngModel)]="basicas" (ngModelChange)="componer()"> Incluir tierras básicas <small>(casi siempre las tienes ya)</small></label>
       <label class="casilla"><input type="checkbox" [(ngModel)]="dorsos" (ngModelChange)="componer()"> Hojas de dorsos para imprimir a doble cara</label>
       <small class="ajuste__ayuda" *ngIf="dorsos">Tras cada hoja va la de sus dorsos, en espejo. En la impresora elige «doble cara, giro por el lado largo». Las cartas de doble cara llevan detrás su otra cara.</small>
-      <label class="casilla" *ngIf="hayFichas"><input type="checkbox" [(ngModel)]="fichas" (ngModelChange)="cambiarFichas()"> Incluir las fichas que crean tus cartas</label>
+      <label class="casilla" *ngIf="hayFichas"><input type="checkbox" [(ngModel)]="fichas" (ngModelChange)="cambiarFichas()"> Incluir las fichas que crean tus cartas <small>({{ numFichas }} {{ numFichas === 1 ? 'distinta' : 'distintas' }})</small></label>
       <label class="casilla" *ngIf="hayTraseras && !dorsos"><input type="checkbox" [(ngModel)]="traseras" (ngModelChange)="componer()"> La otra cara de las cartas de doble cara, como carta aparte</label>
 
       <p class="ajustes__nota">Para jugar en casa o probar un mazo. Imprime en papel de 120 g o más y enfúndalas delante de una carta común.</p>
     </aside>
 
     <div class="hojas" [attr.data-papel]="papel" [class.hojas--montando]="montando" [class.hojas--esperando]="esperando">
-      <p class="cargando no-imprimir" *ngIf="cargando">Preparando las hojas…</p>
+      <div class="hoja hoja--esqueleto no-imprimir" *ngIf="cargando" aria-hidden="true" [style.--sep.mm]="separacion" [style.--sangre.mm]="sangrado">
+        <div class="hoja__rejilla"><div class="hoja__carta hoja__carta--hueco" *ngFor="let i of nueve" [style.--i]="i"></div></div>
+      </div>
       <div class="hoja" *ngFor="let h of hojas; let n = index; trackBy: porIndice" [class.hoja--marcas]="marcas && !esDorso[n]" [class.hoja--dorsos]="esDorso[n]" [style.--sep.mm]="separacion" [style.--sangre.mm]="sangrado">
         <div class="hoja__rejilla">
           <ng-container *ngIf="marcas && !esDorso[n]">

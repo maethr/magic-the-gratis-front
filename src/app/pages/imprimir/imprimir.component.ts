@@ -112,6 +112,25 @@ export class ImprimirComponent implements OnInit {
     return nueva ? { ...p, src: nueva.src, dorso: nueva.dorso, nombre: nueva.nombre } : p;
   }
 
+  /** Cartas que se salen de la identidad de color del comandante (no valen en Commander). */
+  readonly nueve = Array.from({ length: 9 }, (_, i) => i);
+
+  /** Mira la identidad de color: el comandante marca los colores que puede llevar el mazo. */
+  private revisarIdentidad(cartas: { carta: any; zona: string }[]): void {
+    const mando = cartas.filter(x => x.zona === 'comandante' || x.zona === 'companero');
+    if (!mando.length) { this.cartasFuera = []; return; }
+    const colores = new Set(mando.flatMap(x => x.carta?.color_identity ?? []));
+    const fuera = new Map<string, any>();
+    cartas.filter(x => x.zona === 'principal' && (x.carta?.color_identity ?? []).some((c: string) => !colores.has(c)))
+      .forEach(x => fuera.set(x.carta.oracle_id ?? x.carta.name, x.carta));
+    this.cartasFuera = [...fuera.values()];
+  }
+  private cartasFuera: any[] = [];
+  /** Nombres de las que se salen, en español si lo prefieres y existe. */
+  get fueraDeIdentidad(): string[] {
+    return this.cartasFuera.map(c => (this.espanol && this.versionesEs.get(c.oracle_id)?.printed_name) || c.name);
+  }
+
   /** Si se imprime un mazo popular: su id y si solo lo que falta. */
   private popular: { aid: string; faltan: boolean } | null = null;
   hojas: Pieza[][] = [];
@@ -147,6 +166,8 @@ export class ImprimirComponent implements OnInit {
         this.todas = ls.sort((x, y) => orden.indexOf(x.copia.zona ?? 'principal') - orden.indexOf(y.copia.zona ?? 'principal'))
           .flatMap(l => Array.from({ length: l.copia.cantidad }, () => this.piezas(l.carta, l.copia.zona ?? 'principal')).flat());
         this.idsFichas = new Set(ls.flatMap(l => (l.carta.all_parts ?? []).filter((x: any) => x.component === 'token').map((x: any) => x.id)));
+        this.fichas = this.idsFichas.size > 0;
+        if (a.tipo === 'mazo') { this.revisarIdentidad(ls.map(l => ({ carta: l.carta, zona: l.copia.zona ?? 'principal' }))); }
         this.banquillo = false;
         this.cargando = false; this.listo();
       }));
@@ -168,6 +189,8 @@ export class ImprimirComponent implements OnInit {
             .sort((a, b) => orden.indexOf(a.c.zona) - orden.indexOf(b.c.zona))
             .flatMap(x => Array.from({ length: x.n }, () => this.piezas(porId.get(x.c.scryfallId), x.c.zona)).flat());
           this.idsFichas = new Set(r.data.flatMap((c: any) => (c.all_parts ?? []).filter((x: any) => x.component === 'token').map((x: any) => x.id)));
+          this.fichas = this.idsFichas.size > 0;
+          if (!faltan) { this.revisarIdentidad(cuantas.filter(x => porId.has(x.c.scryfallId)).map(x => ({ carta: porId.get(x.c.scryfallId), zona: x.c.zona }))); }
           this.banquillo = false;
           this.cargando = false; this.listo();
         });
@@ -198,7 +221,10 @@ export class ImprimirComponent implements OnInit {
   enEspanolN = 0;
 
   /** Primera composición: si prefieres español, busca antes sus versiones. */
-  private listo(): void { if (this.espanol) { this.cambiarEspanol(); } else { this.componer(); } }
+  private listo(): void {
+    if (this.fichas && !this.piezasFichas.length) { this.cambiarFichas(); }
+    if (this.espanol) { this.cambiarEspanol(); } else { this.componer(); }
+  }
 
   cambiarEspanol(): void {
     if (!this.espanol) { this.componer(); return; }
@@ -229,6 +255,7 @@ export class ImprimirComponent implements OnInit {
     this.componer();
   }
   get hayFichas(): boolean { return !this.unaCarta && this.idsFichas.size > 0; }
+  get numFichas(): number { return this.idsFichas.size; }
 
   componer(): void {
     localStorage.setItem('magic.imprimir', JSON.stringify({ separacion: this.separacion, marcas: this.marcas, papel: this.papel, calidad: this.calidad, traseras: this.traseras, sangrado: this.sangrado, dorsos: this.dorsos }));

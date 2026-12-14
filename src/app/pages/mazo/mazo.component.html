@@ -181,7 +181,7 @@
                 <li *ngFor="let fila of g.filas; trackBy: porNombre" class="fila" [class.fila--problema]="fila.problema" [class.fila--abierta]="abierta === fila"
                     (pointerenter)="ver(fila.carta)" (focusin)="ver(fila.carta)">
                   <button type="button" class="fila__n" (click)="abierta = abierta === fila ? null : fila" [attr.aria-expanded]="abierta === fila"
-                          [attr.aria-label]="fila.cantidad + ' copias de ' + fila.nombre + '. Mostrar u ocultar cantidad y zona'">{{ fila.cantidad }}</button>
+                          [attr.aria-label]="fila.cantidad + (fila.cantidad === 1 ? ' copia de ' : ' copias de ') + fila.nombre + '. Mostrar u ocultar cantidad y zona'">{{ fila.cantidad }}</button>
                   <a class="fila__nombre" [routerLink]="['/carta', fila.carta.id, fila.lineas[0].copia.id]" [attr.title]="nombreEs(fila.carta) ? fila.nombre : null">{{ nombreEs(fila.carta) || fila.nombre }}</a>
                   <span class="fila__tengo" *ngIf="fila.tienes >= fila.cantidad" title="La tienes en tu colección" aria-label="La tienes"></span>
                   <span class="fila__falta" *ngIf="fila.tienes < fila.cantidad" [title]="fila.tienes ? 'Tienes ' + fila.tienes + ', faltan ' + (fila.cantidad - fila.tienes) : 'No la tienes en tu colección'" [attr.aria-label]="fila.tienes ? 'Faltan ' + (fila.cantidad - fila.tienes) : 'No la tienes'"></span>
