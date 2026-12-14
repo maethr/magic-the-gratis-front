@@ -177,15 +177,24 @@
   <section class="comandante pagina" *ngIf="carta && comandante" aria-labelledby="t-comandante">
     <header class="comandante__cabeza">
       <h2 id="t-comandante">Como comandante</h2>
-      <p>Lo que más se repite en los {{ comandante.muestra }} mazos públicos más vistos con {{ espanola?.printed_name || carta.name }} en Archidekt. El porcentaje es cuántos de esos mazos la llevan.</p>
+      <p>Lo que más se repite en {{ estilo ? 'los ' + baseTam + ' mazos de estilo «' + estilo + '»' : 'los ' + comandante.muestra + ' mazos públicos más vistos' }} con {{ espanola?.printed_name || carta.name }} en Archidekt. El porcentaje es cuántos de esos mazos la llevan.</p>
     </header>
+    <div class="comandante__estilos" *ngIf="estilos.length" role="group" aria-label="Filtrar por estilo de mazo">
+      <button type="button" class="chip" [class.chip--activo]="!estilo" [attr.aria-pressed]="!estilo" (click)="elegirEstilo(null)">Todos</button>
+      <button type="button" class="chip" *ngFor="let e of estilos" [class.chip--activo]="estilo === e.nombre" [attr.aria-pressed]="estilo === e.nombre" (click)="elegirEstilo(e.nombre)">{{ e.nombre }} <small>{{ e.mazos }}</small></button>
+    </div>
+    <div class="comandante__acciones" *ngIf="nucleo.length">
+      <button type="button" class="boton" (click)="montarMazo()" [disabled]="montando">{{ montando ? 'Creando…' : 'Montar mazo con este comandante' }}</button>
+      <button type="button" class="boton boton--fantasma" (click)="aLaHojaNucleo()" [disabled]="faltanCargando">{{ logueado ? 'A la hoja las que te faltan' : 'Imprimir el núcleo' }}</button>
+      <p class="bloque__nota">El núcleo son las {{ nucleo.length }} cartas que llevan al menos la mitad de esos mazos.{{ logueado ? '' : ' Para crear el mazo hace falta una cuenta.' }}</p>
+    </div>
     <div class="comandante__grupo" *ngFor="let g of gruposComandante">
       <h3>{{ g.titulo }}</h3>
       <ul class="comandante__cartas">
         <li *ngFor="let x of g.cartas">
-          <a [routerLink]="['/carta', x.scryfallId]" [attr.aria-label]="x.nombre + ', en el ' + pct(x.mazos) + ' % de los mazos'">
+          <a [routerLink]="['/carta', x.scryfallId]" [attr.aria-label]="x.nombre + ', en el ' + pct(x) + ' % de los mazos'">
             <img [src]="img(x.scryfallId, 'normal')" alt="" width="146" height="204" loading="lazy">
-            <span class="comandante__pct" [style.--p]="pct(x.mazos)">{{ pct(x.mazos) }} %</span>
+            <span class="comandante__pct" [style.--p]="pct(x)">{{ pct(x) }} %</span>
           </a>
         </li>
       </ul>

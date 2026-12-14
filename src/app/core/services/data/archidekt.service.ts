@@ -18,7 +18,10 @@ export interface MazoPopularDetalle {
 
 export interface Comandante {
   comandante: string; muestra: number; totalMazos: number; mazos: MazoPopular[];
-  cartas: { oracleId: string; scryfallId: string; nombre: string; tipos: string[]; mazos: number }[];
+  /** Ids de los mazos que se han leído para contar (los primeros de «mazos»). */
+  leidos?: number[];
+  /** «en»: ids de los mazos leídos que llevan la carta. */
+  cartas: { oracleId: string; scryfallId: string; nombre: string; tipos: string[]; mazos: number; en?: number[] }[];
 }
 
 /** Formatos de Archidekt (número) y su clave en la web. */

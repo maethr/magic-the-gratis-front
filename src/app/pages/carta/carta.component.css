@@ -280,3 +280,12 @@
 .comandante__mazos a { display: grid; gap: .2rem; padding: .8rem 1rem; border-radius: .9rem; color: inherit; text-decoration: none; background: rgb(238 231 215 / .04); box-shadow: inset 0 0 0 1px var(--linea); }
 .comandante__mazos a:hover { background: rgb(238 231 215 / .08); }
 .comandante__mazos span { color: var(--ceniza); font-size: var(--s-1); }
+.comandante__estilos { display: flex; flex-wrap: wrap; gap: .4rem; }
+.comandante__estilos .chip { border: 0; cursor: pointer; padding: .4rem .9rem; border-radius: 999px; font: inherit; font-size: .9rem; color: var(--hueso);
+  background: rgb(238 231 215 / .05); box-shadow: inset 0 0 0 1px var(--linea); }
+.comandante__estilos .chip small { color: var(--ceniza); margin-left: .25rem; }
+.comandante__estilos .chip:hover { background: rgb(238 231 215 / .1); }
+.comandante__estilos .chip:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
+.comandante__estilos .chip--activo { background: color-mix(in oklab, var(--tinte) 30%, transparent); box-shadow: inset 0 0 0 1px var(--tinte); }
+.comandante__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.comandante__acciones .bloque__nota { flex-basis: 100%; margin: 0; color: var(--ceniza); font-size: var(--s-1); }

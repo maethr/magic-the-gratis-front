@@ -2,39 +2,76 @@
   <header class="centro__cabeza">
     <div>
       <h1 class="cabecera__titulo">Imprimir proxies</h1>
-      <p>Hojas A4 o carta con nueve cartas a tamaño real, listas para recortar y meter en fundas. Imprime un mazo entero o junta cartas sueltas en tu cola.</p>
+      <p>Hojas A4 o carta con nueve cartas a tamaño real, listas para recortar y meter en fundas. Imprime un mazo entero o junta cartas sueltas en tu hoja.</p>
     </div>
   </header>
 
   <section class="bloque" aria-labelledby="t-cola">
     <div class="bloque__titulo">
-      <h2 id="t-cola">Tu cola</h2>
+      <h2 id="t-cola">Tu hoja</h2>
       <span class="bloque__nota" *ngIf="cola.total">{{ cola.total }} {{ cola.total === 1 ? 'carta' : 'cartas' }} · {{ cola.hojas }} {{ cola.hojas === 1 ? 'hoja' : 'hojas' }}</span>
     </div>
-    <div class="vacio-centro" *ngIf="!cola.total">
-      <p>Aún no has apartado ninguna carta. En cualquier carta, pulsa «Añadir a la hoja» y se queda aquí hasta que la imprimas.</p>
-      <a class="boton boton--fantasma" routerLink="/buscar">Buscar cartas</a>
-    </div>
-    <ng-container *ngIf="cola.total">
-      <ul class="cola">
-        <li *ngFor="let c of cola.lista">
-          <button type="button" class="cola__carta" (click)="ediciones(c)" [attr.aria-label]="'Cambiar la edición de ' + c.nombre">
-            <img [src]="c.imagen" [alt]="c.nombre" width="146" height="204" loading="lazy">
-            <span class="cola__ed">{{ c.edicion || 'Cambiar edición' }}</span>
-          </button>
-          <div class="cola__n">
-            <button type="button" (click)="cola.cambiar(c.id, c.n - 1)" [attr.aria-label]="'Una copia menos de ' + c.nombre">−</button>
-            <span aria-live="polite">{{ c.n }}</span>
-            <button type="button" (click)="cola.cambiar(c.id, c.n + 1)" [attr.aria-label]="'Una copia más de ' + c.nombre">+</button>
+
+    <div class="hoja-centro">
+      <div class="hoja-centro__lista">
+        <div class="vacio-centro" *ngIf="!cola.total">
+          <p>Aún no has apartado ninguna carta. Pega una lista aquí debajo, o pulsa la impresora de cualquier carta en Buscar. No hace falta cuenta: la hoja se guarda en este navegador.</p>
+          <a class="boton boton--fantasma" routerLink="/buscar">Buscar cartas</a>
+        </div>
+        <ng-container *ngIf="cola.total">
+          <ul class="cola">
+            <li *ngFor="let c of cola.lista">
+              <button type="button" class="cola__carta" (click)="ediciones(c)" [attr.aria-label]="'Cambiar la edición de ' + c.nombre">
+                <img [src]="c.imagen" [alt]="c.nombre" width="146" height="204" loading="lazy">
+                <span class="cola__ed">{{ c.edicion || 'Cambiar edición' }}</span>
+              </button>
+              <div class="cola__n">
+                <button type="button" (click)="cola.cambiar(c.id, c.n - 1)" [attr.aria-label]="'Una copia menos de ' + c.nombre">−</button>
+                <span aria-live="polite">{{ c.n }}</span>
+                <button type="button" (click)="cola.cambiar(c.id, c.n + 1)" [attr.aria-label]="'Una copia más de ' + c.nombre">+</button>
+              </div>
+            </li>
+          </ul>
+          <p class="bloque__nota">Pulsa una carta para elegir otra edición o sumar otra distinta. La hoja se vacía sola cuando descargas el PDF o imprimes.</p>
+          <div class="centro__acciones">
+            <a class="boton" routerLink="/imprimir/cola">Preparar el PDF</a>
+            <button type="button" class="boton boton--fantasma" (click)="vaciar()">Vaciar la hoja</button>
           </div>
-        </li>
-      </ul>
-      <p class="bloque__nota">Pulsa una carta para elegir otra edición o sumar otra distinta. La cola se vacía sola cuando descargas el PDF o imprimes.</p>
-      <div class="centro__acciones">
-        <a class="boton" routerLink="/imprimir/cola">Preparar la hoja</a>
-        <button type="button" class="boton boton--fantasma" (click)="vaciar()">Vaciar la cola</button>
+        </ng-container>
+
+        <form class="pegar" (ngSubmit)="pegar()">
+          <label for="pegar-lista">Pegar una lista</label>
+          <p class="bloque__nota">Una carta por línea, como la exportan Moxfield, Arena o Archidekt: «4 Lightning Bolt» o «1 Sol Ring (C21) 263».</p>
+          <textarea id="pegar-lista" name="texto" rows="5" [(ngModel)]="texto" placeholder="4 Lightning Bolt&#10;2 Counterspell&#10;1 Sol Ring" spellcheck="false"></textarea>
+          <div class="centro__acciones">
+            <button type="submit" class="boton boton--fantasma" [disabled]="pegando || !texto.trim()">{{ pegando ? 'Buscando…' : 'Añadir a la hoja' }}</button>
+          </div>
+          <p class="pegar__perdidas" *ngIf="perdidas.length" role="status">No hemos reconocido: {{ perdidas.join(', ') }}. Revisa cómo están escritas.</p>
+        </form>
       </div>
-    </ng-container>
+
+      <aside class="hoja-centro__previa" *ngIf="cola.total" aria-labelledby="t-previa">
+        <h3 id="t-previa">Así saldrán</h3>
+        <p class="bloque__nota">{{ huecos ? 'Quedan ' + huecos + (huecos === 1 ? ' hueco' : ' huecos') + ' en la última hoja.' : 'Las hojas van completas, sin huecos.' }}</p>
+        <ol class="a4s">
+          <li class="a4" *ngFor="let h of paginas; let i = index" [attr.aria-label]="'Hoja ' + (i + 1)">
+            <span class="a4__hueco" *ngFor="let x of h" [class.a4__hueco--vacio]="!x">
+              <img *ngIf="x" [src]="x.imagen" [alt]="x.nombre" loading="lazy" width="63" height="88">
+            </span>
+          </li>
+        </ol>
+        <div class="guardar" *ngIf="usuarios.logueado; else sinCuenta">
+          <label for="nombre-mazo">¿Te gusta? Guárdala como mazo</label>
+          <div class="guardar__fila">
+            <input id="nombre-mazo" name="nombreMazo" [(ngModel)]="nombreMazo" placeholder="Mi hoja de impresión" maxlength="60">
+            <button type="button" class="boton boton--fantasma" (click)="guardarMazo()" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Guardar' }}</button>
+          </div>
+        </div>
+        <ng-template #sinCuenta>
+          <p class="bloque__nota">¿Es un mazo? <a routerLink="/login" [queryParams]="{ volver: '/imprimir' }">Crea una cuenta</a> y guárdalo: la hoja te espera aquí.</p>
+        </ng-template>
+      </aside>
+    </div>
   </section>
 
   <section class="bloque" aria-labelledby="t-imp-mazos">

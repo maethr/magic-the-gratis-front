@@ -1,5 +1,7 @@
 import { ArchidektService, Comandante, imagenScryfall } from 'src/app/core/services/data/archidekt.service';
 import { ColaService } from 'src/app/core/services/local/cola.service';
+import { forkJoin, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
@@ -371,7 +373,7 @@ export class CartaComponent implements OnInit, OnDestroy {
   aLaHoja(): void {
     this.cola.anadir(this.carta);
     this.aviso.mostrar(`Añadida a la hoja: llevas ${this.cola.total} ${this.cola.total === 1 ? 'carta' : 'cartas'}.`, 6000,
-      { texto: 'Ver la cola', hacer: () => this.router.navigateByUrl('/imprimir') });
+      { texto: 'Ver la hoja', hacer: () => this.router.navigateByUrl('/imprimir') });
   }
 
 
@@ -382,8 +384,20 @@ export class CartaComponent implements OnInit, OnDestroy {
   /** Grupos de las cartas más jugadas, por tipo principal. */
   gruposComandante: { titulo: string; cartas: Comandante['cartas'] }[] = [];
 
+  /** Estilo elegido (etiqueta de Archidekt) y los que salen en al menos tres mazos de la muestra. */
+  estilo: string | null = null;
+  estilos: { nombre: string; mazos: number }[] = [];
+  /** Mazos de la muestra que cuentan ahora (todos, o los del estilo elegido). */
+  private base: Set<number> = new Set();
+  /** Cuenta de cada carta dentro de la base actual. */
+  private cuenta = new Map<string, number>();
+  montando = false;
+  get baseTam(): number { return this.base.size; }
+  get logueado(): boolean { return this.usuarioService.logueado; }
+  faltanCargando = false;
+
   private cargarComandante(): void {
-    this.comandante = null; this.gruposComandante = [];
+    this.comandante = null; this.gruposComandante = []; this.estilo = null; this.estilos = [];
     const c: any = this.carta;
     const tipo = (c?.type_line ?? '').split('//')[0];
     const puede = /Legendary/.test(tipo) && /Creature/.test(tipo) || /can be your commander/.test(c?.oracle_text ?? '');
@@ -394,24 +408,95 @@ export class CartaComponent implements OnInit, OnDestroy {
       next: r => {
         if (this.carta !== c) { return; }
         this.cargandoComandante = false;
-        const otras = r.cartas.filter(x => x.nombre !== nombre);
-        if (!r.muestra || !otras.length) { return; }
+        if (!r.muestra || !r.cartas.some(x => x.nombre !== nombre)) { return; }
         this.comandante = r;
-        const orden: [string, (t: string[]) => boolean][] = [
-          ['Criaturas', t => t.includes('Creature')], ['Tierras', t => t.includes('Land')],
-          ['Artefactos', t => t.includes('Artifact')], ['Encantamientos', t => t.includes('Enchantment')],
-          ['Instantáneos y conjuros', t => t.includes('Instant') || t.includes('Sorcery')], ['Otras', () => true]];
-        const usadas = new Set<string>();
-        this.gruposComandante = orden.map(([titulo, es]) => {
-          const cartas = otras.filter(x => !usadas.has(x.oracleId) && es(x.tipos ?? [])).slice(0, 12);
-          cartas.forEach(x => usadas.add(x.oracleId));
-          return { titulo, cartas };
-        }).filter(g => g.cartas.length);
+        const leidos = new Set(r.leidos ?? []);
+        const veces = new Map<string, number>();
+        r.mazos.filter(m => leidos.has(m.id)).forEach(m => new Set(m.etiquetas ?? []).forEach(t => veces.set(t, (veces.get(t) ?? 0) + 1)));
+        this.estilos = [...veces].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([nombre, mazos]) => ({ nombre, mazos }));
+        this.agrupar();
       },
       error: () => this.cargandoComandante = false
     });
   }
 
-  pct(n: number): number { return this.comandante ? Math.round(n * 100 / this.comandante.muestra) : 0; }
+  elegirEstilo(e: string | null): void { this.estilo = this.estilo === e ? null : e; this.agrupar(); }
+
+  /** Rehace los grupos con la base actual: cartas en al menos un cuarto de esos mazos. */
+  private agrupar(): void {
+    const r = this.comandante; if (!r) { return; }
+    const nombre = this.carta!.name.split(' // ')[0];
+    const leidos = r.leidos?.length ? r.leidos : r.mazos.slice(0, r.muestra).map(m => m.id);
+    this.base = new Set(this.estilo ? r.mazos.filter(m => leidos.includes(m.id) && m.etiquetas?.includes(this.estilo!)).map(m => m.id) : leidos);
+    this.cuenta = new Map(r.cartas.map(x => [x.oracleId, x.en ? x.en.filter(id => this.base.has(id)).length : x.mazos]));
+    const otras = r.cartas.filter(x => x.nombre !== nombre && this.pct(x) >= 25).sort((a, b) => this.veces(b) - this.veces(a));
+    const orden: [string, (t: string[]) => boolean][] = [
+      ['Criaturas', t => t.includes('Creature')], ['Tierras', t => t.includes('Land')],
+      ['Artefactos', t => t.includes('Artifact')], ['Encantamientos', t => t.includes('Enchantment')],
+      ['Instantáneos y conjuros', t => t.includes('Instant') || t.includes('Sorcery')], ['Otras', () => true]];
+    const usadas = new Set<string>();
+    this.gruposComandante = orden.map(([titulo, es]) => {
+      const cartas = otras.filter(x => !usadas.has(x.oracleId) && es(x.tipos ?? [])).slice(0, 12);
+      cartas.forEach(x => usadas.add(x.oracleId));
+      return { titulo, cartas };
+    }).filter(g => g.cartas.length);
+  }
+
+  veces(x: Comandante['cartas'][number]): number { return this.cuenta.get(x.oracleId) ?? x.mazos; }
+
+  /** El núcleo: lo que lleva al menos la mitad de los mazos (del estilo elegido, si hay uno). */
+  get nucleo(): Comandante['cartas'] {
+    const nombre = this.carta?.name.split(' // ')[0];
+    return (this.comandante?.cartas ?? []).filter(x => x.nombre !== nombre && this.pct(x) >= 50 && this.veces(x) >= 2);
+  }
+
+  /** Crea un mazo de Commander con este comandante y su núcleo, para seguir montándolo. */
+  montarMazo(): void {
+    const c: any = this.carta; if (!c || this.montando) { return; }
+    if (!this.usuarioService.logueado) { this.router.navigate(['/login'], { queryParams: { volver: this.router.url } }); return; }
+    this.montando = true;
+    const nombre = (c.printed_name || c.name).split(' // ')[0];
+    const copias = [
+      { scryfallId: c.id, nombre: c.name, oracleId: c.oracle_id ?? c.card_faces?.[0]?.oracle_id, cantidad: 1, acabado: 'normal', zona: 'comandante' },
+      ...this.nucleo.map(x => ({ scryfallId: x.scryfallId, nombre: x.nombre, oracleId: x.oracleId, cantidad: 1, acabado: 'normal', zona: 'principal' }))
+    ];
+    const estilo = this.estilo ? ` (${this.estilo})` : '';
+    this.copiasService.crearAlbum({ nombre: `${nombre}${estilo}`.slice(0, 80), tipo: 'mazo', formato: 'commander',
+      descripcion: `Empezado con las cartas que llevan al menos la mitad de sus mazos más vistos en Archidekt${estilo}.` }).subscribe({
+      next: nuevo => this.copiasService.lote(nuevo.id, copias as any).subscribe({
+        next: () => { this.aviso.mostrar(`Mazo creado con ${copias.length} cartas. Te faltan ${100 - copias.length} para llegar a 100.`); this.router.navigate(['/mazo', nuevo.id]); },
+        error: () => { this.montando = false; this.aviso.mostrar('El mazo se creó, pero no se pudieron añadir las cartas.'); }
+      }),
+      error: () => { this.montando = false; this.aviso.mostrar('No se ha podido crear el mazo.'); }
+    });
+  }
+
+  /** Manda a la hoja de impresión el núcleo, quitando lo que ya tienes en tus álbumes si tienes cuenta. */
+  aLaHojaNucleo(): void {
+    const nucleo = this.nucleo; if (!nucleo.length || this.faltanCargando) { return; }
+    this.faltanCargando = true;
+    const tengo$ = this.usuarioService.logueado
+      ? forkJoin([this.copiasService.todas(), this.copiasService.albumes()]).pipe(map(([, albumes]) => (o: string) => this.copiasService.cuantasDeOracle(o, albumes) > 0))
+      : of((_: string) => false);
+    tengo$.subscribe({
+      next: tengo => {
+        const faltan = nucleo.filter(x => !tengo(x.oracleId));
+        if (!faltan.length) { this.faltanCargando = false; this.aviso.mostrar('Ya tienes todas en tu colección.'); return; }
+        this.scryfallService.coleccion(faltan.map(x => x.scryfallId)).subscribe({
+          next: m => {
+            this.faltanCargando = false;
+            faltan.forEach(x => m.get(x.scryfallId) && this.cola.anadir(m.get(x.scryfallId)));
+            const yaTenias = nucleo.length - faltan.length;
+            this.aviso.mostrar(`${faltan.length} a la hoja${yaTenias ? ` (ya tenías ${yaTenias})` : ''}.`, 6000,
+              { texto: 'Ver la hoja', hacer: () => this.router.navigateByUrl('/imprimir') });
+          },
+          error: () => { this.faltanCargando = false; this.aviso.mostrar('No podemos consultar el catálogo de cartas ahora mismo.'); }
+        });
+      },
+      error: () => { this.faltanCargando = false; }
+    });
+  }
+
+  pct(x: Comandante['cartas'][number]): number { return this.base.size ? Math.round(this.veces(x) * 100 / this.base.size) : 0; }
 
 }
