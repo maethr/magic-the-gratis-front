@@ -22,8 +22,11 @@ const RAREZAS: Record<string, string> = {
   common: 'Común', uncommon: 'Infrecuente', rare: 'Rara', mythic: 'Mítica', special: 'Especial', bonus: 'Extra',
 };
 
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-carta',
   templateUrl: './carta.component.html',

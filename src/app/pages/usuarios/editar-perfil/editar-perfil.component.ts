@@ -6,8 +6,11 @@ import { Usuario } from '../../../core/models/usuario';
 import { UsuarioService } from '../../../core/services/data/usuario.service';
 
 
+import { CompartidoModule } from '../../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-editar-perfil',
   templateUrl: './editar-perfil.component.html',

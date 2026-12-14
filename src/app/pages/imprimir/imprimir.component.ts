@@ -18,8 +18,11 @@ const DORSO = 'https://backs.scryfall.io/large/0/a/0aeebaf5-8c7d-4636-9e82-8c274
  * Hojas para imprimir cartas a tamaño real (63 × 88 mm), nueve por hoja.
  * El tamaño sale exacto si se imprime al 100 %, sin «ajustar a la página».
  */
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-imprimir',
   templateUrl: './imprimir.component.html',

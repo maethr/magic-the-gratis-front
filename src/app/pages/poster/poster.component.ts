@@ -19,11 +19,14 @@ const PAPELES: Record<Papel, { nombre: string; w: number; h: number }> = {
  * con el nombre, la edición y el coste de maná donde se elija. La vista previa y el PDF salen del
  * mismo lienzo, así que lo que se ve es lo que se imprime.
  */
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
   selector: 'app-poster',
   templateUrl: './poster.component.html',
   styleUrls: ['./poster.component.css'],
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class PosterComponent implements OnInit, OnDestroy {

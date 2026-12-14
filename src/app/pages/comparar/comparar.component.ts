@@ -17,8 +17,11 @@ interface Fila { nombre: string; a: number; b: number; scryfallId: string; }
  * o un mazo popular de Archidekt. Sirve para cambiar con amigos o para ver qué te falta.
  * El origen va en la dirección: ?a=album:12&b=p:abc123 (o popular:456, o «coleccion»).
  */
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-comparar',
   templateUrl: './comparar.component.html',

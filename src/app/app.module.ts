@@ -5,58 +5,20 @@ import { FormsModule } from '@angular/forms';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { sesionGuard, adminGuard, sesionInterceptor } from './core/guards/sesion.guard';
 import { scryfallInterceptor } from './core/services/scryfall/intermediario.interceptor';
-import { PuertaComponent } from './layout/components/puerta/puerta.component';
 import { registerLocaleData } from '@angular/common';
 import localeES from '@angular/common/locales/es';
 
 import { AppComponent } from './app.component';
+import { CompartidoModule } from './core/compartido/compartido.module';
 import { HeaderComponent } from './layout/header/header.component';
 import { FooterComponent } from './layout/footer/footer.component';
 import { InicioComponent } from './pages/home/inicio.component';
-import { UsuariosComponent } from './pages/usuarios/listado-usuarios/usuarios.component';
-import { UsuarioDetalleComponent } from './pages/usuarios/perfil/usuario-detalle.component';
-import { CrearPerfilComponent } from './pages/usuarios/crear-perfil/crear-perfil.component';
-import { EditarPerfilComponent } from './pages/usuarios/editar-perfil/editar-perfil.component';
-import { LoginComponent } from './pages/login/login.component';
-import { BuscadorComponent } from './pages/buscador/buscador.component';
-import { BuscadorUsuariosComponent } from './pages/usuarios/buscador-usuarios/buscador-usuarios.component';
-import { CartaComponent } from './pages/carta/carta.component';
-import { ColeccionComponent } from './pages/coleccion/coleccion.component';
-import { OpcionesAlbumComponent } from './pages/opciones-album/opciones-album.component';
 
 import { UsuarioService } from './core/services/data/usuario.service';
-import { AlbumComponent } from './pages/album/album.component';
 import { EdicionService } from './core/services/scryfall/edicion.service';
 
-import { PaginadorAlbumesComponent } from './layout/paginator/paginador-albumes/paginador-albumes.component';
-import { PaginadorAlbumComponent } from './layout/paginator/paginador-album/paginador-album.component';
-import { PaginadorBuscadorComponent } from './layout/paginator/paginador-buscador/paginador-buscador.component';
-import { PaginadorUsuariosComponent } from './layout/paginator/paginador-usuarios/paginador-usuarios.component';
 import { ScryfallService } from './core/services/scryfall/scryfall.service';
-import { EdicionPipe } from './core/pipes/edicion.pipe';
-import { SimbolosPipe } from './core/pipes/simbolos.pipe';
 import { SimbolosService } from './core/services/scryfall/simbolos.service';
-import { BotonGoogleComponent } from './layout/components/boton-google/boton-google.component';
-import { PopularesComponent } from './pages/populares/populares.component';
-import { MazoPopularComponent } from './pages/populares/mazo-popular.component';
-import { EdicionesComponent } from './pages/ediciones/ediciones.component';
-import { PosterComponent } from './pages/poster/poster.component';
-import { ImprimirComponent } from './pages/imprimir/imprimir.component';
-import { CartaMiniComponent } from './layout/components/carta-mini/carta-mini.component';
-import { TuMesaComponent } from './layout/components/tu-mesa/tu-mesa.component';
-import { PartidaComponent } from './pages/partida/partida.component';
-import { EscanearComponent } from './pages/escanear/escanear.component';
-import { CompararComponent } from './pages/comparar/comparar.component';
-import { MesaPruebaComponent } from './layout/components/mesa-prueba/mesa-prueba.component';
-import { BuscadorAvanzadoComponent } from './layout/components/buscador-avanzado/buscador-avanzado.component';
-import { LaminaDirective } from './core/directives/lamina.directive';
-import { AutofocoDirective } from './core/directives/autofoco.directive';
-import { EmblemaComponent } from './layout/components/emblema/emblema.component';
-import { ImportarComponent } from './pages/importar/importar.component';
-import { PublicoComponent } from './pages/publico/publico.component';
-import { ProgresoComponent } from './pages/progreso/progreso.component';
-import { MazoComponent } from './pages/mazo/mazo.component';
-import { AbanicoComponent } from './layout/components/abanico/abanico.component';
 
 
 registerLocaleData(localeES, 'es');
@@ -65,37 +27,37 @@ const routes: Routes = [
   { path: '', component: InicioComponent, title: 'Magic the Gratis' },
   { path: 'inicio', redirectTo: '', pathMatch: 'full' },
   { path: 'home', redirectTo: '', pathMatch: 'full' },
-  { path: 'login', component: LoginComponent, title: 'Entrar · Magic the Gratis' },
-  { path: 'crearCuenta', component: CrearPerfilComponent, title: 'Crear cuenta · Magic the Gratis' },
-  { path: 'mazos-populares', component: PopularesComponent, title: 'Mazos populares · Magic the Gratis' },
-  { path: 'mazos-populares/:id', component: MazoPopularComponent },
-  { path: 'ediciones', component: EdicionesComponent, title: 'Ediciones · Magic the Gratis' },
-  { path: 'buscar', component: BuscadorComponent },
-  { path: 'buscar/:tipo/:txt', component: BuscadorComponent },
-  { path: 'buscar/:tipo/:txt/:page', component: BuscadorComponent },
-  { path: 'carta/:scid/:id', component: CartaComponent, canActivate: [sesionGuard] },
-  { path: 'carta/:scid', component: CartaComponent },
-  { path: 'perfil', component: UsuarioDetalleComponent, canActivate: [sesionGuard] },
-  { path: 'editarPerfil', component: EditarPerfilComponent, canActivate: [sesionGuard] },
-  { path: 'coleccion', component: ColeccionComponent, canActivate: [sesionGuard] },
-  { path: 'coleccion/:page', component: ColeccionComponent, canActivate: [sesionGuard] },
-  { path: 'album/:id', component: AlbumComponent, canActivate: [sesionGuard] },
-  { path: 'album/:id/page/:page', component: AlbumComponent, canActivate: [sesionGuard] },
-  { path: 'album/:id/config', component: OpcionesAlbumComponent, canActivate: [sesionGuard] },
-  { path: 'mazo/:id', component: MazoComponent, canActivate: [sesionGuard] },
-  { path: 'importar', component: ImportarComponent, canActivate: [sesionGuard] },
-  { path: 'progreso', component: ProgresoComponent, canActivate: [sesionGuard] },
-  { path: 'p/:enlace', component: PublicoComponent },
-  { path: 'partida', component: PartidaComponent, title: 'A jugar · Magic the Gratis' },
-  { path: 'escanear', component: EscanearComponent, canActivate: [sesionGuard], title: 'Añadir con la cámara · Magic the Gratis' },
-  { path: 'comparar', component: CompararComponent, title: 'Comparar · Magic the Gratis' },
-  { path: 'poster/:sid', component: PosterComponent, title: 'Póster · Magic the Gratis' },
-  { path: 'imprimir/carta/:sid', component: ImprimirComponent, title: 'Imprimir · Magic the Gratis' },
-  { path: 'imprimir/popular/:aid', component: ImprimirComponent, title: 'Imprimir · Magic the Gratis' },
-  { path: 'imprimir/:id', component: ImprimirComponent, canActivate: [sesionGuard], title: 'Imprimir · Magic the Gratis' },
-  { path: 'usuarios', component: UsuariosComponent, canActivate: [sesionGuard, adminGuard] },
-  { path: 'usuarios/page/:page', component: UsuariosComponent, canActivate: [sesionGuard, adminGuard] },
-  { path: 'buscarUsuarios', component: BuscadorUsuariosComponent, canActivate: [sesionGuard, adminGuard] },
+  { path: 'login', loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent), title: 'Entrar · Magic the Gratis' },
+  { path: 'crearCuenta', loadComponent: () => import('./pages/usuarios/crear-perfil/crear-perfil.component').then(m => m.CrearPerfilComponent), title: 'Crear cuenta · Magic the Gratis' },
+  { path: 'mazos-populares', loadComponent: () => import('./pages/populares/populares.component').then(m => m.PopularesComponent), title: 'Mazos populares · Magic the Gratis' },
+  { path: 'mazos-populares/:id', loadComponent: () => import('./pages/populares/mazo-popular.component').then(m => m.MazoPopularComponent) },
+  { path: 'ediciones', loadComponent: () => import('./pages/ediciones/ediciones.component').then(m => m.EdicionesComponent), title: 'Ediciones · Magic the Gratis' },
+  { path: 'buscar', loadComponent: () => import('./pages/buscador/buscador.component').then(m => m.BuscadorComponent) },
+  { path: 'buscar/:tipo/:txt', loadComponent: () => import('./pages/buscador/buscador.component').then(m => m.BuscadorComponent) },
+  { path: 'buscar/:tipo/:txt/:page', loadComponent: () => import('./pages/buscador/buscador.component').then(m => m.BuscadorComponent) },
+  { path: 'carta/:scid/:id', loadComponent: () => import('./pages/carta/carta.component').then(m => m.CartaComponent), canActivate: [sesionGuard] },
+  { path: 'carta/:scid', loadComponent: () => import('./pages/carta/carta.component').then(m => m.CartaComponent) },
+  { path: 'perfil', loadComponent: () => import('./pages/usuarios/perfil/usuario-detalle.component').then(m => m.UsuarioDetalleComponent), canActivate: [sesionGuard] },
+  { path: 'editarPerfil', loadComponent: () => import('./pages/usuarios/editar-perfil/editar-perfil.component').then(m => m.EditarPerfilComponent), canActivate: [sesionGuard] },
+  { path: 'coleccion', loadComponent: () => import('./pages/coleccion/coleccion.component').then(m => m.ColeccionComponent), canActivate: [sesionGuard] },
+  { path: 'coleccion/:page', loadComponent: () => import('./pages/coleccion/coleccion.component').then(m => m.ColeccionComponent), canActivate: [sesionGuard] },
+  { path: 'album/:id', loadComponent: () => import('./pages/album/album.component').then(m => m.AlbumComponent), canActivate: [sesionGuard] },
+  { path: 'album/:id/page/:page', loadComponent: () => import('./pages/album/album.component').then(m => m.AlbumComponent), canActivate: [sesionGuard] },
+  { path: 'album/:id/config', loadComponent: () => import('./pages/opciones-album/opciones-album.component').then(m => m.OpcionesAlbumComponent), canActivate: [sesionGuard] },
+  { path: 'mazo/:id', loadComponent: () => import('./pages/mazo/mazo.component').then(m => m.MazoComponent), canActivate: [sesionGuard] },
+  { path: 'importar', loadComponent: () => import('./pages/importar/importar.component').then(m => m.ImportarComponent), canActivate: [sesionGuard] },
+  { path: 'progreso', loadComponent: () => import('./pages/progreso/progreso.component').then(m => m.ProgresoComponent), canActivate: [sesionGuard] },
+  { path: 'p/:enlace', loadComponent: () => import('./pages/publico/publico.component').then(m => m.PublicoComponent) },
+  { path: 'partida', loadComponent: () => import('./pages/partida/partida.component').then(m => m.PartidaComponent), title: 'A jugar · Magic the Gratis' },
+  { path: 'escanear', loadComponent: () => import('./pages/escanear/escanear.component').then(m => m.EscanearComponent), canActivate: [sesionGuard], title: 'Añadir con la cámara · Magic the Gratis' },
+  { path: 'comparar', loadComponent: () => import('./pages/comparar/comparar.component').then(m => m.CompararComponent), title: 'Comparar · Magic the Gratis' },
+  { path: 'poster/:sid', loadComponent: () => import('./pages/poster/poster.component').then(m => m.PosterComponent), title: 'Póster · Magic the Gratis' },
+  { path: 'imprimir/carta/:sid', loadComponent: () => import('./pages/imprimir/imprimir.component').then(m => m.ImprimirComponent), title: 'Imprimir · Magic the Gratis' },
+  { path: 'imprimir/popular/:aid', loadComponent: () => import('./pages/imprimir/imprimir.component').then(m => m.ImprimirComponent), title: 'Imprimir · Magic the Gratis' },
+  { path: 'imprimir/:id', loadComponent: () => import('./pages/imprimir/imprimir.component').then(m => m.ImprimirComponent), canActivate: [sesionGuard], title: 'Imprimir · Magic the Gratis' },
+  { path: 'usuarios', loadComponent: () => import('./pages/usuarios/listado-usuarios/usuarios.component').then(m => m.UsuariosComponent), canActivate: [sesionGuard, adminGuard] },
+  { path: 'usuarios/page/:page', loadComponent: () => import('./pages/usuarios/listado-usuarios/usuarios.component').then(m => m.UsuariosComponent), canActivate: [sesionGuard, adminGuard] },
+  { path: 'buscarUsuarios', loadComponent: () => import('./pages/usuarios/buscador-usuarios/buscador-usuarios.component').then(m => m.BuscadorUsuariosComponent), canActivate: [sesionGuard, adminGuard] },
   { path: '**', redirectTo: '' }
 ]
 
@@ -115,50 +77,10 @@ export function initializeApp(simbolosService: SimbolosService, usuarios: Usuari
     HeaderComponent,
     FooterComponent,
     InicioComponent,
-
-    UsuariosComponent,
-    UsuarioDetalleComponent,
-    EditarPerfilComponent,
-    CrearPerfilComponent,
-    LoginComponent,
-    ColeccionComponent,
-    AlbumComponent,
-    BuscadorComponent,
-    OpcionesAlbumComponent,
-    MazoComponent,
-    ImportarComponent,
-    PublicoComponent,
-    ProgresoComponent,
-
-    PaginadorAlbumesComponent,
-    PaginadorAlbumComponent,
-    PaginadorBuscadorComponent,
-    PaginadorUsuariosComponent,
-    BuscadorUsuariosComponent,
-    CartaComponent,
-    EdicionPipe,
-    SimbolosPipe,
-    CartaMiniComponent,
-    TuMesaComponent,
-    MesaPruebaComponent,
-    CompararComponent,
-    EscanearComponent,
-    PartidaComponent,
-    ImprimirComponent,
-    PosterComponent,
-    EdicionesComponent,
-    PopularesComponent,
-    MazoPopularComponent,
-    BotonGoogleComponent,
-    BuscadorAvanzadoComponent,
-    LaminaDirective,
-    AutofocoDirective,
-    EmblemaComponent,
-    AbanicoComponent,
-    PuertaComponent
   ],
   imports: [
     BrowserModule,
+    CompartidoModule,
     RouterModule.forRoot(routes, { enableViewTransitions: true, scrollPositionRestoration: 'top' }),
     FormsModule
   ],

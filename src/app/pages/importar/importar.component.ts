@@ -10,8 +10,11 @@ import { Entrada, Origen, exacta, identificador, leerArchivo, leerTexto } from '
 
 interface Resuelta { entrada: Entrada; carta: any | null; }
 
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-importar',
   templateUrl: './importar.component.html',

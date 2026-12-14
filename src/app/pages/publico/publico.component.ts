@@ -11,8 +11,11 @@ import { GRUPOS, LineaMazo, grupoDe, validar } from 'src/app/core/models/validad
 interface Compartido { nombre: string; tipo: string; cambio?: boolean; formato?: string; descripcion?: string; portada?: string; usuario: string; copias: Copia[]; }
 
 /** Un álbum o mazo compartido por enlace: se ve sin cuenta y no se puede tocar. */
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-publico',
   templateUrl: './publico.component.html',

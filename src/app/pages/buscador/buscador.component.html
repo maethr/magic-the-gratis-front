@@ -80,6 +80,7 @@
       <app-carta-mini [prioridad]="i < 2" [carta]="carta" [rapido]="true" [tengo]="tengo(carta)" (anadir)="anadir($event)"></app-carta-mini>
     </li>
   </ul>
+  <div #centinela class="centinela" *ngIf="!cargando && tope < cartas.length" aria-hidden="true"></div>
 
   <nav class="paginas paginas--busqueda" *ngIf="!cargando && totalPaginas > 1" aria-label="Páginas de resultados">
     <button type="button" (click)="irA(pagina - 1)" [disabled]="pagina === 1" aria-label="Página anterior">‹</button>

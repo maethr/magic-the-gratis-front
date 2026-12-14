@@ -10,8 +10,11 @@ interface Linea { copia: Copia; carta: any; }
 const ORDEN_COLOR = 'WUBRG';
 const ORDEN_RAREZA: Record<string, number> = { mythic: 0, rare: 1, uncommon: 2, common: 3, special: 1, bonus: 1 };
 
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-album',
   templateUrl: './album.component.html',

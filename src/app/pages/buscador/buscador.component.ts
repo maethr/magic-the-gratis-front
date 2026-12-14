@@ -1,7 +1,7 @@
 import { Subject, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { PreferenciasService } from 'src/app/core/services/local/preferencias.service';
-import { Component, OnInit, ChangeDetectionStrategy, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild, ElementRef, NgZone } from '@angular/core';
 import { combineLatest } from 'rxjs';
 import { BuscadorAvanzadoComponent } from 'src/app/layout/components/buscador-avanzado/buscador-avanzado.component';
 import { Pieza, explicar, quitar, cuantosFiltros, partirConsulta } from 'src/app/core/models/consulta';
@@ -14,8 +14,11 @@ import { PuertaService } from 'src/app/core/services/local/puerta.service';
 import { AvisoService } from 'src/app/core/services/local/aviso.service';
 import { AlbumInfo } from 'src/app/core/models/copia';
 
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-buscador',
   templateUrl: './buscador.component.html',
@@ -68,7 +71,8 @@ export class BuscadorComponent implements OnInit {
     public usuarios: UsuarioService,
     private puerta: PuertaService,
     private aviso: AvisoService,
-    private prefs: PreferenciasService
+    private prefs: PreferenciasService,
+    private zona: NgZone
   ) { }
 
   /** Álbum donde cae cada + del buscador. */
@@ -104,7 +108,23 @@ export class BuscadorComponent implements OnInit {
   private sugerir$ = new Subject<string>();
   recientes: string[] = JSON.parse(localStorage.getItem('magic.recientes') ?? '[]');
   soloMias = false;
-  get visibles(): any[] { return this.soloMias ? this.cartas.filter(c => this.tengo(c) > 0) : this.cartas; }
+  get visibles(): any[] { return (this.soloMias ? this.cartas.filter(c => this.tengo(c) > 0) : this.cartas).slice(0, this.tope); }
+  /**
+   * Cuántas cartas se pintan ya: primero las que caben en pantalla y el resto por tandas,
+   * para que la página responda enseguida aunque la búsqueda traiga 175.
+   */
+  tope = 24;
+  private observador?: IntersectionObserver;
+  /** Marca al final de la rejilla: al acercarse, se pintan 48 más. */
+  @ViewChild('centinela') set centinela(el: ElementRef<HTMLElement> | undefined) {
+    this.observador?.disconnect();
+    if (!el) { return; }
+    this.observador = new IntersectionObserver(e => {
+      if (e[0]?.isIntersecting && this.tope < this.cartas.length) { this.zona.run(() => this.tope += 48); }
+    }, { rootMargin: '1200px 0px' });
+    this.observador.observe(el.nativeElement);
+  }
+  private pintarPorTandas(): void { this.tope = 24; }
 
   sugerir(t: string): void { this.sugerir$.next(t); }
   private recordar(q: string): void {
@@ -369,6 +389,7 @@ export class BuscadorComponent implements OnInit {
     this.hayMas = !!r.has_more;
     this.cargando = false;
     this.encabezar();
+    this.pintarPorTandas();
   }
 
   private vacio(status: number): void {

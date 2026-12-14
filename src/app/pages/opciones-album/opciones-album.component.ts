@@ -7,8 +7,11 @@ import { AlbumInfo } from 'src/app/core/models/copia';
 import { FORMATOS_MAZO } from 'src/app/core/models/formatos';
 import { aCsv, aTexto, descargar } from 'src/app/core/models/importar';
 
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-opciones-album',
   templateUrl: './opciones-album.component.html',

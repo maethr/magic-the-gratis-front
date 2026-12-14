@@ -13,8 +13,11 @@ const FAMILIAS: { id: string; nombre: string; tipos: string[] }[] = [
   { id: 'otras', nombre: 'Promos y otras', tipos: ['promo', 'funny', 'masterpiece', 'memorabilia', 'token', 'minigame', 'treasure_chest', 'alchemy'] },
 ];
 
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-ediciones',
   templateUrl: './ediciones.component.html',

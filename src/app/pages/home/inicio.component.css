@@ -300,3 +300,6 @@
 .segmentos--temas label { white-space: nowrap; }
 .riel--cargando { opacity: .45; transition: opacity .3s; }
 .pasos a { color: var(--pergamino); text-decoration: underline; text-underline-offset: .2em; }
+
+/* Las secciones de más abajo se pintan al acercarse: la portada arranca antes */
+.diferido { min-height: 22rem; }

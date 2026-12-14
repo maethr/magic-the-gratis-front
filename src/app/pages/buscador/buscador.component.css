@@ -191,3 +191,5 @@
 /* Que la barra flotante del álbum no tape los últimos resultados */
 :host:has(.destino) .rejilla { padding-bottom: 5.5rem; }
 @media (max-width: 640px) { .destino { gap: .6rem; padding-block: .4rem; } }
+
+.centinela { height: 1px; }

@@ -8,8 +8,11 @@ import { AvisoService } from 'src/app/core/services/local/aviso.service';
 import { AlbumInfo, Copia, TipoAlbum } from 'src/app/core/models/copia';
 import { FORMATOS_MAZO } from 'src/app/core/models/formatos';
 
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-coleccion',
   templateUrl: './coleccion.component.html',

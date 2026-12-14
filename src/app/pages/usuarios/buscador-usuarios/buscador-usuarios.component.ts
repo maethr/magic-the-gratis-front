@@ -4,8 +4,11 @@ import { UsuarioService } from '../../../core/services/data/usuario.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { tap } from 'rxjs/operators';
 
+import { CompartidoModule } from '../../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-buscador-usuarios',
   templateUrl: './buscador-usuarios.component.html',

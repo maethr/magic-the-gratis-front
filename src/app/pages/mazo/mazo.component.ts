@@ -17,8 +17,11 @@ import { Aviso, GRUPOS, LineaMazo, grupoDe, validar, puedeSerComandante } from '
 interface Fila { nombre: string; carta: any; lineas: LineaMazo[]; cantidad: number; tienes: number; problema: boolean; artes: number; zona: Zona; }
 interface Hueco { linea: LineaMazo; i: number; }
 
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-mazo',
   templateUrl: './mazo.component.html',

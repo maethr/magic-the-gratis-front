@@ -11,8 +11,11 @@ const API = 'https://api.scryfall.com';
  * Añadir cartas con la cámara: se encuadra la carta, se lee su nombre (OCR en el propio
  * navegador, nada sale del móvil salvo el nombre leído) y se busca en Scryfall.
  */
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-escanear',
   templateUrl: './escanear.component.html',

@@ -74,6 +74,7 @@
     </div>
   </section>
 
+  @defer (on viewport; prefetch on idle) {
   <section class="franja" aria-labelledby="t-comandantes" *ngIf="comandantes.length">
     <header class="franja__cabeza">
       <div>
@@ -102,7 +103,11 @@
       </li>
     </ol>
   </section>
+  } @placeholder {
+    <div class="diferido" aria-hidden="true"></div>
+  }
 
+  @defer (on viewport; prefetch on idle) {
   <section class="franja" aria-labelledby="t-populares" *ngIf="populares.length">
     <header class="franja__cabeza">
       <div>
@@ -129,6 +134,9 @@
       </a>
     </div>
   </section>
+  } @placeholder {
+    <div class="diferido" aria-hidden="true"></div>
+  }
 
   <section class="pasos" aria-labelledby="t-pasos" *ngIf="!usuarios.logueado">
     <h2 id="t-pasos">Tus proxies, en tres pasos</h2>
@@ -139,6 +147,7 @@
     </ol>
   </section>
 
+  @defer (on viewport; prefetch on idle) {
   <section class="franja" aria-labelledby="t-colores">
     <header class="franja__cabeza">
       <h2 id="t-colores">Explora por color</h2>
@@ -154,8 +163,12 @@
       </li>
     </ul>
   </section>
+  } @placeholder {
+    <div class="diferido" aria-hidden="true"></div>
+  }
 
 
+  @defer (on viewport; prefetch on idle) {
   <section class="franja" aria-labelledby="t-novedades" *ngIf="edicion">
     <header class="franja__cabeza">
       <img class="franja__icono simbolo-edicion" [src]="edicion.icon_svg_uri" alt="" width="40" height="40">
@@ -183,8 +196,12 @@
       </ng-container>
     </div>
   </section>
+  } @placeholder {
+    <div class="diferido" aria-hidden="true"></div>
+  }
 
 
+  @defer (on viewport; prefetch on idle) {
   <section class="franja" aria-labelledby="t-tipos">
     <header class="franja__cabeza">
       <h2 id="t-tipos">O empieza por un tipo</h2>
@@ -199,7 +216,11 @@
       </li>
     </ul>
   </section>
+  } @placeholder {
+    <div class="diferido" aria-hidden="true"></div>
+  }
 
+  @defer (on viewport; prefetch on idle) {
   <section class="franja" aria-labelledby="t-cotizadas">
     <header class="franja__cabeza">
       <div>
@@ -228,6 +249,9 @@
       </ng-container>
     </ol>
   </section>
+  } @placeholder {
+    <div class="diferido" aria-hidden="true"></div>
+  }
 
   <section class="invitacion" *ngIf="!usuarios.logueado; else tuyo">
     <app-emblema [tam]="72"></app-emblema>

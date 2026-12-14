@@ -10,8 +10,11 @@ const CLAVE = 'magic.partida';
  * Contador para jugar en la mesa: el móvil en el centro, cada panel mirando a su jugador.
  * Se guarda solo en este dispositivo para no perder la partida al recargar.
  */
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-partida',
   templateUrl: './partida.component.html',

@@ -4,8 +4,11 @@ import { UsuarioService } from '../../../core/services/data/usuario.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AvisoService } from '../../../core/services/local/aviso.service';
 
+import { CompartidoModule } from '../../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-crear-perfil',
   templateUrl: './crear-perfil.component.html',

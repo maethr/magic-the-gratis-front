@@ -14,8 +14,11 @@ import { PreferenciasService, Preferencias } from 'src/app/core/services/local/p
 export const urlAvatar = (id: string | null | undefined) =>
   id ? `https://api.scryfall.com/cards/${id}?format=image&version=art_crop` : null;
 
+import { CompartidoModule } from '../../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-usuario-detalle',
   templateUrl: './usuario-detalle.component.html',

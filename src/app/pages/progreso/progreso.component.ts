@@ -7,8 +7,11 @@ import { esBasica } from 'src/app/core/models/validador';
 interface Edicion { code: string; nombre: string; icono: string; tengo: number; total: number; fecha: string; }
 
 /** La colección en cifras: ediciones completadas, lo más valioso y lo que sobra para cambiar. */
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-progreso',
   templateUrl: './progreso.component.html',

@@ -2,8 +2,11 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ArchidektService, FORMATOS_ARCHIDEKT, MazoPopular } from 'src/app/core/services/data/archidekt.service';
 
+import { CompartidoModule } from '../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-populares',
   templateUrl: './populares.component.html',

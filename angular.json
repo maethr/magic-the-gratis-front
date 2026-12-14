@@ -25,6 +25,7 @@
             "assets": [
               "src/favicon.ico",
               "src/favicon.svg",
+              "src/robots.txt",
               "src/assets",
               { "glob": "worker.min.js", "input": "node_modules/tesseract.js/dist", "output": "ocr" },
               { "glob": "tesseract-core*lstm.wasm.js", "input": "node_modules/tesseract.js-core", "output": "ocr" },

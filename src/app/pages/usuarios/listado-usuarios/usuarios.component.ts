@@ -5,8 +5,11 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { dialogo } from 'src/app/core/util/dialogo';
 import { tap } from 'rxjs/operators';
 
+import { CompartidoModule } from '../../../core/compartido/compartido.module';
+
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CompartidoModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-usuarios',
   templateUrl: './usuarios.component.html',
