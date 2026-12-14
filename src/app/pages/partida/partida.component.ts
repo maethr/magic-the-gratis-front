@@ -39,12 +39,13 @@ export class PartidaComponent implements OnInit, OnDestroy {
       if (g?.jugadores?.length >= 2) { this.estado = g; }
     } catch { /* partida nueva */ }
     document.addEventListener('visibilitychange', this.alVolver);
+    this.orientacion.addEventListener('change', this.alGirar);
   }
 
   /** Al volver a la pestaña el navegador suelta el bloqueo de pantalla: se pide otra vez. */
   private alVolver = () => { if (this.jugando && document.visibilityState === 'visible') { this.mantenerPantalla(); } };
 
-  ngOnDestroy(): void { this.soltarPantalla(); document.removeEventListener('visibilitychange', this.alVolver); }
+  ngOnDestroy(): void { this.soltarPantalla(); document.removeEventListener('visibilitychange', this.alVolver); this.orientacion.removeEventListener('change', this.alGirar); }
 
   private nueva(n: number, formato: 20 | 40): Estado {
     return { formato, jugadores: Array.from({ length: n }, (_, i) => ({ nombre: `Jugador ${i + 1}`, color: COLORES[i % COLORES.length], vidas: formato, veneno: 0, dano: Array(n).fill(0) })) };
@@ -133,10 +134,21 @@ export class PartidaComponent implements OnInit, OnDestroy {
   giro(i: number): number {
     const n = this.n;
     if (n === 2) { return i === 0 ? 180 : 0; }
-    if (n === 3) { return i === 0 ? 180 : 0; }
-    // Dos columnas: la de arriba del todo mira hacia arriba; el resto, de lado
-    return i < Math.ceil(n / 2) ? 180 : 0;
+    // Con el móvil en vertical en el centro de la mesa, los de los lados miran a su borde
+    if (n === 3) { return this.vertical ? [180, 90, 270][i] : (i === 0 ? 180 : 0); }
+    if (n === 4) { return this.vertical ? (i % 2 ? 270 : 90) : (i < 2 ? 180 : 0); }
+    // Cinco y seis: tres arriba y el resto abajo
+    return i < 3 ? 180 : 0;
   }
+  /** Pantalla en vertical (móvil): permite sentar jugadores a los lados. */
+  vertical = matchMedia('(orientation: portrait)').matches;
+  private orientacion = matchMedia('(orientation: portrait)');
+  private alGirar = (e: MediaQueryListEvent) => { this.vertical = e.matches; this.cd.detectChanges(); };
+
+  /** Si el panel mira a un lado (90° o 270°): su contenido va girado y con el ancho y alto cambiados. */
+  deLado(i: number): boolean { return this.giro(i) % 180 !== 0; }
+  /** Símbolo de maná del color del jugador, el mismo que se ve en las cartas. */
+  simbolo(color: string): string { return `https://svgs.scryfall.io/card-symbols/${color}.svg`; }
 
   guardar(): void { localStorage.setItem(CLAVE, JSON.stringify(this.estado)); }
 

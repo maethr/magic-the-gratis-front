@@ -72,3 +72,13 @@
 .empieza { position: fixed; z-index: 1002; left: 50%; top: 50%; translate: -50% calc(-50% - 3.2rem); margin: 0; padding: .7rem 1.4rem; border-radius: 1rem; background: #fbf6ea; color: #1a1426; font-family: var(--f-titulo); font-size: clamp(1.3rem, 5vw, 2rem); white-space: nowrap; box-shadow: 0 1rem 3rem rgb(0 0 0 / .6); animation: aparecer .35s var(--curva) both; }
 @keyframes aparecer { from { opacity: 0; scale: .8; } }
 .toque--mas::after, .toque--menos::after { opacity: .55; }
+
+/* Símbolo de maná: en el selector de color y, grande y tenue, al fondo de cada panel */
+.mana { display: grid; place-items: center; padding: 0; }
+.mana img { width: 70%; height: 70%; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .4)); }
+.panel__simbolo { position: absolute; width: 70cqmin; height: 70cqmin; opacity: .08; pointer-events: none; z-index: 0; filter: grayscale(1) brightness(2.2); }
+/* Paneles de lado: el contenido gira 90° y se cambian ancho y alto para que quepa */
+.panel--lado .panel__dentro { inset: auto; left: 50%; top: 50%; width: 100cqh; height: 100cqw; translate: -50% -50%; }
+/* Quién empieza: dentro del panel elegido, de cara a ese jugador */
+.panel__empieza { position: absolute; top: 3%; margin: 0; padding: .35rem 1rem; border-radius: 999px; background: #fbf6ea; color: #1a1426; font-family: var(--f-titulo); font-size: clamp(1rem, 8cqmin, 1.8rem); z-index: 3; box-shadow: 0 .6rem 2rem rgb(0 0 0 / .5); animation: aparecer .35s var(--curva) both; pointer-events: none; }
+.panel__nombre--oculto { visibility: hidden; }
