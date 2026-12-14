@@ -28,7 +28,8 @@
 .ediciones-dlg__botones .boton { padding: .35rem .7rem; font-size: .82rem; }
 
 /* Tu hoja: lista a la izquierda, vista previa A4 a la derecha */
-.hoja-centro { display: grid; gap: 2rem; align-items: start; }
+.hoja-centro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: start; }
+.hoja-centro > * { min-width: 0; }
 @media (min-width: 64rem) { .hoja-centro { grid-template-columns: minmax(0, 1fr) 24rem; } .hoja-centro__previa { position: sticky; top: 5.5rem; } }
 .hoja-centro__previa { order: -1; }
 @media (min-width: 64rem) { .hoja-centro__previa { order: 0; } }
