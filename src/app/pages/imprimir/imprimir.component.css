@@ -77,3 +77,5 @@
 }
 
 .ajuste__ayuda { color: var(--ceniza); font-size: .78rem; line-height: 1.45; }
+
+.ajustes__pie { display: grid; gap: .6rem; }
