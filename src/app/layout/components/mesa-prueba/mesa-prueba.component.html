@@ -15,7 +15,7 @@
       <button type="button" class="boton" (click)="siguienteTurno()" [disabled]="alFondo > 0">Siguiente turno</button>
       <button type="button" class="boton boton--fantasma" (click)="robar()" [disabled]="alFondo > 0 || !biblioteca.length">Robar</button>
       <button type="button" class="boton boton--fantasma" (click)="empezar(false)" [disabled]="turno > 1 || tierras.length || campo.length">Mulligan</button>
-      <button type="button" class="boton boton--fantasma" (click)="empezar(true)">Empezar de nuevo</button>
+      <button type="button" class="boton boton--fantasma" (click)="empezar(true)" title="Barajar y empezar de nuevo">Reiniciar</button>
       <button type="button" class="boton boton--fantasma" (click)="cerrar.emit()">Cerrar</button>
     </div>
   </header>

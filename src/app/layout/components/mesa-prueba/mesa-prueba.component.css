@@ -57,8 +57,10 @@
   .mano { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: .4rem; padding-top: .8rem; }
   .mano li { flex: none; }
   .mano li { width: 4.8rem; margin: 0; transform: none; }
-  .acciones { margin-left: 0; }
-  .acciones .boton { padding: .55rem .9rem; font-size: .9rem; }
-  .marcador { gap: 1rem; }
+  .barra { gap: .7rem; }
+  .acciones { margin-left: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; width: 100%; }
+  .acciones .boton { padding: .5rem .4rem; font-size: .82rem; min-width: 0; }
+  .marcador { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; width: 100%; gap: .6rem; }
+  .tablero { padding: .7rem; }
   .marcador dd { font-size: var(--s1); }
 }

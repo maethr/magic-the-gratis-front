@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { grupoDe } from 'src/app/core/models/validador';
+import { ScryfallService } from 'src/app/core/services/scryfall/scryfall.service';
+import { PreferenciasService } from 'src/app/core/services/local/preferencias.service';
 
 interface Pieza { uid: number; carta: any; girada: boolean; }
 
@@ -36,7 +38,17 @@ export class MesaPruebaComponent implements OnChanges {
   tierraEsteTurno = false;
   aviso = '';
 
-  ngOnChanges(): void { this.empezar(true); }
+  /** Impresión en español de cada carta (por oracle), si el usuario lo prefiere y existe. */
+  private es = new Map<string, any>();
+
+  constructor(private scryfall: ScryfallService, private prefs: PreferenciasService, private cd: ChangeDetectorRef) { }
+
+  ngOnChanges(): void {
+    this.empezar(true);
+    if (!this.prefs.valor.espanol) { return; }
+    const oracles = [...this.cartas, ...this.comandantes].map(c => c?.oracle_id).filter(Boolean);
+    this.scryfall.enEspanol(oracles).subscribe(m => { this.es = m; this.cd.markForCheck(); });
+  }
 
   private pieza(carta: any): Pieza { return { uid: this.siguiente++, carta, girada: false }; }
 
@@ -112,8 +124,11 @@ export class MesaPruebaComponent implements OnChanges {
   get manaDisponible(): number { return this.tierras.filter(t => !t.girada).length; }
   get tierrasEnMano(): number { return this.mano.filter(p => this.esTierra(p)).length; }
 
-  nombre(p: Pieza): string { return p.carta.printed_name || p.carta.name; }
-  imagen(c: any): string | undefined { return c?.image_uris?.normal ?? c?.card_faces?.[0]?.image_uris?.normal; }
+  nombre(p: Pieza): string { return this.es.get(p.carta.oracle_id)?.printed_name || p.carta.printed_name || p.carta.name; }
+  imagen(c: any): string | undefined {
+    const v = this.es.get(c?.oracle_id) ?? c;
+    return v?.image_uris?.normal ?? v?.card_faces?.[0]?.image_uris?.normal ?? c?.image_uris?.normal ?? c?.card_faces?.[0]?.image_uris?.normal;
+  }
   coste(p: Pieza): number { return p.carta.cmc ?? 0; }
   abs(n: number): number { return Math.abs(n); }
   porUid(_: number, p: Pieza): number { return p.uid; }
