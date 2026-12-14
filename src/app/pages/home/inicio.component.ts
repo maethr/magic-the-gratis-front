@@ -277,12 +277,8 @@ export class InicioComponent implements OnInit, OnDestroy {
     const semilla = d.getFullYear() * 1000 + Math.floor((+d - +new Date(d.getFullYear(), 0, 0)) / 864e5);
     const azar = (n: number) => { let x = Math.sin(semilla) * 10000; return Math.floor((x - Math.floor(x)) * n); };
     this.http.get<any>(`${API}/cards/search`, { params: { q, order: 'released', unique: 'cards' } }).pipe(
-      switchMap(r => {
-        const i = azar(r.total_cards);
-        const pagina = Math.floor(i / 175) + 1;
-        return pagina === 1 ? of({ data: r.data, i }) :
-          this.http.get<any>(`${API}/cards/search`, { params: { q, order: 'released', unique: 'cards', page: pagina } }).pipe(map(p => ({ data: p.data, i })));
-      }),
+      // Solo la primera página (las 175 más recientes): una petición menos antes de pintar la portada
+      map(r => ({ data: r.data as any[], i: azar((r.data ?? []).length) })),
       // La del día y las cuatro siguientes de la misma página
       map(({ data, i }) => Array.from({ length: Math.min(5, data.length) }, (_, k) => data[(i + k) % data.length])),
       catchError(() => of([] as any[]))
@@ -346,6 +342,11 @@ export class InicioComponent implements OnInit, OnDestroy {
 
   arte(c: any): string | undefined {
     return c?.image_uris?.art_crop ?? c?.card_faces?.[0]?.image_uris?.art_crop;
+  }
+
+  /** El aura va muy desenfocada: basta la imagen pequeña de la carta (unos 10 KB en vez de 100). */
+  aura(c: any): string | undefined {
+    return c?.image_uris?.small ?? c?.card_faces?.[0]?.image_uris?.small;
   }
 
   ambientacion(c: any): string | undefined {
