@@ -8,8 +8,8 @@ import { UsuarioService } from '../../core/services/data/usuario.service';
 import { CopiasService } from '../../core/services/data/copias.service';
 import { AvisoService } from '../../core/services/local/aviso.service';
 import { Router } from '@angular/router';
-import { forkJoin, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { forkJoin, from, Observable, of } from 'rxjs';
+import { catchError, concatMap, map, toArray } from 'rxjs/operators';
 import { leerTexto, identificador } from '../../core/models/importar';
 
 /** Imprimir: tu cola de cartas sueltas y tus mazos, todo a un clic de la hoja A4. */
@@ -42,22 +42,54 @@ export class ImprimirCentroComponent implements OnInit {
   /** Lee una lista pegada (de Moxfield, Arena, a mano…) y manda cada carta a la hoja, sin cuenta. */
   pegar(): void {
     const entradas = leerTexto(this.texto).slice(0, 500);
+    if (entradas.length === 500) { this.aviso.mostrar('Solo se leen las 500 primeras líneas.'); }
     if (!entradas.length) { this.aviso.mostrar('No hemos encontrado cartas en el texto. Escribe una por línea, como «4 Rayo».'); return; }
     this.pegando = true; this.perdidas = [];
-    const nombre = (e: any) => e.nombre.split(' // ')[0];
     this.scryfall.resolver(entradas.map(identificador)).subscribe({
       next: cartas => {
         const fallan = entradas.filter((_, i) => !cartas[i]);
         const poner = (es: typeof entradas, cs: any[]) => es.forEach((e, i) => cs[i] && this.cola.anadir(cs[i], e.cantidad));
-        poner(entradas, cartas);
-        if (!fallan.length) { this.listo(entradas.length, []); return; }
-        // Las que fallan (edición mal escrita, nombre en español…) se buscan solo por nombre
-        this.scryfall.resolver(fallan.map(e => ({ name: nombre(e) }))).subscribe({
-          next: cs => { poner(fallan, cs); this.enEspanol(entradas.length, fallan.filter((_, i) => !cs[i])); },
-          error: () => this.listo(entradas.length, fallan.map(nombre))
+        const seguir = () => {
+          if (!fallan.length) { this.listo(entradas.length, []); return; }
+          this.porNombre(entradas.length, fallan);
+        };
+        // Si no pediste edición, la impresión normal más reciente: ni colaboraciones (Marvel, Star Trek…) ni promos
+        const libres = entradas.map((e, i) => ({ e, i })).filter(({ e, i }) => cartas[i] && !e.set);
+        const oracles = [...new Set(libres.map(({ i }) => cartas[i].oracle_id).filter(Boolean))].slice(0, 60);
+        if (!oracles.length) { poner(entradas, cartas); seguir(); return; }
+        this.clasicas(oracles).subscribe(m => {
+          libres.forEach(({ i }) => { const c = m.get(cartas[i].oracle_id); if (c) { cartas[i] = c; } });
+          poner(entradas, cartas); seguir();
         });
       },
       error: () => { this.pegando = false; this.aviso.mostrar('No podemos consultar el catálogo de cartas ahora mismo. Inténtalo en un momento.'); }
+    });
+  }
+
+  /** Por oracle id, la impresión normal más reciente (de 15 en 15, una petición tras otra). */
+  private clasicas(oracles: string[]): Observable<Map<string, any>> {
+    const lotes: string[][] = [];
+    for (let i = 0; i < oracles.length; i += 15) { lotes.push(oracles.slice(i, i + 15)); }
+    const elegidas = new Map<string, any>();
+    return from(lotes).pipe(
+      concatMap(l => this.scryfall.search(`(${l.map(o => 'oracleid:' + o).join(' or ')}) -is:ub -is:promo -set:plst game:paper (st:core or st:expansion or st:masters or st:commander or st:draft_innovation)`,
+        { unique: 'prints', order: 'released', dir: 'desc' } as any).pipe(catchError(() => of({ data: [] })))),
+      toArray(),
+      map(rs => {
+        for (const r of rs as any[]) for (const c of r.data ?? []) {
+          if (!elegidas.has(c.oracle_id) && c.image_status !== 'placeholder' && c.image_status !== 'missing') { elegidas.set(c.oracle_id, c); }
+        }
+        return elegidas;
+      }));
+  }
+
+  private porNombre(leidas: number, fallan: ReturnType<typeof leerTexto>): void {
+    const nombre = (e: any) => e.nombre.split(' // ')[0];
+    const poner = (es: typeof fallan, cs: any[]) => es.forEach((e, i) => cs[i] && this.cola.anadir(cs[i], e.cantidad));
+    // Las que fallan (edición mal escrita, nombre en español…) se buscan solo por nombre
+    this.scryfall.resolver(fallan.map(e => ({ name: nombre(e) }))).subscribe({
+      next: cs => { poner(fallan, cs); this.enEspanol(leidas, fallan.filter((_, i) => !cs[i])); },
+      error: () => this.listo(leidas, fallan.map(nombre))
     });
   }
 
@@ -129,6 +161,11 @@ export class ImprimirCentroComponent implements OnInit {
 
   /** Cambia la entrada a esta impresión. */
   usar(x: any): void { if (this.eligiendo) { this.cola.cambiarEdicion(this.eligiendo.id, x); } this.edDlg.nativeElement.close(); }
+  /** Cambia solo una de las copias a esta impresión; las demás se quedan como estaban. */
+  usarUna(x: any): void {
+    const e = this.eligiendo; if (!e) { return; }
+    this.cola.cambiar(e.id, e.n - 1); this.cola.anadir(x); this.edDlg.nativeElement.close();
+  }
   /** Suma una copia de esta impresión sin tocar la que ya estaba. */
   sumar(x: any): void { this.cola.anadir(x); this.edDlg.nativeElement.close(); }
 

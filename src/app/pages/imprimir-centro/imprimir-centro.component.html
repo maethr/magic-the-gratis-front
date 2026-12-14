@@ -44,7 +44,7 @@
           <p class="bloque__nota">Una carta por línea, como la exportan Moxfield, Arena o Archidekt: «4 Lightning Bolt» o «1 Sol Ring (C21) 263».</p>
           <textarea id="pegar-lista" name="texto" rows="5" [(ngModel)]="texto" placeholder="4 Lightning Bolt&#10;2 Counterspell&#10;1 Sol Ring" spellcheck="false"></textarea>
           <div class="centro__acciones">
-            <button type="submit" class="boton boton--fantasma" [disabled]="pegando || !texto.trim()">{{ pegando ? 'Buscando…' : 'Añadir a la hoja' }}</button>
+            <button type="submit" class="boton" [disabled]="pegando || !texto.trim()">{{ pegando ? 'Buscando…' : 'Añadir a la hoja' }}</button>
           </div>
           <p class="pegar__perdidas" *ngIf="perdidas.length" role="status">No hemos reconocido: {{ perdidas.join(', ') }}. Revisa cómo están escritas.</p>
         </form>
@@ -52,7 +52,7 @@
 
       <aside class="hoja-centro__previa" *ngIf="cola.total" aria-labelledby="t-previa">
         <h3 id="t-previa">Así saldrán</h3>
-        <p class="bloque__nota">{{ huecos ? 'Quedan ' + huecos + (huecos === 1 ? ' hueco' : ' huecos') + ' en la última hoja.' : 'Las hojas van completas, sin huecos.' }}</p>
+        <p class="bloque__nota">{{ huecos ? (huecos === 1 ? 'Queda 1 hueco' : 'Quedan ' + huecos + ' huecos') + ' en la última hoja: puedes llenarlo con otras cartas.' : 'Las hojas van completas, sin huecos.' }}</p>
         <ol class="a4s">
           <li class="a4" *ngFor="let h of paginas; let i = index" [attr.aria-label]="'Hoja ' + (i + 1)">
             <span class="a4__hueco" *ngFor="let x of h" [class.a4__hueco--vacio]="!x">
@@ -96,13 +96,14 @@
       <button type="button" class="boton boton--fantasma" (click)="edDlg.close()">Cerrar</button>
     </header>
     <p class="bloque__nota" *ngIf="cargandoEd">Buscando todas sus impresiones…</p>
-    <p class="bloque__nota" *ngIf="!cargandoEd">{{ impresiones.length }} {{ impresiones.length === 1 ? 'impresión' : 'impresiones' }}. «Usar esta» cambia la que tienes; «+1» añade otra copia de esa edición.</p>
+    <p class="bloque__nota" *ngIf="!cargandoEd">{{ impresiones.length }} {{ impresiones.length === 1 ? 'impresión' : 'impresiones' }}. {{ eligiendo.n > 1 ? '«Las ' + eligiendo.n + '» cambia todas tus copias; «Solo 1» cambia una y deja las demás; «+1» añade otra copia.' : '«Usar esta» cambia la que tienes; «+1» añade otra copia de esa edición.' }}</p>
     <ul class="ediciones-dlg__lista">
       <li *ngFor="let x of impresiones" [class.actual]="x.id === eligiendo.id">
         <img [src]="img(x)" [alt]="x.set_name" width="146" height="204" loading="lazy">
         <span>{{ x.set_name }} · {{ x.collector_number }}<small *ngIf="x.lang !== 'en'"> ({{ x.lang }})</small></span>
         <div class="ediciones-dlg__botones">
-          <button type="button" class="boton" (click)="usar(x)" [disabled]="x.id === eligiendo.id">{{ x.id === eligiendo.id ? 'La tuya' : 'Usar esta' }}</button>
+          <button type="button" class="boton" (click)="usar(x)" [disabled]="x.id === eligiendo.id">{{ x.id === eligiendo.id ? 'La tuya' : (eligiendo.n > 1 ? 'Las ' + eligiendo.n : 'Usar esta') }}</button>
+          <button type="button" class="boton boton--fantasma" *ngIf="eligiendo.n > 1 && x.id !== eligiendo.id" (click)="usarUna(x)" [attr.aria-label]="'Cambiar solo una copia a la edición ' + x.set_name">Solo 1</button>
           <button type="button" class="boton boton--fantasma" (click)="sumar(x)" [attr.aria-label]="'Añadir otra copia de la edición ' + x.set_name">+1</button>
         </div>
       </li>

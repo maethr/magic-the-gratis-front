@@ -106,7 +106,7 @@ export class ScryfallService {
     const resultado = () => new Map(oracleIds.filter(o => this.espanol.get(o)).map(o => [o, this.espanol.get(o)]));
     if (!lotes.length) { return of(resultado()); }
     return from(lotes).pipe(
-      concatMap((l, i) => this.search(`lang:es (${l.map(o => 'oracleid:' + o).join(' or ')})`, { unique: 'prints', order: 'released', dir: 'desc' } as any).pipe(
+      concatMap((l, i) => this.search(`lang:es -is:ub (${l.map(o => 'oracleid:' + o).join(' or ')})`, { unique: 'prints', order: 'released', dir: 'desc' } as any).pipe(
         delay(i ? 110 : 0),
         catchError(() => of({ data: [] })),
         tap((r: any) => {

@@ -45,8 +45,8 @@
 .toque:active { background: rgb(255 255 255 / .06); }
 .toque:focus-visible { outline: 3px solid #fbf6ea; outline-offset: -6px; border-radius: 1rem; }
 .toque--mas::after, .toque--menos::after { position: absolute; left: 7%; font-size: clamp(1.8rem, 16cqmin, 3.4rem); line-height: 1; font-weight: 300; opacity: .55; }
-.toque--mas::after { content: '+'; top: 30%; }
-.toque--menos::after { content: '−'; bottom: 30%; }
+.toque--mas::after { content: '+'; top: 24%; }
+.toque--menos::after { content: '−'; top: 56%; }
 
 .panel__pie { position: absolute; bottom: 5%; left: 0; right: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: .35rem; z-index: 2; }
 .chip { min-width: 2.6rem; min-height: 2.4rem; padding: .3rem .7rem; border: 0; border-radius: 999px; background: rgb(0 0 0 / .32); color: inherit; font: inherit; font-size: clamp(.8rem, 5.5cqmin, 1rem); cursor: pointer; }

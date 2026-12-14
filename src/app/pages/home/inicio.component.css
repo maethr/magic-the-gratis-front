@@ -303,3 +303,6 @@
 
 /* Las secciones de más abajo se pintan al acercarse: la portada arranca antes */
 .diferido { min-height: 22rem; }
+
+.cabeza__atajo { margin: .2rem 0 0; }
+.cabeza__atajo a { color: var(--pergamino); font-weight: 500; text-underline-offset: .25em; }

@@ -11,6 +11,7 @@
         <input id="q-inicio" class="entrada" name="q" [(ngModel)]="busquedaCartas" placeholder="Nombre de la carta, tipo o texto" autocomplete="off">
         <button class="boton" type="submit">Buscar</button>
       </form>
+      <p class="cabeza__atajo"><a routerLink="/imprimir">¿Ya tienes la lista? Pégala e imprímela</a></p>
       <p class="cabeza__ejemplos">
         <span>Prueba con</span>
         <button *ngFor="let e of ejemplos" type="button" (click)="ejemplo(e)">{{ e }}</button>

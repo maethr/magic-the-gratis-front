@@ -26,7 +26,7 @@
         <div class="mazo__arte" [style.background-image]="arte(m.portada) ? 'url(' + arte(m.portada) + ')' : null" aria-hidden="true"></div>
         <div class="mazo__cuerpo">
           <h3 class="mazo__nombre"><a [routerLink]="['/mazo', m.album.id]">{{ m.album.nombre }}</a></h3>
-          <p class="mazo__dato">{{ m.cartas }} {{ m.cartas === 1 ? 'carta' : 'cartas' }}{{ m.album.formato ? ' · ' + m.album.formato : '' }}</p>
+          <p class="mazo__dato">{{ m.cartas }} {{ m.cartas === 1 ? 'carta' : 'cartas' }}{{ m.album.formato ? ' · ' + (m.album.formato | titlecase) : '' }}</p>
           <div class="mazo__acciones" *ngIf="m.cartas; else vacio">
             <a class="boton" [routerLink]="['/imprimir', m.album.id]" [attr.aria-label]="'Imprimir ' + m.album.nombre">Imprimir</a>
             <a class="boton boton--fantasma" routerLink="/jugar" [queryParams]="{ mazo: m.album.id }" [attr.aria-label]="'Probar una mano de ' + m.album.nombre">Probar mano</a>

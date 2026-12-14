@@ -439,9 +439,9 @@ export class CartaComponent implements OnInit, OnDestroy {
       ['Instantáneos y conjuros', t => t.includes('Instant') || t.includes('Sorcery')], ['Otras', () => true]];
     const usadas = new Set<string>();
     this.gruposComandante = orden.map(([titulo, es]) => {
-      const cartas = otras.filter(x => !usadas.has(x.oracleId) && es(x.tipos ?? [])).slice(0, 12);
-      cartas.forEach(x => usadas.add(x.oracleId));
-      return { titulo, cartas };
+      const todas = otras.filter(x => !usadas.has(x.oracleId) && es(x.tipos ?? []));
+      todas.forEach(x => usadas.add(x.oracleId));
+      return { titulo, cartas: todas.slice(0, 18) };
     }).filter(g => g.cartas.length);
   }
 

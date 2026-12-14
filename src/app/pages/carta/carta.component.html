@@ -201,7 +201,7 @@
       <ul class="comandante__cartas">
         <li *ngFor="let x of g.cartas">
           <a [routerLink]="['/carta', x.scryfallId]" [attr.aria-label]="x.nombre + ', en el ' + pct(x) + ' % de los mazos'">
-            <img [src]="img(x.scryfallId, 'normal')" alt="" width="146" height="204" loading="lazy">
+            <img [src]="img(x.scryfallId, 'normal')" [alt]="x.nombre" width="146" height="204" loading="lazy">
             <span class="comandante__pct" [style.--p]="pct(x)">{{ pct(x) }} %</span>
           </a>
         </li>
@@ -210,7 +210,7 @@
     <div class="comandante__grupo" *ngIf="comandante.mazos.length">
       <h3>Mazos con este comandante</h3>
       <ul class="comandante__mazos">
-        <li *ngFor="let m of comandante.mazos.slice(0, 6)">
+        <li *ngFor="let m of comandante.mazos.slice(0, comandante.muestra)">
           <a [routerLink]="['/mazos-populares', m.id]"><strong>{{ m.nombre }}</strong><span>{{ m.etiquetas.join(' · ') || (m.autor ? 'de ' + m.autor : '') }}</span></a>
         </li>
       </ul>
