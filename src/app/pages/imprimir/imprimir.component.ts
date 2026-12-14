@@ -356,6 +356,14 @@ export class ImprimirComponent implements OnInit {
     if (!estilo) { estilo = document.createElement('style'); estilo.id = 'papel-pagina'; document.head.appendChild(estilo); }
     estilo.textContent = `@page { size: ${this.papel === 'letter' ? 'letter' : 'A4'} portrait; margin: 0; }`;
     window.print();
+    if (this.deCola) { this.vaciarCola('Cola vaciada tras imprimir.'); }
+  }
+
+  /** La cola es una lista de usar y tirar: tras exportarla se vacía, con opción de deshacer. */
+  private vaciarCola(texto: string): void {
+    const antes = this.cola.foto();
+    this.cola.vaciar();
+    this.aviso.mostrar(texto, 8000, { texto: 'Deshacer', hacer: () => this.cola.restaurar(antes) });
   }
 
   /** Posiciones en mm de los bordes de cada columna o fila, con la separación elegida. */
@@ -412,7 +420,8 @@ export class ImprimirComponent implements OnInit {
         }
       }
       pdf.save(`${(this.titulo || 'proxies').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'proxies'}.pdf`);
-      this.aviso.mostrar('PDF descargado. Imprímelo al 100 %, sin ajustar a la página.');
+      if (this.deCola) { this.vaciarCola('PDF descargado y cola vaciada. Imprímelo al 100 %.'); }
+      else { this.aviso.mostrar('PDF descargado. Imprímelo al 100 %, sin ajustar a la página.'); }
     } catch {
       this.aviso.mostrar('No se ha podido crear el PDF. Prueba con «Imprimir» o con calidad «Buena».');
     } finally {

@@ -16,6 +16,11 @@ export interface MazoPopularDetalle {
   autor: string | null; descripcion: string | null; enlace: string; cartas: CartaPopular[];
 }
 
+export interface Comandante {
+  comandante: string; muestra: number; totalMazos: number; mazos: MazoPopular[];
+  cartas: { oracleId: string; scryfallId: string; nombre: string; tipos: string[]; mazos: number }[];
+}
+
 /** Formatos de Archidekt (número) y su clave en la web. */
 export const FORMATOS_ARCHIDEKT: { id: number; clave: string; nombre: string }[] = [
   { id: 3, clave: 'commander', nombre: 'Commander' },
@@ -46,6 +51,16 @@ export class ArchidektService {
       this.listas.set(clave, this.http.get<any>(this.url, { params }).pipe(shareReplay(1)));
     }
     return this.listas.get(clave)!;
+  }
+
+  private comandantes = new Map<string, Observable<Comandante>>();
+
+  /** Un comandante: sus mazos más vistos y las cartas que más se repiten en ellos. */
+  comandante(nombre: string): Observable<Comandante> {
+    if (!this.comandantes.has(nombre)) {
+      this.comandantes.set(nombre, this.http.get<Comandante>(`${this.url.replace(/mazos$/, 'comandante')}`, { params: { nombre } }).pipe(shareReplay(1)));
+    }
+    return this.comandantes.get(nombre)!;
   }
 
   mazo(id: number | string): Observable<MazoPopularDetalle> {

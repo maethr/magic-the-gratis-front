@@ -1,3 +1,4 @@
+import { ArchidektService, Comandante, imagenScryfall } from 'src/app/core/services/data/archidekt.service';
 import { ColaService } from 'src/app/core/services/local/cola.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
@@ -72,7 +73,8 @@ export class CartaComponent implements OnInit, OnDestroy {
     private router: Router,
     private copiasService: CopiasService,
     private precios: PreciosService,
-    private cola: ColaService
+    private cola: ColaService,
+    private archidekt: ArchidektService
   ) {
     // La carta llega en el estado de la navegación desde la rejilla: así se pinta al instante
     // y la transición la hace volar desde su sitio.
@@ -224,6 +226,7 @@ export class CartaComponent implements OnInit, OnDestroy {
       this.carta = previa;
       this.tinte.set(this.tinte.deCarta(previa));
       this.buscarEspanola();
+      this.cargarComandante();
       return;
     }
     this.scryfallService.getCard(this.scryfall_id).subscribe({
@@ -231,6 +234,7 @@ export class CartaComponent implements OnInit, OnDestroy {
         this.carta = response as Carta;
         this.tinte.set(this.tinte.deCarta(this.carta));
         this.buscarEspanola();
+        this.cargarComandante();
       },
       error: () => this.fallo = true
     });
@@ -369,5 +373,45 @@ export class CartaComponent implements OnInit, OnDestroy {
     this.aviso.mostrar(`Añadida a la hoja: llevas ${this.cola.total} ${this.cola.total === 1 ? 'carta' : 'cartas'}.`, 6000,
       { texto: 'Ver la cola', hacer: () => this.router.navigateByUrl('/imprimir') });
   }
+
+
+  // ---------- Como comandante ----------
+  comandante: Comandante | null = null;
+  cargandoComandante = false;
+  img = imagenScryfall;
+  /** Grupos de las cartas más jugadas, por tipo principal. */
+  gruposComandante: { titulo: string; cartas: Comandante['cartas'] }[] = [];
+
+  private cargarComandante(): void {
+    this.comandante = null; this.gruposComandante = [];
+    const c: any = this.carta;
+    const tipo = (c?.type_line ?? '').split('//')[0];
+    const puede = /Legendary/.test(tipo) && /Creature/.test(tipo) || /can be your commander/.test(c?.oracle_text ?? '');
+    if (!puede || c.legalities?.commander === 'banned') { return; }
+    const nombre = c.name.split(' // ')[0];
+    this.cargandoComandante = true;
+    this.archidekt.comandante(nombre).subscribe({
+      next: r => {
+        if (this.carta !== c) { return; }
+        this.cargandoComandante = false;
+        const otras = r.cartas.filter(x => x.nombre !== nombre);
+        if (!r.muestra || !otras.length) { return; }
+        this.comandante = r;
+        const orden: [string, (t: string[]) => boolean][] = [
+          ['Criaturas', t => t.includes('Creature')], ['Tierras', t => t.includes('Land')],
+          ['Artefactos', t => t.includes('Artifact')], ['Encantamientos', t => t.includes('Enchantment')],
+          ['Instantáneos y conjuros', t => t.includes('Instant') || t.includes('Sorcery')], ['Otras', () => true]];
+        const usadas = new Set<string>();
+        this.gruposComandante = orden.map(([titulo, es]) => {
+          const cartas = otras.filter(x => !usadas.has(x.oracleId) && es(x.tipos ?? [])).slice(0, 12);
+          cartas.forEach(x => usadas.add(x.oracleId));
+          return { titulo, cartas };
+        }).filter(g => g.cartas.length);
+      },
+      error: () => this.cargandoComandante = false
+    });
+  }
+
+  pct(n: number): number { return this.comandante ? Math.round(n * 100 / this.comandante.muestra) : 0; }
 
 }

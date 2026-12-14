@@ -174,6 +174,33 @@
   </dialog>
 </section>
 
+  <section class="comandante pagina" *ngIf="carta && comandante" aria-labelledby="t-comandante">
+    <header class="comandante__cabeza">
+      <h2 id="t-comandante">Como comandante</h2>
+      <p>Lo que más se repite en los {{ comandante.muestra }} mazos públicos más vistos con {{ espanola?.printed_name || carta.name }} en Archidekt. El porcentaje es cuántos de esos mazos la llevan.</p>
+    </header>
+    <div class="comandante__grupo" *ngFor="let g of gruposComandante">
+      <h3>{{ g.titulo }}</h3>
+      <ul class="comandante__cartas">
+        <li *ngFor="let x of g.cartas">
+          <a [routerLink]="['/carta', x.scryfallId]" [attr.aria-label]="x.nombre + ', en el ' + pct(x.mazos) + ' % de los mazos'">
+            <img [src]="img(x.scryfallId, 'normal')" alt="" width="146" height="204" loading="lazy">
+            <span class="comandante__pct" [style.--p]="pct(x.mazos)">{{ pct(x.mazos) }} %</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="comandante__grupo" *ngIf="comandante.mazos.length">
+      <h3>Mazos con este comandante</h3>
+      <ul class="comandante__mazos">
+        <li *ngFor="let m of comandante.mazos.slice(0, 6)">
+          <a [routerLink]="['/mazos-populares', m.id]"><strong>{{ m.nombre }}</strong><span>{{ m.etiquetas.join(' · ') || (m.autor ? 'de ' + m.autor : '') }}</span></a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+
 <ng-template #espera>
   <section class="ficha" *ngIf="!fallo">
     <div class="ficha__carta"><div class="reverso ficha__reverso"></div></div>

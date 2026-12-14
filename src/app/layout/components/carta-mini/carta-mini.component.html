@@ -13,6 +13,12 @@
     <button *ngIf="rapido" type="button" class="mini__anadir" (click)="pulsarAnadir($event)" (pointerdown)="$event.stopPropagation()" [attr.aria-label]="'Añadir ' + carta.name">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     </button>
+    <button *ngIf="rapido" type="button" class="mini__anadir mini__hoja" [class.mini__hoja--dentro]="enHoja"
+            (click)="aLaHoja($event)" (pointerdown)="$event.stopPropagation()"
+            [attr.aria-label]="enHoja ? 'Otra copia de ' + carta.name + ' a la hoja (llevas ' + enHoja + ')' : 'Añadir ' + carta.name + ' a la hoja de impresión'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="7.5" rx="1.6"/><path d="M7 14h10v6.5H7z"/></svg>
+      <b *ngIf="enHoja">{{ enHoja }}</b>
+    </button>
   </div>
   <div class="mini__pie">
     <span class="mini__nombre">{{ carta.printed_name || carta.name }}</span>

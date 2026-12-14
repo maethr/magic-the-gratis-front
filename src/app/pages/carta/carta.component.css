@@ -262,3 +262,21 @@
 .traza-precio { width: 7.5rem; height: 1.75rem; overflow: visible; }
 .traza-precio polyline { fill: none; stroke: var(--tinte); stroke-width: 1.8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .presencia__desde { color: var(--ceniza); }
+
+/* Como comandante */
+.comandante { display: grid; gap: 1.6rem; margin-top: clamp(2rem, 5vw, 3.5rem); padding-top: clamp(1.5rem, 4vw, 2.5rem); box-shadow: 0 -1px 0 var(--linea); }
+.comandante__cabeza h2 { margin: 0; font-size: var(--s4); }
+.comandante__cabeza p { margin: .5rem 0 0; color: var(--ceniza); max-width: 46rem; line-height: 1.55; }
+.comandante__grupo { display: grid; gap: .8rem; }
+.comandante__grupo h3 { margin: 0; font-size: var(--s2); font-weight: 500; }
+.comandante__cartas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 28vw), 1fr)); gap: .9rem; }
+.comandante__cartas a { position: relative; display: block; border-radius: 4.75% / 3.5%; transition: transform .25s var(--curva); }
+.comandante__cartas a:hover { transform: translateY(-3px); }
+.comandante__cartas a:focus-visible { outline: 2px solid var(--tinte); outline-offset: 3px; }
+.comandante__cartas img { width: 100%; height: auto; aspect-ratio: 488 / 680; border-radius: 4.75% / 3.5%; background: var(--eter-hondo); display: block; }
+.comandante__pct { position: absolute; left: 50%; bottom: .45rem; transform: translateX(-50%); padding: .2rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 600;
+  font-variant-numeric: tabular-nums; color: #f6efdf; background: rgb(16 12 30 / .88); box-shadow: inset 0 0 0 1px rgb(238 231 215 / .2); white-space: nowrap; }
+.comandante__mazos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .6rem; }
+.comandante__mazos a { display: grid; gap: .2rem; padding: .8rem 1rem; border-radius: .9rem; color: inherit; text-decoration: none; background: rgb(238 231 215 / .04); box-shadow: inset 0 0 0 1px var(--linea); }
+.comandante__mazos a:hover { background: rgb(238 231 215 / .08); }
+.comandante__mazos span { color: var(--ceniza); font-size: var(--s-1); }

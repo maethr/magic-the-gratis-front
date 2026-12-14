@@ -1,3 +1,6 @@
+import { ColaService } from 'src/app/core/services/local/cola.service';
+import { AvisoService } from 'src/app/core/services/local/aviso.service';
+import { Router } from '@angular/router';
 import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Carta } from 'src/app/core/models/carta';
 import { TinteService } from 'src/app/core/services/local/tinte.service';
@@ -37,7 +40,16 @@ export class CartaMiniComponent {
   }
   @ViewChild('cuerpo', { read: ElementRef }) cuerpo: ElementRef<HTMLElement>;
 
-  constructor(public tinte: TinteService) { }
+  constructor(public tinte: TinteService, private cola: ColaService, private aviso: AvisoService, private router: Router) { }
+
+  get enHoja(): number { return this.cola.cuantas(this.carta?.id); }
+
+  aLaHoja(e: Event): void {
+    e.preventDefault(); e.stopPropagation();
+    this.cola.anadir(this.carta);
+    this.aviso.mostrar(`A la hoja: llevas ${this.cola.total} ${this.cola.total === 1 ? 'carta' : 'cartas'}.`, 4000,
+      { texto: 'Ver la hoja', hacer: () => this.router.navigateByUrl('/imprimir') });
+  }
 
   get imagen(): string | undefined {
     return this.carta?.image_uris?.normal ?? this.carta?.card_faces?.[0]?.image_uris?.normal;

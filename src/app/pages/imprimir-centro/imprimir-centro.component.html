@@ -18,7 +18,10 @@
     <ng-container *ngIf="cola.total">
       <ul class="cola">
         <li *ngFor="let c of cola.lista">
-          <img [src]="c.imagen" [alt]="c.nombre" width="146" height="204" loading="lazy">
+          <button type="button" class="cola__carta" (click)="ediciones(c)" [attr.aria-label]="'Cambiar la edición de ' + c.nombre">
+            <img [src]="c.imagen" [alt]="c.nombre" width="146" height="204" loading="lazy">
+            <span class="cola__ed">{{ c.edicion || 'Cambiar edición' }}</span>
+          </button>
           <div class="cola__n">
             <button type="button" (click)="cola.cambiar(c.id, c.n - 1)" [attr.aria-label]="'Una copia menos de ' + c.nombre">−</button>
             <span aria-live="polite">{{ c.n }}</span>
@@ -26,6 +29,7 @@
           </div>
         </li>
       </ul>
+      <p class="bloque__nota">Pulsa una carta para elegir otra edición o sumar otra distinta. La cola se vacía sola cuando descargas el PDF o imprimes.</p>
       <div class="centro__acciones">
         <a class="boton" routerLink="/imprimir/cola">Preparar la hoja</a>
         <button type="button" class="boton boton--fantasma" (click)="vaciar()">Vaciar la cola</button>
@@ -47,3 +51,24 @@
     </ul>
   </section>
 </section>
+
+<dialog #edDlg class="ediciones-dlg" aria-labelledby="t-ed" (close)="eligiendo = null">
+  <div class="ediciones-dlg__caja" *ngIf="eligiendo">
+    <header>
+      <h2 id="t-ed">Ediciones de {{ eligiendo.nombre }}</h2>
+      <button type="button" class="boton boton--fantasma" (click)="edDlg.close()">Cerrar</button>
+    </header>
+    <p class="bloque__nota" *ngIf="cargandoEd">Buscando todas sus impresiones…</p>
+    <p class="bloque__nota" *ngIf="!cargandoEd">{{ impresiones.length }} {{ impresiones.length === 1 ? 'impresión' : 'impresiones' }}. «Usar esta» cambia la que tienes; «+1» añade otra copia de esa edición.</p>
+    <ul class="ediciones-dlg__lista">
+      <li *ngFor="let x of impresiones" [class.actual]="x.id === eligiendo.id">
+        <img [src]="img(x)" [alt]="x.set_name" width="146" height="204" loading="lazy">
+        <span>{{ x.set_name }} · {{ x.collector_number }}<small *ngIf="x.lang !== 'en'"> ({{ x.lang }})</small></span>
+        <div class="ediciones-dlg__botones">
+          <button type="button" class="boton" (click)="usar(x)" [disabled]="x.id === eligiendo.id">{{ x.id === eligiendo.id ? 'La tuya' : 'Usar esta' }}</button>
+          <button type="button" class="boton boton--fantasma" (click)="sumar(x)" [attr.aria-label]="'Añadir otra copia de la edición ' + x.set_name">+1</button>
+        </div>
+      </li>
+    </ul>
+  </div>
+</dialog>
